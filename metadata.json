@@ -1,0 +1,7 @@
+{
+  "name": "VisaChecker BD - AI Powered Visa Verification",
+  "description": "A high-security professional portal for Bangladeshi migrants to verify visa documents using AI technology, featuring express auditing, secure payments, and detailed authenticity reports.",
+  "requestFramePermissions": [
+    "camera"
+  ]
+}

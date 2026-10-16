@@ -1,0 +1,7 @@
+User-agent: *
+Allow: /
+Disallow: /api/
+Disallow: /admin
+Disallow: /u/
+
+Sitemap: https://visacheckerbd.com/sitemap.xml

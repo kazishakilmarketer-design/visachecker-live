@@ -1,0 +1,48 @@
+/* VisaChecker BD — মূল স্টাইল
+   আগে এই ফাইলটাই ছিল না, অথচ index.html এটি লোড করার চেষ্টা করত (প্রতিবার ৪০৪),
+   আর কম্পোনেন্টে ব্যবহার করা custom-scrollbar / no-print ক্লাসও কোথাও লেখা ছিল না। */
+
+/* ---------- সরু ও পরিষ্কার স্ক্রলবার (চ্যাট, প্যানেল, তালিকা) ---------- */
+.custom-scrollbar::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+}
+.custom-scrollbar::-webkit-scrollbar-track {
+    background: transparent;
+}
+.custom-scrollbar::-webkit-scrollbar-thumb {
+    background: rgba(100, 116, 139, 0.45);
+    border-radius: 9999px;
+}
+.custom-scrollbar::-webkit-scrollbar-thumb:hover {
+    background: rgba(100, 116, 139, 0.7);
+}
+.custom-scrollbar {
+    scrollbar-width: thin;
+    scrollbar-color: rgba(100, 116, 139, 0.45) transparent;
+}
+
+/* ---------- ছাপার সময় বাদ যাবে ---------- */
+@media print {
+    .no-print {
+        display: none !important;
+    }
+}
+
+/* ---------- নিরাপত্তা-জাল ----------
+   index.html-এ body { color: #f1f5f9 } — অর্থাৎ মূলে লেখার রঙ প্রায়-সাদা।
+   তাই যে পৃষ্ঠতল হালকা কিন্তু নিজের লেখার রঙ বলে না, সেখানে লেখা সাদা হয়ে
+   হারিয়ে যায় (সাপোর্ট চ্যাটে ঠিক এটাই হয়েছিল)।
+
+   :where() ব্যবহার করায় এই নিয়মের অগ্রাধিকার শূন্য — অর্থাৎ Tailwind-এর
+   যেকোনো text-* ক্লাস এটিকে সবসময় হারিয়ে দেয়। ফলে যেখানে ইচ্ছে করে রঙ দেওয়া
+   আছে সেখানে কোনো পরিবর্তন হয় না; শুধু যেখানে রঙ বলা নেই সেখানে লেখা গাঢ় হয়। */
+:where(.bg-white, .bg-white\/80, .bg-white\/90,
+       .bg-slate-50, .bg-slate-100, .bg-slate-200,
+       .bg-gray-50, .bg-gray-100,
+       .bg-amber-50, .bg-amber-100,
+       .bg-red-50, .bg-red-100,
+       .bg-emerald-50, .bg-green-50,
+       .bg-blue-50, .bg-sky-50) {
+    color: #0f172a;
+}

@@ -1,0 +1,14 @@
+node_modules/
+.env
+.env.*
+data/
+*.db
+*.db-shm
+*.db-wal
+*.log
+dist/
+backups/
+reports/
+*credential*
+*secret*
+*.bak*

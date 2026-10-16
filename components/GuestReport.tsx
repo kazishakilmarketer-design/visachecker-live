@@ -1,0 +1,189 @@
+import React, { useEffect, useState } from 'react';
+import {
+  Loader2, ShieldCheck, ShieldAlert, ShieldX, Home,
+  FileText, AlertTriangle,
+} from 'lucide-react';
+import api from '../services/api';
+import GuestReturnLink from './GuestReturnLink';
+import GuestPayCard from './GuestPayCard';
+
+/**
+ * GuestReport — গেস্ট টোকেনের ফিরতি লিংক (#/r/<token>) খুললে যে পাতাটি দেখানো হয়।
+ * লগইন ছাড়াই কাস্টমার তার প্রাথমিক স্কোর/ঝুঁকির মাত্রা দেখে, ফিরতি লিংক কপি/শেয়ার করে,
+ * এবং অ্যাকাউন্ট না খুলেই বিকাশ/নগদে পেমেন্ট করে TrxID জমা দেয় — অ্যাকাউন্ট খোলা ঐচ্ছিক।
+ */
+
+interface Props {
+  token: string;
+  onNeedAccount: () => void;
+  onGoHome: () => void;
+  triggerToast?: (msg: string) => void;
+}
+
+const RISK: Record<string, { badge: string; icon: React.ReactNode; text: string }> = {
+  LOW: { badge: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30', icon: <ShieldCheck className="w-5 h-5 text-emerald-400" />, text: 'লাইসেন্স সক্রিয় — সরকারি তালিকা অনুযায়ী এই এজেন্সি এখন কাজ করার অনুমতি পেয়েছে।' },
+  HIGH: { badge: 'bg-amber-500/15 text-amber-300 border-amber-500/30', icon: <ShieldAlert className="w-5 h-5 text-amber-400" />, text: 'লাইসেন্সের মেয়াদ শেষ — এদের হাতে টাকা দেওয়ার আগে খুব ভালো করে ভাবুন।' },
+  CRITICAL: { badge: 'bg-rose-500/15 text-rose-300 border-rose-500/30', icon: <ShieldX className="w-5 h-5 text-rose-400" />, text: 'সরকার এই লাইসেন্স বাতিল বা স্থগিত করেছে — অত্যন্ত ঝুঁকিপূর্ণ।' },
+  UNKNOWN: { badge: 'bg-slate-500/15 text-slate-300 border-slate-500/30', icon: <ShieldX className="w-5 h-5 text-slate-300" />, text: 'সরকারি তালিকায় এই নাম পাওয়া যায়নি — এটাই সবচেয়ে বড় সতর্ক সংকেত।' },
+};
+
+const GuestReport: React.FC<Props> = ({ token, onNeedAccount, onGoHome, triggerToast }) => {
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
+  const [data, setData] = useState<any>(null);
+
+  const url = `${(typeof window !== 'undefined' ? window.location.origin : 'https://visacheckerbd.com')}/#/r/${token}`;
+
+  useEffect(() => {
+    let alive = true;
+    setLoading(true);
+    setError('');
+    api.guestDoc(token)
+      .then((r) => { if (alive) setData(r); })
+      .catch((e: any) => { if (alive) setError(e?.message || 'রিপোর্ট আনতে সমস্যা হয়েছে।'); })
+      .finally(() => { if (alive) setLoading(false); });
+    return () => { alive = false; };
+  }, [token]);
+
+  const doc = data?.doc;
+  const prelim = data?.preliminary;
+  const score = Number(prelim?.score ?? -1);
+  const pRiskFs: string[] = prelim?.riskFactors || [];
+  const lic = doc?.licence || null;
+  const licStyle = RISK[lic?.risk || 'UNKNOWN'];
+
+  return (
+    <div className="max-w-3xl mx-auto px-4 md:px-6 py-8 md:py-12">
+      <button
+        onClick={onGoHome}
+        className="mb-5 flex items-center gap-2 bg-white/5 border border-white/10 hover:bg-white/10 text-white font-bold px-4 py-2.5 rounded-xl transition-colors text-sm"
+      >
+        <Home className="w-4 h-4 text-amber-400" /> হোমে ফিরুন
+      </button>
+
+      {loading && (
+        <div className="flex flex-col items-center justify-center py-24">
+          <Loader2 className="w-10 h-10 text-amber-500 animate-spin mb-4" />
+          <p className="text-slate-300 font-bold">আপনার রিপোর্ট আনা হচ্ছে…</p>
+        </div>
+      )}
+
+      {!loading && error && (
+        <div className="bg-white/5 border border-rose-500/30 rounded-3xl p-8 text-center">
+          <AlertTriangle className="w-12 h-12 text-rose-400 mx-auto mb-4" />
+          <h2 className="text-xl font-black text-white mb-2">রিপোর্ট পাওয়া গেল না</h2>
+          <p className="text-slate-300 text-sm font-semibold leading-relaxed max-w-md mx-auto">{error}</p>
+          <button
+            onClick={onNeedAccount}
+            className="mt-6 bg-amber-500 hover:bg-amber-400 text-slate-900 px-6 py-3 rounded-2xl font-black text-sm"
+          >
+            লগইন / নতুন অ্যাকাউন্ট খুলুন
+          </button>
+        </div>
+      )}
+
+      {!loading && !error && doc && (
+        <div className="space-y-5">
+          <div className="text-center">
+            <p className="text-[11px] font-black uppercase tracking-widest text-amber-400">VisaChecker BD</p>
+            <h1 className="text-2xl md:text-3xl font-black text-white mt-1">আপনার নথি যাচাইয়ের রিপোর্ট</h1>
+            <p className="text-slate-400 text-xs font-semibold mt-2">
+              {doc.id} · {doc.country} · {doc.visaType}
+              {doc.agencyName ? ` · ${doc.agencyName}` : ''}
+            </p>
+            <p className="text-[12px] text-slate-300 font-semibold mt-3 leading-relaxed max-w-xl mx-auto">
+              নিচে আপনার কাগজের <b className="text-white">ফ্রি প্রাথমিক ফলাফল</b> দেখা যাচ্ছে। পুরো বিস্তারিত রিপোর্ট আনলক করতে
+              এখনই পেমেন্ট করুন — <b className="text-white">অ্যাকাউন্ট খোলার কোনো দরকার নেই</b>, আপনার এই জমাটি এই পাতাতেই থাকবে।
+            </p>
+          </div>
+
+          {/* প্রাথমিক স্কোর (লগইন ছাড়াই দেখা যায়) */}
+          <div className="rounded-2xl border border-white/10 bg-slate-900/70 backdrop-blur-xl p-5">
+            <div className="flex items-center justify-between mb-3">
+              <span className="text-[10px] font-black uppercase tracking-widest text-slate-400">ফ্রি প্রাথমিক স্ক্যান</span>
+              <span className="text-[10px] font-black uppercase tracking-widest text-emerald-400">লগইন ছাড়াই দেখা যাচ্ছে ✓</span>
+            </div>
+
+            {score >= 0 ? (
+              <>
+                <div className="flex items-end gap-3">
+                  <span className="text-5xl font-black text-white">{score}</span>
+                  <span className="text-sm font-bold text-slate-400 mb-1.5">/ ১০০ নিশ্চয়তা স্কোর</span>
+                </div>
+                <div className="h-2.5 rounded-full bg-white/10 mt-3 overflow-hidden">
+                  <div
+                    className={`h-full ${score >= 75 ? 'bg-emerald-500' : score >= 45 ? 'bg-amber-500' : 'bg-rose-500'}`}
+                    style={{ width: `${Math.max(4, score)}%` }}
+                  />
+                </div>
+                <p className="text-[12px] text-slate-300 font-semibold mt-3 leading-relaxed">
+                  {prelim?.findings || 'প্রাথমিক স্ক্যান সম্পন্ন।'}
+                </p>
+                {pRiskFs.length > 0 && (
+                  <ul className="mt-3 space-y-1.5">
+                    {pRiskFs.slice(0, 6).map((f, i) => (
+                      <li key={i} className="text-[11px] text-amber-300 font-semibold flex gap-2">
+                        <span>•</span> {f}
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </>
+            ) : (
+              <p className="text-[13px] text-slate-300 font-semibold leading-relaxed">
+                আপনার কাগজ জমা হয়েছে ✓ — বিশ্লেষণ কিছুক্ষণের মধ্যেই এই পাতায় দেখা যাবে। পরে আবার লিংকটি খুলুন।
+              </p>
+            )}
+          </div>
+
+          {/* এজেন্সির লাইসেন্স */}
+          {lic && (
+            <div className={`rounded-2xl border p-4 ${licStyle.badge}`}>
+              <div className="flex items-start gap-3">
+                {licStyle.icon}
+                <div className="min-w-0">
+                  <div className="text-[10px] font-black uppercase tracking-widest">এজেন্সি যাচাই (সরকারি তালিকা)</div>
+                  <p className="text-sm font-black mt-1 break-words">
+                    {lic.found ? `${lic.name} (${lic.rl_no}) — ${lic.status_bn || lic.status}` : 'সরকারি তালিকায় পাওয়া যায়নি'}
+                  </p>
+                  <p className="text-[11px] font-semibold mt-1 opacity-90">{licStyle.text}</p>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* ৩) এখনই পেমেন্ট — অ্যাকাউন্ট খোলা সম্পূর্ণ ঐচ্ছিক */}
+          {data?.fullUnlocked ? (
+            <div className="rounded-2xl border border-emerald-500/40 bg-emerald-500/10 p-4">
+              <p className="text-sm font-black text-emerald-100 flex items-center gap-2">
+                <ShieldCheck className="w-4 h-4" /> পেমেন্ট নিশ্চিত হয়েছে — পুরো রিপোর্ট খোলা হয়েছে ✓
+              </p>
+              <p className="text-[11px] text-emerald-100/85 font-semibold mt-1.5 leading-relaxed">
+                ইনভয়েস ও সম্পূর্ণ রিপোর্ট আপনার অ্যাকাউন্টে সংরক্ষিত। এই পাতার লিংকও কাজ করবে।
+              </p>
+            </div>
+          ) : (
+            <GuestPayCard
+              docId={doc.id}
+              amount={doc.amount}
+              paymentStatus={doc.paymentStatus}
+              paymentNumber={data?.paymentNumber}
+              paymentInstructions={data?.paymentInstructions}
+              onNeedAccount={onNeedAccount}
+              triggerToast={triggerToast}
+            />
+          )}
+
+          {/* ফিরতি লিংক — কপি/শেয়ার (হোঁচট খেলেও রিপোর্ট হারাবে না) */}
+          <GuestReturnLink url={url} />
+
+          <p className="text-[10px] text-slate-500 font-semibold text-center leading-relaxed flex items-center justify-center gap-1.5">
+            <FileText className="w-3.5 h-3.5" /> আপনার জমা দেওয়া ছবি কারও কাছে যায় না · রিপোর্ট এই ফিরতি লিংকেই থাকে।
+          </p>
+        </div>
+      )}
+    </div>
+  );
+};
+
+export default GuestReport;

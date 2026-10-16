@@ -1,0 +1,212 @@
+import React, { useEffect, useRef, useState } from 'react';
+import {
+  CreditCard, Loader2, Copy, ArrowRight, UserPlus, Clock,
+  PhoneCall, ShieldCheck,
+} from 'lucide-react';
+import api from '../services/api';
+
+/**
+ * GuestPayCard — সাইন-আপ ছাড়াই পেমেন্টের ধাপ।
+ * মালিকের নিয়ম: কাস্টমার কাগজ জমা দিলেই সাথে সাথে বিকাশ/নগদ নম্বর, টাকার পরিমাণ
+ * ও TrxID ইনপুট দেখানো হয় — অ্যাকাউন্ট খোলা এখন পেমেন্টের পরে ও ঐচ্ছিক।
+ * এই কার্ড দেখা গেলেই সার্ভারে `pay_step_view` ইভেন্ট লেখা হয় (ফানেল হিসাব)।
+ */
+
+interface Props {
+  docId: string;
+  amount?: number;
+  paymentStatus?: string;
+  paymentNumber?: string;
+  paymentInstructions?: string;
+  /** ঐচ্ছিক অ্যাকাউন্ট — দিলে পেমেন্টের নিচে নরম অনুরোধ দেখানো হয় */
+  onNeedAccount?: () => void;
+  onPaid?: (doc: any) => void;
+  triggerToast?: (msg: string) => void;
+  onSeeReport?: () => void;
+}
+
+const BN_DIGITS = ['০', '১', '২', '৩', '৪', '৫', '৬', '৭', '৮', '৯'];
+const bn = (v: string | number) =>
+  String(v).replace(/\d/g, (d) => BN_DIGITS[Number(d)]);
+
+const GuestPayCard: React.FC<Props> = ({
+  docId,
+  amount,
+  paymentStatus,
+  paymentNumber,
+  paymentInstructions,
+  onNeedAccount,
+  onPaid,
+  triggerToast,
+  onSeeReport,
+}) => {
+  const [status, setStatus] = useState(String(paymentStatus || 'UNPAID'));
+  const [trx, setTrx] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState('');
+  const [done, setDone] = useState('');
+  const [copied, setCopied] = useState(false);
+  const loggedRef = useRef('');
+
+  const fee = Number(amount) > 0 ? Number(amount) : 500;
+  const payNo = paymentNumber || '—';
+
+  /* পেমেন্ট কার্ড দেখা গেল → ফানেলের ৩ নম্বর ধাপ (প্রতি ডকে একবার) */
+  useEffect(() => {
+    if (!docId || loggedRef.current === docId) return;
+    loggedRef.current = docId;
+    api.payStepView(docId).catch(() => {});
+  }, [docId]);
+
+  const copyNumber = async () => {
+    try {
+      await navigator.clipboard.writeText(payNo);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 1800);
+    } catch {
+      setErr('নম্বর কপি করা যায়নি — হাতে লিখে নিন: ' + payNo);
+    }
+  };
+
+  const submit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const t = trx.trim();
+    if (t.length < 6) return setErr('সঠিক ট্রানজেকশন আইডি দিন — কমপক্ষে ৬ অক্ষর।');
+    setErr('');
+    setBusy(true);
+    try {
+      const r: any = await api.guestPay(docId, t);
+      setStatus('PENDING_VERIFICATION');
+      setDone(r?.message || `TrxID “${t}” পেয়েছি — অ্যাডমিন যাচাই করে রিপোর্ট খুলে দেবেন।`);
+      triggerToast?.('পেমেন্টের তথ্য জমা হয়েছে — যাচাই চলছে');
+      onPaid?.(r?.doc);
+    } catch (e: any) {
+      setErr(e?.message || 'জমা দেওয়া যায়নি — আবার চেষ্টা করুন।');
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const isPaid = status === 'PAID';
+  const isPending = status === 'PENDING_VERIFICATION' || status === 'PENDING';
+
+  return (
+    <div className="space-y-4">
+      <div className="rounded-2xl border border-amber-500/40 bg-amber-500/10 p-4 md:p-5">
+        <div className="flex items-center gap-2 mb-1">
+          <CreditCard className="w-4 h-4 text-amber-300" />
+          <h3 className="text-sm md:text-base font-black text-amber-100">
+            {isPaid ? 'পেমেন্ট নিশ্চিত হয়েছে ✓' : isPending ? 'পেমেন্ট যাচাই চলছে' : 'এখানেই পেমেন্ট করুন — অ্যাকাউন্ট খোলার দরকার নেই'}
+          </h3>
+        </div>
+
+        {isPaid && (
+          <p className="text-[12px] text-amber-100/90 font-semibold leading-relaxed">
+            আপনার পেমেন্ট যাচাই সম্পন্ন। পুরো রিপোর্ট নিচে খোলা হয়েছে — যেকোনো সময় এই পাতার লিংক দিয়ে ফিরে আসতে পারবেন।
+          </p>
+        )}
+
+        {!isPaid && isPending && (
+          <p className="text-[12px] text-amber-100/90 font-semibold leading-relaxed">
+            {done || 'আপনার দেওয়া TrxID যাচাই করা হচ্ছে — সাধারণত ১ ঘণ্টার মধ্যে রিপোর্ট খুলে দেওয়া হয়।'}
+            {onSeeReport && (
+              <button
+                onClick={onSeeReport}
+                className="block mt-3 w-full bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-500/40 text-emerald-100 py-3 rounded-xl font-black text-xs flex items-center justify-center gap-2"
+              >
+                রিপোর্টের পাতা দেখুন (লগইন ছাড়াই) <ArrowRight className="w-4 h-4" />
+              </button>
+            )}
+          </p>
+        )}
+
+        {!isPaid && !isPending && (
+          <>
+            <p className="text-[12px] text-amber-100/90 font-semibold leading-relaxed mb-4">
+              নিচের নম্বরে <b className="text-amber-50">৳{fee}</b> পাঠান (বিকাশ / নগদ), তারপর ট্রানজেকশন আইডি (TrxID) এখানে দিন।
+              অ্যাডমিন যাচাই করে আপনার পুরো রিপোর্ট খুলে দেবেন।
+            </p>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div className="rounded-xl bg-slate-950/60 border border-white/10 p-3">
+                <p className="text-[10px] font-black uppercase tracking-widest text-slate-400 mb-1">পেমেন্ট নম্বর</p>
+                <p className="text-base font-black text-white font-mono tracking-wider">{bn(payNo)}</p>
+                <button
+                  type="button"
+                  onClick={copyNumber}
+                  className="mt-2 text-[10px] font-bold text-amber-300 hover:text-amber-200 flex items-center gap-1.5"
+                >
+                  <Copy className="w-3.5 h-3.5" /> {copied ? 'কপি হয়েছে ✓' : 'নম্বর কপি করুন'}
+                </button>
+              </div>
+              <div className="rounded-xl bg-slate-950/60 border border-white/10 p-3">
+                <p className="text-[10px] font-black uppercase tracking-widest text-slate-400 mb-1">পরিমাণ</p>
+                <p className="text-base font-black text-white">৳{fee}</p>
+                <p className="text-[10px] text-slate-400 font-semibold mt-2 leading-relaxed">
+                  নিচের নির্দেশনা হুবহু অনুসরণ করে পাঠান।
+                </p>
+              </div>
+            </div>
+
+            {paymentInstructions && (
+              <p className="text-[11px] text-amber-100/80 font-semibold leading-relaxed mt-3">{paymentInstructions}</p>
+            )}
+
+            <form onSubmit={submit} className="mt-4 space-y-2">
+              <label className="text-[10px] font-black uppercase tracking-widest text-amber-200 block">
+                ট্রানজেকশন আইডি (TrxID) *
+              </label>
+              <input
+                value={trx}
+                onChange={(e) => setTrx(e.target.value)}
+                placeholder="যেমন: 9F7X2K1L"
+                className="w-full bg-slate-950/60 border border-white/15 text-white placeholder-slate-500 rounded-xl px-4 py-3 font-semibold focus:outline-none focus:border-amber-500/60 transition-colors text-sm"
+              />
+              {err && <p className="text-rose-300 text-xs font-bold">{err}</p>}
+              <button
+                type="submit"
+                disabled={busy}
+                className="w-full bg-amber-500 hover:bg-amber-400 disabled:opacity-60 text-slate-900 py-4 rounded-2xl font-black text-sm flex items-center justify-center gap-2 active:scale-95 shadow-xl shadow-amber-500/20"
+              >
+                {busy ? <Loader2 className="w-5 h-5 animate-spin" /> : <ShieldCheck className="w-5 h-5" />}
+                {busy ? 'জমা হচ্ছে…' : 'পেমেন্ট নিশ্চিত করুন'}
+              </button>
+            </form>
+
+            <p className="text-[10px] text-amber-100/70 font-semibold mt-3 flex items-start gap-1.5 leading-relaxed">
+              <Clock className="w-3.5 h-3.5 shrink-0 mt-0.5" />
+              যাচাই সাধারণত ১ ঘণ্টার মধ্যে — সময় লাগলে আমরা আপনার দেওয়া নম্বরেই জানাব।
+            </p>
+          </>
+        )}
+      </div>
+
+      {/* অ্যাকাউন্ট এখন পেমেন্টের পরে ও সম্পূর্ণ ঐচ্ছিক */}
+      {!isPaid && onNeedAccount && (
+        <div className="rounded-2xl border border-white/10 bg-white/5 p-4">
+          <p className="text-[12px] md:text-sm font-black text-white flex items-center gap-2">
+            <UserPlus className="w-4 h-4 text-emerald-300" />
+            অ্যাকাউন্ট ছাড়াও হবে — নম্বরে রিপোর্ট পৌঁছে দেব।
+          </p>
+          <p className="text-[11px] text-slate-300 font-semibold leading-relaxed mt-1.5">
+            চাইলে (একদম ঐচ্ছিক) ছোট একটা অ্যাকাউন্ট খুলে নিতে পারেন — তাহলে রিপোর্ট আপনার নিজের ড্যাশবোর্ডে
+            সবসময় সংরক্ষিত থাকবে, যেকোনো সময় ডাউনলোডও করতে পারবেন। না খুললেও রিপোর্ট এই পাতার লিংকে থাকবে —
+            কোনো কিছু হারাবে না।
+          </p>
+          <button
+            onClick={onNeedAccount}
+            className="mt-3 w-full bg-white/5 hover:bg-white/10 border border-white/15 text-slate-100 py-3 rounded-2xl font-bold text-xs flex items-center justify-center gap-2 transition-colors"
+          >
+            <UserPlus className="w-4 h-4" /> অ্যাকাউন্ট খুলুন (ঐচ্ছিক)
+          </button>
+        </div>
+      )}
+
+      <p className="text-[10px] text-slate-500 font-semibold text-center leading-relaxed flex items-center justify-center gap-1.5">
+        <PhoneCall className="w-3.5 h-3.5" /> পেমেন্টে সমস্যা হলে রিপোর্ট পাতার নিচের যোগাযোগ থেকে ফোন/হোয়াটসঅ্যাপ করুন।
+      </p>
+    </div>
+  );
+};
+
+export default GuestPayCard;
