@@ -225,6 +225,41 @@ export const api = {
         last7: FunnelStage;
       }>
     ),
+
+  /* ---- এফিলিয়েট (অংশগ্রহণকারীর নিজের পাতা) ---- */
+  affiliateMe: () =>
+    fetch("/api/affiliate/me", { credentials: "same-origin" }).then(j<any>),
+  affiliateApply: (data: {
+    name: string;
+    phone: string;
+    email?: string;
+    channel: string;
+    note?: string;
+  }) => post("/api/affiliate/apply", data).then(j<any>),
+  affiliateRequestPayout: (data: { method: string; accountNo: string }) =>
+    post("/api/affiliate/request-payout", data).then(j<any>),
+
+  /* ---- অ্যাডমিন: এফিলিয়েট ---- */
+  adminAffiliates: () =>
+    fetch("/api/admin/affiliates", { credentials: "same-origin" }).then(j<any>),
+  adminAffiliateStatus: (id: string, status: string) =>
+    post(`/api/admin/affiliates/${encodeURIComponent(id)}/status`, { status }).then(j<any>),
+  adminAffiliateCode: (id: string, code: string) =>
+    post(`/api/admin/affiliates/${encodeURIComponent(id)}/code`, { code }).then(j<any>),
+  adminAffiliateRates: (data: {
+    percent?: Record<string, number>;
+    fixed?: Record<string, number>;
+    minPayout?: number;
+  }) => post("/api/admin/affiliates/rates", data).then(j<any>),
+  adminAffiliateRecompute: () => post("/api/admin/affiliates/recompute", {}).then(j<any>),
+  adminAffiliateApprove: (conversionId: string) =>
+    post(`/api/admin/affiliates/conversions/${encodeURIComponent(conversionId)}/approve`, {}).then(j<any>),
+  adminAffiliateReject: (conversionId: string, reason: string) =>
+    post(`/api/admin/affiliates/conversions/${encodeURIComponent(conversionId)}/reject`, { reason }).then(j<any>),
+  adminAffiliatePayoutPaid: (payoutId: string, data: { trxId?: string; note?: string }) =>
+    post(`/api/admin/affiliates/payouts/${encodeURIComponent(payoutId)}/paid`, data).then(j<any>),
+  adminAffiliatePayoutReject: (payoutId: string, reason: string) =>
+    post(`/api/admin/affiliates/payouts/${encodeURIComponent(payoutId)}/reject`, { reason }).then(j<any>),
 };
 
 export interface FunnelStage {
