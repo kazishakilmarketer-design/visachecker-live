@@ -507,8 +507,8 @@ const AdminDashboard: React.FC<AdminDashboardProps> = ({
               <div key={doc.id} className="p-5 md:p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
                 <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 flex-1">
                   <div>
-                    <p className="text-[9px] font-black text-slate-500 uppercase tracking-widest mb-1">ইমেইল</p>
-                    <p className="text-xs font-bold text-slate-900 break-all">{doc.customerEmail || '—'}</p>
+                    <p className="text-[9px] font-black text-slate-500 uppercase tracking-widest mb-1">ইমেইল / ফোন</p>
+                    <p className="text-xs font-bold text-slate-900 break-all">{doc.customerEmail || doc.customerPhone || '—'}</p>
                   </div>
                   <div>
                     <p className="text-[9px] font-black text-slate-500 uppercase tracking-widest mb-1">প্যাকেজ</p>

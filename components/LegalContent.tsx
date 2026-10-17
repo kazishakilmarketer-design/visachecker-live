@@ -111,7 +111,7 @@ const LegalContent: React.FC<LegalContentProps> = ({ type }) => {
 
           <SectionTitle>৬. পেমেন্ট ও রিপোর্ট প্রকাশ (Payment and Report Delivery)</SectionTitle>
           <p className="text-slate-700 leading-relaxed">
-            আপনি বিকাশ, নগদ বা রকেট দিয়ে ফি পাঠিয়ে ট্রানজেকশন আইডি দেবেন। আমাদের একজন অ্যাডমিন নিজে হাতে পেমেন্ট যাচাই করার পর
+            আপনি বিকাশ মার্চেন্ট পেমেন্ট (Payment) করে ফি পাঠিয়ে ট্রানজেকশন আইডি দেবেন। আমাদের একজন অ্যাডমিন নিজে হাতে পেমেন্ট যাচাই করার পর
             রিপোর্ট প্রকাশ করা হয়। তাই রিপোর্ট পেতে কিছুটা সময় লাগতে পারে।
           </p>
           <p className="text-slate-700 leading-relaxed">
@@ -131,7 +131,7 @@ const LegalContent: React.FC<LegalContentProps> = ({ type }) => {
           </ul>
           <p className="text-slate-700 leading-relaxed">
             অনুরোধ পেয়ে আমরা বিষয়টি যাচাই করি। ফেরত প্রযোজ্য হলে আমরা জানিয়ে দিই এবং কত দিনের মধ্যে টাকা ফিরবে তা জানাই।
-            ফেরত সাধারণত আপনার বিকাশ / নগদ / রকেট নম্বরেই পাঠানো হয়।
+            ফেরত সাধারণত আপনার বিকাশ নম্বরেই পাঠানো হয়।
           </p>
 
           <div className="bg-amber-50 p-6 rounded-2xl border border-amber-100 flex items-start gap-4 text-slate-900">
@@ -178,7 +178,7 @@ const LegalContent: React.FC<LegalContentProps> = ({ type }) => {
           <ul className="list-disc pl-6 space-y-2 text-slate-700 leading-relaxed">
             <li>নাম, ইমেইল ঠিকানা ও মোবাইল নম্বর</li>
             <li>আপনার আপলোড করা নথির ছবি (ভিসা, পাসপোর্ট বা অন্য কাগজ)</li>
-            <li>পেমেন্টের ট্রানজেকশন আইডি এবং আপনি যে ওয়ালেট ব্যবহার করেছেন (বিকাশ / নগদ / রকেট)</li>
+            <li>পেমেন্টের ট্রানজেকশন আইডি এবং যে বিকাশ মার্চেন্ট অ্যাকাউন্টে টাকা পাঠিয়েছেন</li>
             <li>আইপি ঠিকানা, ব্রাউজারের তথ্য ও লগ ডেটা — শুধু নিরাপত্তা রক্ষা ও সমস্যা সমাধানের জন্য</li>
           </ul>
 
@@ -365,7 +365,7 @@ const LegalContent: React.FC<LegalContentProps> = ({ type }) => {
               <div className="flex items-start gap-3">
                 <Wallet className="w-5 h-5 text-slate-500 shrink-0 mt-0.5" />
                 <p className="mb-0">
-                  পেমেন্ট গ্রহণ করা হয় শুধু বিকাশ, নগদ ও রকেট-এ। অফিসিয়াল নম্বর:{' '}
+                  পেমেন্ট গ্রহণ করা হয় শুধু বিকাশ মার্চেন্ট পেমেন্টে (Send Money বা Cash Out নয়)। অফিসিয়াল নম্বর:{' '}
                   <Placeholder>[+8801XXXXXXXXX]</Placeholder>
                 </p>
               </div>

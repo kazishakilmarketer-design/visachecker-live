@@ -878,8 +878,8 @@ const UserDashboard: React.FC<UserDashboardProps> = ({ submissions, reports, set
                         <div className="flex items-center gap-4">
                           <div className="w-12 h-12 bg-[#D12053] rounded-xl flex items-center justify-center text-[10px] text-white font-black uppercase italic">bKash</div>
                           <div>
-                            <span className="font-black text-sm text-slate-900 block">বিকাশ (পার্সোনাল)</span>
-                            <span className="text-[10px] font-bold text-slate-500">সেন্ড মানি অথবা পেমেন্ট</span>
+                            <span className="font-black text-sm text-slate-900 block">বিকাশ মার্চেন্ট পেমেন্ট</span>
+                            <span className="text-[10px] font-bold text-slate-500">মার্চেন্ট পেমেন্ট</span>
                           </div>
                         </div>
                         <button

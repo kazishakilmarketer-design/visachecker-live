@@ -1,7 +1,7 @@
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import {
   Loader2, ShieldCheck, ShieldAlert, ShieldX, Home,
-  FileText, AlertTriangle,
+  FileText, AlertTriangle, RefreshCw, Clock, XCircle,
 } from 'lucide-react';
 import api from '../services/api';
 import GuestReturnLink from './GuestReturnLink';
@@ -10,7 +10,8 @@ import GuestPayCard from './GuestPayCard';
 /**
  * GuestReport — গেস্ট টোকেনের ফিরতি লিংক (#/r/<token>) খুললে যে পাতাটি দেখানো হয়।
  * লগইন ছাড়াই কাস্টমার তার প্রাথমিক স্কোর/ঝুঁকির মাত্রা দেখে, ফিরতি লিংক কপি/শেয়ার করে,
- * এবং অ্যাকাউন্ট না খুলেই বিকাশ/নগদে পেমেন্ট করে TrxID জমা দেয় — অ্যাকাউন্ট খোলা ঐচ্ছিক।
+ * এবং অ্যাকাউন্ট না খুলেই বিকাশ মার্চেন্ট পেমেন্ট করে TrxID জমা দেয় — অ্যাকাউন্ট খোলা ঐচ্ছিক।
+ * পেমেন্ট অনুমোদন বা বাতিল হলে গেস্ট এখানেই ব্যানারে সেটা দেখতে পায় (server: paymentNotice)।
  */
 
 interface Props {
@@ -29,21 +30,29 @@ const RISK: Record<string, { badge: string; icon: React.ReactNode; text: string 
 
 const GuestReport: React.FC<Props> = ({ token, onNeedAccount, onGoHome, triggerToast }) => {
   const [loading, setLoading] = useState(true);
+  const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState('');
   const [data, setData] = useState<any>(null);
 
   const url = `${(typeof window !== 'undefined' ? window.location.origin : 'https://visacheckerbd.com')}/#/r/${token}`;
 
-  useEffect(() => {
-    let alive = true;
-    setLoading(true);
-    setError('');
-    api.guestDoc(token)
-      .then((r) => { if (alive) setData(r); })
-      .catch((e: any) => { if (alive) setError(e?.message || 'রিপোর্ট আনতে সমস্যা হয়েছে।'); })
-      .finally(() => { if (alive) setLoading(false); });
-    return () => { alive = false; };
-  }, [token]);
+  const load = useCallback(
+    (mode: 'first' | 'refresh' = 'first') => {
+      if (mode === 'first') setLoading(true);
+      else setRefreshing(true);
+      setError('');
+      return api.guestDoc(token)
+        .then((r) => { setData(r); })
+        .catch((e: any) => { setError(e?.message || 'রিপোর্ট আনতে সমস্যা হয়েছে।'); })
+        .finally(() => {
+          setLoading(false);
+          setRefreshing(false);
+        });
+    },
+    [token]
+  );
+
+  useEffect(() => { load('first'); }, [load]);
 
   const doc = data?.doc;
   const prelim = data?.preliminary;
@@ -51,15 +60,41 @@ const GuestReport: React.FC<Props> = ({ token, onNeedAccount, onGoHome, triggerT
   const pRiskFs: string[] = prelim?.riskFactors || [];
   const lic = doc?.licence || null;
   const licStyle = RISK[lic?.risk || 'UNKNOWN'];
+  const notice = data?.paymentNotice || null;
+  const rejected = notice?.type === 'PAYMENT_REJECTED';
+  const confirmed = notice?.type === 'PAYMENT_CONFIRMED';
+  /* সার্ভারের বার্তা: "পেমেন্ট যাচাই করা যায়নি — {কারণ}। সঠিক TrxID দিয়ে আবার জমা দিন।" */
+  const rejectReason = rejected
+    ? String(notice.message || '')
+        .replace(/^\s*পেমেন্ট যাচাই করা যায়নি\s*—\s*/, '')
+        .replace(/।\s*সঠিক TrxID[\s\S]*$/, '')
+        .replace(/।\s*$/, '')
+        .trim()
+    : '';
+
+  const refreshBtn = (extra?: string) => (
+    <button
+      type="button"
+      onClick={() => load('refresh')}
+      disabled={refreshing}
+      className={`bg-white/5 hover:bg-white/10 border border-emerald-500/40 text-emerald-100 px-4 py-2.5 rounded-xl font-black text-xs flex items-center justify-center gap-2 disabled:opacity-60 transition-colors ${extra || ''}`}
+    >
+      <RefreshCw className={`w-4 h-4 ${refreshing ? 'animate-spin' : ''}`} />
+      {refreshing ? 'দেখা হচ্ছে…' : 'অবস্থা দেখুন'}
+    </button>
+  );
 
   return (
     <div className="max-w-3xl mx-auto px-4 md:px-6 py-8 md:py-12">
-      <button
-        onClick={onGoHome}
-        className="mb-5 flex items-center gap-2 bg-white/5 border border-white/10 hover:bg-white/10 text-white font-bold px-4 py-2.5 rounded-xl transition-colors text-sm"
-      >
-        <Home className="w-4 h-4 text-amber-400" /> হোমে ফিরুন
-      </button>
+      <div className="mb-5 flex items-center justify-between gap-2">
+        <button
+          onClick={onGoHome}
+          className="flex items-center gap-2 bg-white/5 border border-white/10 hover:bg-white/10 text-white font-bold px-4 py-2.5 rounded-xl transition-colors text-sm"
+        >
+          <Home className="w-4 h-4 text-amber-400" /> হোমে ফিরুন
+        </button>
+        {!loading && !error && doc ? refreshBtn() : null}
+      </div>
 
       {loading && (
         <div className="flex flex-col items-center justify-center py-24">
@@ -97,7 +132,50 @@ const GuestReport: React.FC<Props> = ({ token, onNeedAccount, onGoHome, triggerT
             </p>
           </div>
 
-          {/* প্রাথমিক স্কোর (লগইন ছাড়াই দেখা যায়) */}
+          {/* পেমেন্টের ফলাফল — অনুমোদন (সবুজ) বা বাতিল (কারণসহ) */}
+          {confirmed && (
+            <div className="rounded-2xl border border-emerald-500/40 bg-emerald-500/10 p-4">
+              <p className="text-sm font-black text-emerald-100 flex items-center gap-2">
+                <ShieldCheck className="w-4 h-4" /> পেমেন্ট নিশ্চিত হয়েছে — রিপোর্ট আনলক হয়েছে ✓
+              </p>
+              <p className="text-[11px] text-emerald-100/85 font-semibold mt-1.5 leading-relaxed">
+                {notice.message}
+              </p>
+            </div>
+          )}
+
+          {rejected && (
+            <div className="rounded-2xl border border-rose-500/40 bg-rose-500/10 p-4">
+              <p className="text-sm font-black text-rose-100 flex items-center gap-2">
+                <XCircle className="w-4 h-4" /> আপনার পেমেন্ট যাচাই করা যায়নি
+              </p>
+              {rejectReason && (
+                <p className="text-[12px] text-rose-100/90 font-bold mt-2 leading-relaxed">
+                  কারণ: {rejectReason}
+                </p>
+              )}
+              <p className="text-[11px] text-rose-100/80 font-semibold mt-2 leading-relaxed">
+                টাকা কেটে নেওয়া হয়ে থাকলে TrxID ও টাকার পরিমাণ 01738-239846-এ (ফোন/হোয়াটসঅ্যাপ) জানান —
+                আমরা মিলিয়ে দেখে রিপোর্ট খুলে দেব বা টাকা ফেরত দেব। সঠিক TrxID থাকলে নিচে আবার জমা দিন।
+              </p>
+              <div className="mt-3">{refreshBtn('w-full')}</div>
+            </div>
+          )}
+
+          {/* যাচাই চলছে — গেস্ট নিজেই দেখতে পারবে */}
+          {!notice && doc.paymentStatus === 'PENDING_VERIFICATION' && (
+            <div className="rounded-2xl border border-amber-500/40 bg-amber-500/10 p-4">
+              <p className="text-sm font-black text-amber-100 flex items-center gap-2">
+                <Clock className="w-4 h-4" /> আপনার TrxID যাচাই চলছে
+              </p>
+              <p className="text-[11px] text-amber-100/85 font-semibold mt-1.5 leading-relaxed">
+                সাধারণত ১ ঘণ্টার মধ্যে রিপোর্ট খুলে দেওয়া হয়। এই পাতায় মাঝে মাঝে “অবস্থা দেখুন” চাপুন —
+                নতুন করে কিছু জমা দেওয়ার দরকার নেই।
+              </p>
+              <div className="mt-3">{refreshBtn('w-full')}</div>
+            </div>
+          )}
+
           <div className="rounded-2xl border border-white/10 bg-slate-900/70 backdrop-blur-xl p-5">
             <div className="flex items-center justify-between mb-3">
               <span className="text-[10px] font-black uppercase tracking-widest text-slate-400">ফ্রি প্রাথমিক স্ক্যান</span>
