@@ -167,6 +167,82 @@ CREATE TABLE IF NOT EXISTS email_suppress (
   reason     TEXT,
   created_at INTEGER NOT NULL
 );
+
+/* ---------- এফিলিয়েট প্রোগ্রাম ---------- */
+/* নিয়ম: কমিশন শুধু আসল অর্ডারে (ক্লিকে নয়)। এই চারটি টেবিল ছাড়া এফিলিয়েটের
+   কোনো ডেটা নেই — গ্রাহকের নাম/ফোন/ফাইল কোথাও এফিলিয়েটের সাথে জোড়া থাকে না। */
+CREATE TABLE IF NOT EXISTS affiliates (
+  id          TEXT PRIMARY KEY,
+  code        TEXT NOT NULL UNIQUE,   -- /r/<code> — সবসময় বড় হাতের অক্ষর/সংখ্যা
+  name        TEXT NOT NULL,
+  phone       TEXT NOT NULL,
+  email       TEXT,
+  channel     TEXT,                   -- কোথায় প্রচার করবেন (ফেসবুক পেজ/ইউটিউব/দালাল)
+  note        TEXT,
+  status      TEXT NOT NULL DEFAULT 'PENDING', -- PENDING|APPROVED|SUSPENDED|REJECTED
+  user_id     TEXT,                   -- প্যানেলে ঢোকার অ্যাকাউন্ট (ইমেইল মিললে যুক্ত হয়)
+  signup_cookie TEXT,                 -- আবেদনের সময়ের ব্রাউজার আইডি (নিজের রেফারেল ধরতে)
+  approved_at INTEGER,
+  approved_by TEXT,
+  created_at  INTEGER NOT NULL,
+  updated_at  INTEGER
+);
+CREATE UNIQUE INDEX IF NOT EXISTS idx_affiliate_code ON affiliates(upper(code));
+CREATE INDEX IF NOT EXISTS idx_affiliate_status ON affiliates(status);
+CREATE INDEX IF NOT EXISTS idx_affiliate_email ON affiliates(lower(email));
+
+CREATE TABLE IF NOT EXISTS affiliate_clicks (
+  id           INTEGER PRIMARY KEY AUTOINCREMENT,
+  affiliate_id TEXT NOT NULL,
+  code         TEXT NOT NULL,
+  path         TEXT,          -- কোথা থেকে কোথায় গেল (গন্তব্য পথ)
+  referer      TEXT,          -- যে সাইট থেকে ক্লিক (কেবল ডোমেইন রাখা হয়)
+  ip_hash      TEXT,          -- IP-এর হ্যাশ — পুরো IP কোথাও রাখা হয় না
+  cookie_id    TEXT,          -- ভিজিটরের কুকি আইডি (একই ব্রাউজার চেনার জন্য)
+  created_at   INTEGER NOT NULL,
+  FOREIGN KEY (affiliate_id) REFERENCES affiliates(id)
+);
+CREATE INDEX IF NOT EXISTS idx_aclicks_aff ON affiliate_clicks(affiliate_id, created_at);
+CREATE INDEX IF NOT EXISTS idx_aclicks_ip ON affiliate_clicks(affiliate_id, ip_hash, created_at);
+
+/* এক অর্ডারে একবারই কমিশন — doc_id-তে UNIQUE, তাই কোড দিয়ে দুইবার লেখা যায় না */
+CREATE TABLE IF NOT EXISTS affiliate_conversions (
+  id             TEXT PRIMARY KEY,
+  affiliate_id   TEXT NOT NULL,
+  doc_id         TEXT NOT NULL UNIQUE,
+  code           TEXT,
+  package_type   TEXT,
+  order_amount   INTEGER NOT NULL DEFAULT 0,
+  commission_bdt INTEGER NOT NULL DEFAULT 0,
+  status         TEXT NOT NULL DEFAULT 'PENDING_DELIVERY',
+  -- PENDING_DELIVERY (টাকা এসেছে, রিপোর্ট দেওয়া হয়নি) → PENDING (মালিকের অনুমোদনের অপেক্ষা)
+  -- → APPROVED → PAID · অথবা BLOCKED (প্রতারণা) / REJECTED (মালিক বাতিল করেছেন)
+  rule_json      TEXT,       -- কোন নিয়মে কত হিসাব হলো (পরে যাচাই করার জন্য)
+  reason         TEXT,
+  payout_id      TEXT,
+  created_at     INTEGER NOT NULL,
+  delivered_at   INTEGER,
+  decided_at     INTEGER,
+  decided_by     TEXT,
+  FOREIGN KEY (affiliate_id) REFERENCES affiliates(id)
+);
+CREATE INDEX IF NOT EXISTS idx_aconv_aff ON affiliate_conversions(affiliate_id, status);
+
+CREATE TABLE IF NOT EXISTS affiliate_payouts (
+  id           TEXT PRIMARY KEY,
+  affiliate_id TEXT NOT NULL,
+  amount_bdt   INTEGER NOT NULL,
+  method       TEXT,        -- bKash / Nagad / ব্যাংক
+  account_no   TEXT,
+  trx_id       TEXT,
+  status       TEXT NOT NULL DEFAULT 'REQUESTED', -- REQUESTED|PAID|REJECTED
+  note         TEXT,
+  requested_at INTEGER NOT NULL,
+  decided_at   INTEGER,
+  decided_by   TEXT,
+  FOREIGN KEY (affiliate_id) REFERENCES affiliates(id)
+);
+CREATE INDEX IF NOT EXISTS idx_apayout_aff ON affiliate_payouts(affiliate_id, status);
 `);
 
 /* ---------- helpers ---------- */
@@ -274,6 +350,16 @@ function migrateCampaignForOpens(): void {
     db.exec("ALTER TABLE email_campaign ADD COLUMN open_count INTEGER NOT NULL DEFAULT 0");
 }
 migrateCampaignForOpens();
+
+/* ---------- মাইগ্রেশন: অর্ডারে এফিলিয়েট (কে লিংকটি ছড়িয়েছে) ---------- */
+/* পুরোনো সারিতে affiliate_id খালি থাকবে — কোনো অর্ডার/টাকার হিসাব বদলায় না।
+   ALTER TABLE দিয়ে কেবল একটা ঐচ্ছিক কলাম যোগ হয়, তাই ডেটা কপি/রিবিল্ড লাগে না। */
+function migrateDocsForAffiliate(): void {
+  const cols = db.prepare("PRAGMA table_info(docs)").all() as any[];
+  if (!cols.some((c) => c.name === "affiliate_id"))
+    db.exec("ALTER TABLE docs ADD COLUMN affiliate_id TEXT");
+}
+migrateDocsForAffiliate();
 
 export function makeSaltForEmail(): string {
   return crypto.randomBytes(8).toString("hex");
@@ -566,10 +652,10 @@ export function ensureAdmin() {
 export function createDoc(d: any) {
   db.prepare(
     `INSERT INTO docs(id,user_id,country,visa_type,agency_name,is_express,package_type,
-       status,payment_status,amount,file_path,file_mime,licence_json,created_at)
+       status,payment_status,amount,file_path,file_mime,licence_json,affiliate_id,created_at)
      VALUES(@id,@user_id,@country,@visa_type,@agency_name,@is_express,@package_type,
-       @status,@payment_status,@amount,@file_path,@file_mime,@licence_json,@created_at)`
-  ).run(d);
+       @status,@payment_status,@amount,@file_path,@file_mime,@licence_json,@affiliate_id,@created_at)`
+  ).run({ affiliate_id: null, ...d });
   return getDoc(d.id);
 }
 export function getDoc(id: string) {
@@ -596,6 +682,7 @@ export function updateDoc(id: string, u: Record<string, any>) {
   const allowed = [
     "status", "payment_status", "transaction_id", "amount",
     "licence_json", "agency_name", "country", "visa_type", "package_type", "is_express",
+    "affiliate_id",
   ];
   const keys = Object.keys(u).filter((k) => allowed.includes(k));
   if (!keys.length) return;
@@ -609,10 +696,10 @@ export function updateDoc(id: string, u: Record<string, any>) {
 export function createGuestDoc(d: any) {
   db.prepare(
     `INSERT INTO docs(id,user_id,country,visa_type,agency_name,is_express,package_type,
-       status,payment_status,amount,file_path,file_mime,licence_json,guest_token,contact_phone,created_at)
+       status,payment_status,amount,file_path,file_mime,licence_json,guest_token,contact_phone,affiliate_id,created_at)
      VALUES(@id,NULL,@country,@visa_type,@agency_name,@is_express,@package_type,
-       @status,@payment_status,@amount,@file_path,@file_mime,@licence_json,@guest_token,@contact_phone,@created_at)`
-  ).run(d);
+       @status,@payment_status,@amount,@file_path,@file_mime,@licence_json,@guest_token,@contact_phone,@affiliate_id,@created_at)`
+  ).run({ affiliate_id: null, ...d });
   return getDoc(d.id);
 }
 export function listDocsByGuest(token: string) {

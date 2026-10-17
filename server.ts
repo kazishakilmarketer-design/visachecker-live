@@ -15,6 +15,7 @@ import crypto from "crypto";
 import nodemailer from "nodemailer";
 import { GoogleGenAI, Type } from "@google/genai";
 import * as DB from "./db";
+import * as AFF from "./affiliate";
 
 const PORT = Number(process.env.PORT || 3000);
 const PROD = process.env.NODE_ENV === "production";
@@ -92,7 +93,8 @@ app.use((req, _res, next) => {
   try {
     const isPublicPage =
       req.method === "GET" &&
-      !/^\/(api|assets|u|socket\.io|sitemap|robots|favicon)/.test(req.path) &&
+      // /r/<এফিলিয়েট কোড> আলাদা হিসাবে যায় (affiliate_clicks) — পেজ-ভিউয়ের সংখ্যা নষ্ট হয় না
+      !/^\/(api|assets|u|r|socket\.io|sitemap|robots|favicon)/.test(req.path) &&
       !/\.[a-z0-9]{2,5}$/i.test(req.path);
     if (isPublicPage) {
       const src = String(req.query.src || "").slice(0, 40);
@@ -278,6 +280,74 @@ const cookieOpts = {
   maxAge: 1000 * 60 * 60 * 24 * 30,
   path: "/",
 };
+
+/* ============================ এফিলিয়েট লিংক (/r/<কোড>) ============================ */
+/* কেউ এফিলিয়েটের লিংকে ঢুকলেই: ক্লিক রেকর্ড → ৩০ দিনের কুকি → সাইটে পাঠানো।
+   কুকির কোডই পরে অর্ডারের সাথে জুড়ে যায় (SPEC §২)। ক্লিকে কোনো টাকা যায় না। */
+const REF_COOKIE = "vc_ref"; // এফিলিয়েট কোড, ৩০ দিন
+const VID_COOKIE = "vc_vid"; // ব্রাউজার আইডি — নিজের রেফারেল ধরার জন্য
+
+function visitorId(req: any, res: any): string {
+  const raw = String((req.cookies && req.cookies[VID_COOKIE]) || "").trim();
+  if (/^[a-f0-9]{24}$/.test(raw)) return raw;
+  const id = crypto.randomBytes(12).toString("hex");
+  res.cookie(VID_COOKIE, id, {
+    httpOnly: true,
+    sameSite: "lax",
+    secure: COOKIE_SECURE,
+    maxAge: 1000 * 60 * 60 * 24 * 365,
+    path: "/",
+  });
+  return id;
+}
+
+/* কুকিতে থাকা কোড → অনুমোদিত এফিলিয়েটের id (না মিললে null) */
+function affiliateIdFromCookie(req: any): string | null {
+  const code = AFF.normaliseCode((req.cookies && req.cookies[REF_COOKIE]) || "");
+  if (!AFF.isValidCode(code)) return null;
+  const aff = AFF.getAffiliateByCode(code);
+  return aff && aff.status === "APPROVED" ? aff.id : null;
+}
+
+/* অর্ডারে বসানোর জন্য: কুকি থাকলে + নিজের ব্রাউজার নয় — তবেই এফিলিয়েট যুক্ত হয়।
+   (এফিলিয়েট নিজেই আবেদন করা ব্রাউজার থেকে কিনলে কমিশন পাবে না — SPEC §৪) */
+function affiliateIdForOrder(req: any): string | null {
+  const id = affiliateIdFromCookie(req);
+  if (!id) return null;
+  const aff = AFF.getAffiliateById(id);
+  const vid = String((req.cookies && req.cookies[VID_COOKIE]) || "").trim();
+  if (aff && aff.signup_cookie && vid && String(aff.signup_cookie) === vid) return null;
+  return id;
+}
+
+app.get("/r/:code", (req, res) => {
+  const code = AFF.normaliseCode(req.params.code);
+  const aff = AFF.getAffiliateByCode(code);
+  /* গন্তব্য কেবল সাইটের ভেতরের পথ — বাইরের লিংকে পাঠানো যায় না (ওপেন রিডাইরেক্ট বন্ধ) */
+  let to = String(req.query.to || "/");
+  if (!/^\/[A-Za-z0-9\-_/?=&%.]*$/.test(to) || to.startsWith("//") || to.startsWith("/r/")) to = "/";
+
+  if (aff && aff.status === "APPROVED") {
+    const vid = visitorId(req, res);
+    AFF.recordClick({
+      affiliate: aff,
+      path: to,
+      referer: String(req.headers.referer || ""),
+      ipHash: visitorHash(req),
+      cookieId: vid,
+    });
+    res.cookie(REF_COOKIE, aff.code, {
+      httpOnly: true,
+      sameSite: "lax",
+      secure: COOKIE_SECURE,
+      maxAge: 1000 * 60 * 60 * 24 * 30, // ৩০ দিন
+      path: "/",
+    });
+    DB.logEvent("affiliate_click", { ipHash: visitorHash(req), meta: { code: aff.code, to } });
+  }
+  res.setHeader("Cache-Control", "no-store");
+  res.redirect(302, to);
+});
 
 /* ============================ ইমেইল ============================ */
 /* SMTP এখন অ্যাডমিন প্যানেল থেকে সেট করা যায় — ডেটাবেসে থাকে, env শুধু ফলব্যাক */
@@ -626,6 +696,8 @@ app.post("/api/docs", requireAuth, async (req, res) => {
     file_path: filePath,
     file_mime: fileMime,
     licence_json: licence ? JSON.stringify(licence) : null,
+    // এফিলিয়েট কুকি থাকলে (৩০ দিনের) অর্ডারটি তার সাথে জুড়ে যায়
+    affiliate_id: affiliateIdForOrder(req),
     created_at: Date.now(),
   });
 
@@ -801,6 +873,7 @@ app.post("/api/docs/guest", async (req, res) => {
     licence_json: licence ? JSON.stringify(licence) : null,
     guest_token: token,
     contact_phone: phoneNorm,
+    affiliate_id: affiliateIdForOrder(req),
     created_at: Date.now(),
   });
   setGuestCookie(res, token);
@@ -1118,6 +1191,44 @@ function approvePaymentDoc(doc: any, adminEmail: string) {
     sendMail(buyerEmail, m.subject, m.html, m.text);
   }
   DB.addLog(adminEmail, "PAYMENT_CONFIRMED", `${doc.id} → ${invoiceNo}`, "PAYMENT_VERIFICATION");
+
+  /* ---------- এফিলিয়েট: টাকা নিশ্চিত হলেই কমিশন লেখা শুরু ("ডেলিভারির অপেক্ষায়") ---------- */
+  try {
+    const conv = AFF.createConversion({
+      doc,
+      buyer: {
+        email: buyerEmail || undefined,
+        mobile: buyer.mobile || undefined,
+        phone: doc.contact_phone || undefined,
+        userId: doc.user_id || undefined,
+      },
+      packageBn: PACKAGE_BN[doc.package_type],
+    });
+    if (conv.created && conv.conversion) {
+      DB.logEvent("affiliate_conversion", {
+        meta: {
+          doc: doc.id,
+          affiliate: conv.conversion.affiliate_id,
+          status: conv.conversion.status,
+          commission: conv.conversion.commission_bdt,
+        },
+      });
+      DB.createNotification({
+        target_role: "ADMIN",
+        type: "AFFILIATE_COMMISSION",
+        message:
+          conv.conversion.status === "BLOCKED"
+            ? `এফিলিয়েট কমিশন আটকে গেছে (${conv.conversion.code}) — ${conv.conversion.reason}`
+            : `এফিলিয়েট কমিশন অপেক্ষমাণ (${conv.conversion.code}) — ৳${conv.conversion.commission_bdt}। রিপোর্ট ডেলিভারি হলে অনুমোদনের তালিকায় আসবে।`,
+        doc_id: doc.id,
+      });
+    } else if (conv.created === false && conv.reason && conv.reason !== "NO_AFFILIATE") {
+      DB.addLog(adminEmail, "AFFILIATE_SKIPPED", `${doc.id}: ${conv.reason}`, "AFFILIATE");
+    }
+  } catch (e: any) {
+    console.error("এফিলিয়েট কমিশন লেখা ব্যর্থ:", e.message);
+  }
+
   return invoiceNo;
 }
 
@@ -1226,6 +1337,22 @@ app.post("/api/docs/:id/publish", requireAuth, requireAdmin, (req, res) => {
     sendMail(to, m.subject, m.html, m.text);
   }
   DB.addLog(req.user.email, "REPORT_PUBLISHED", `${doc.id} → ${rep.report_id}`, "REPORT_APPROVAL");
+
+  /* ---------- এফিলিয়েট: রিপোর্ট ডেলিভারি হলো → কমিশন "অনুমোদনের অপেক্ষায়" ---------- */
+  try {
+    const conv = AFF.markDelivered(doc.id);
+    if (conv && conv.status === "PENDING") {
+      DB.createNotification({
+        target_role: "ADMIN",
+        type: "AFFILIATE_COMMISSION",
+        message: `এফিলিয়েট কমিশন অনুমোদনের অপেক্ষায় (${conv.code}) — ৳${conv.commission_bdt}। অ্যাডমিন প্যানেল → এফিলিয়েট অংশে যাচাই করে অনুমোদন দিন।`,
+        doc_id: doc.id,
+      });
+    }
+  } catch (e: any) {
+    console.error("এফিলিয়েট ডেলিভারি চিহ্নিত করা ব্যর্থ:", e.message);
+  }
+
   res.json({ report: shapeReport(rep), mailSent: mailConfigured() });
 });
 
@@ -1999,6 +2126,143 @@ app.get("/api/admin/backup/db", requireAuth, requireAdmin, (req, res) => {
     `attachment; filename="visachecker-${new Date().toISOString().slice(0, 10)}.db"`
   );
   fs.createReadStream(dbPath).pipe(res);
+});
+
+/* ============================ এফিলিয়েট প্রোগ্রাম (API) ============================ */
+/* অংশগ্রহণকারীর নিজের পাতা — শুধু সংখ্যা; গ্রাহকের কোনো ব্যক্তিগত তথ্য এখানে আসে না */
+app.post("/api/affiliate/apply", (req, res) => {
+  const ip = req.ip || "x";
+  if (!rateLimit(`affapply:${ip}`, 5, 60 * 60 * 1000))
+    return res.status(429).json({ error: "এক ঘণ্টায় বেশি আবেদন এসেছে — একটু পরে চেষ্টা করুন।" });
+  const r = AFF.applyAffiliate({ ...(req.body || {}), signupCookie: visitorId(req, res) });
+  if (!r.ok) return res.status(400).json({ error: r.error });
+  DB.logEvent("affiliate_apply", { ipHash: visitorHash(req), meta: { code: r.affiliate.code } });
+  res.json({
+    ok: true,
+    status: r.affiliate.status,
+    code: r.affiliate.code,
+    message:
+      "আবেদন জমা হয়েছে। আমরা যাচাই করে অনুমোদন দেব — অনুমোদনের পরেই আপনার লিংক কাজ শুরু করবে এবং এখানেই ক্লিক/অর্ডার/আয় দেখতে পাবেন।",
+  });
+});
+
+app.get("/api/affiliate/me", requireAuth, (req, res) => {
+  const aff = AFF.getAffiliateForUser(req.user);
+  if (!aff) return res.json({ affiliate: null, canApply: true });
+  res.json({
+    ...AFF.affiliateDashboard(aff),
+    canApply: false,
+    // গ্রাহকের তথ্য নয় — শুধু এফিলিয়েটের নিজের হিসাব
+    notice:
+      aff.status === "PENDING"
+        ? "আবেদন যাচাইয়ের অপেক্ষায় আছে — অনুমোদনের পর লিংকটি কাজ করবে।"
+        : aff.status === "SUSPENDED"
+        ? "আপনার অ্যাকাউন্ট সাময়িকভাবে বন্ধ আছে — যোগাযোগ করুন।"
+        : aff.status === "REJECTED"
+        ? "আবেদনটি অনুমোদিত হয়নি।"
+        : "",
+  });
+});
+
+app.post("/api/affiliate/request-payout", requireAuth, (req, res) => {
+  const aff = AFF.getAffiliateForUser(req.user);
+  if (!aff) return res.status(404).json({ error: "আপনার এফিলিয়েট রেকর্ড পাওয়া যায়নি।" });
+  if (aff.status !== "APPROVED") return res.status(403).json({ error: "আপনার এফিলিয়েট কোড এখনো সক্রিয় নয়।" });
+  const ip = req.ip || "x";
+  if (!rateLimit(`affpayout:${aff.id}:${ip}`, 5, 24 * 60 * 60 * 1000))
+    return res.status(429).json({ error: "দিনে ৫ বারের বেশি অনুরোধ করা যায় না।" });
+  const r = AFF.requestPayout(aff.id, req.body || {});
+  if (!r.ok) return res.status(400).json({ error: r.error });
+  DB.addLog(req.user.email, "AFFILIATE_PAYOUT_REQUESTED", `${aff.code}: ৳${r.payout.amount_bdt}`, "AFFILIATE");
+  res.json({
+    ok: true,
+    payout: { id: r.payout.id, amount: r.payout.amount_bdt, status: r.payout.status },
+    message: "অনুরোধ জমা হয়েছে — মালিক যাচাই করে বিকাশ/নগদে পাঠাবেন।",
+  });
+});
+
+/* ---------- অ্যাডমিন: তালিকা, অনুমোদন, কমিশন, পরিশোধ ---------- */
+app.get("/api/admin/affiliates", requireAuth, requireAdmin, (_req, res) => {
+  res.json(AFF.adminOverview());
+});
+
+app.post("/api/admin/affiliates/:id/status", requireAuth, requireAdmin, (req, res) => {
+  const status = String(req.body?.status || "").toUpperCase();
+  if (!["PENDING", "APPROVED", "SUSPENDED", "REJECTED"].includes(status))
+    return res.status(400).json({ error: "status হবে PENDING / APPROVED / SUSPENDED / REJECTED" });
+  const aff = AFF.getAffiliateById(String(req.params.id));
+  if (!aff) return res.status(404).json({ error: "এফিলিয়েট পাওয়া যায়নি।" });
+  const updated = AFF.setAffiliateStatus(aff.id, status as any, req.user.email);
+  DB.addLog(req.user.email, "AFFILIATE_STATUS", `${aff.code}: ${aff.status} → ${status}`, "AFFILIATE");
+  res.json({ ok: true, affiliate: { id: updated.id, code: updated.code, status: updated.status } });
+});
+
+app.post("/api/admin/affiliates/:id/code", requireAuth, requireAdmin, (req, res) => {
+  const aff = AFF.getAffiliateById(String(req.params.id));
+  if (!aff) return res.status(404).json({ error: "এফিলিয়েট পাওয়া যায়নি।" });
+  const r = AFF.setAffiliateCode(aff.id, String(req.body?.code || ""));
+  if (!r.ok) return res.status(400).json({ error: r.error });
+  DB.addLog(req.user.email, "AFFILIATE_CODE", `${aff.code} → ${req.body?.code}`, "AFFILIATE");
+  res.json({ ok: true, code: AFF.normaliseCode(req.body?.code) });
+});
+
+/* কমিশনের হার — কেবল মালিকের সিদ্ধান্ত। কোডে কোনো ডিফল্ট হার নেই। */
+app.post("/api/admin/affiliates/rates", requireAuth, requireAdmin, (req, res) => {
+  const b = req.body || {};
+  if (b.minPayout !== undefined) {
+    const n = Number(b.minPayout);
+    if (!Number.isFinite(n) || n < 0) return res.status(400).json({ error: "minPayout সংখ্যা হবে।" });
+    DB.setSetting(AFF.MIN_PAYOUT_KEY, String(Math.round(n)));
+  }
+  const hasRate = b.percent !== undefined || b.fixed !== undefined;
+  if (!hasRate && b.minPayout === undefined)
+    return res.status(400).json({ error: "percent / fixed / minPayout — অন্তত একটি দিন।" });
+  if (hasRate) {
+    const r = AFF.setRates({ percent: b.percent || {}, fixed: b.fixed || {} });
+    if (!r.ok) return res.status(400).json({ error: r.error });
+  }
+  DB.addLog(
+    req.user.email,
+    "AFFILIATE_RATES_SET",
+    JSON.stringify({ percent: b.percent || {}, fixed: b.fixed || {}, minPayout: b.minPayout ?? null }),
+    "AFFILIATE"
+  );
+  res.json({ ok: true, rates: AFF.getRates(), ratesConfigured: AFF.ratesConfigured(), minPayout: AFF.minPayout() });
+});
+
+/* হার বসানোর পরে শূন্য-কমিশন সারিগুলোতে হার প্রয়োগ (পুরোনো সারি বদলায় না) */
+app.post("/api/admin/affiliates/recompute", requireAuth, requireAdmin, (req, res) => {
+  if (!AFF.ratesConfigured())
+    return res.status(400).json({ error: "আগে কমিশনের হার বসান, তারপর হিসাব চালান।" });
+  const n = AFF.recomputeUnpriced(req.user.email);
+  if (n) DB.addLog(req.user.email, "AFFILIATE_RECOMPUTE", `${n}টি কমিশনে হার প্রয়োগ`, "AFFILIATE");
+  res.json({ ok: true, updated: n });
+});
+
+app.post("/api/admin/affiliates/conversions/:id/approve", requireAuth, requireAdmin, (req, res) => {
+  const r = AFF.approveConversion(String(req.params.id), req.user.email);
+  if (!r.ok) return res.status(400).json({ error: r.error });
+  DB.addLog(req.user.email, "AFFILIATE_COMMISSION_APPROVED", `${r.conversion.doc_id}: ৳${r.conversion.commission_bdt}`, "AFFILIATE");
+  res.json({ ok: true, conversion: { id: r.conversion.id, status: r.conversion.status, commission: r.conversion.commission_bdt } });
+});
+
+app.post("/api/admin/affiliates/conversions/:id/reject", requireAuth, requireAdmin, (req, res) => {
+  const c = AFF.rejectConversion(String(req.params.id), req.user.email, String(req.body?.reason || ""));
+  DB.addLog(req.user.email, "AFFILIATE_COMMISSION_REJECTED", `${c.doc_id}: ${req.body?.reason || "কারণ নেই"}`, "AFFILIATE");
+  res.json({ ok: true, conversion: { id: c.id, status: c.status } });
+});
+
+app.post("/api/admin/affiliates/payouts/:id/paid", requireAuth, requireAdmin, (req, res) => {
+  const r = AFF.markPayoutPaid(String(req.params.id), req.user.email, req.body || {});
+  if (!r.ok) return res.status(400).json({ error: r.error });
+  DB.addLog(req.user.email, "AFFILIATE_PAYOUT_PAID", `${r.payout.id}: ৳${r.payout.amount_bdt}`, "AFFILIATE");
+  res.json({ ok: true, payout: { id: r.payout.id, status: r.payout.status, amount: r.payout.amount_bdt } });
+});
+
+app.post("/api/admin/affiliates/payouts/:id/reject", requireAuth, requireAdmin, (req, res) => {
+  const p = AFF.rejectPayout(String(req.params.id), req.user.email, String(req.body?.reason || ""));
+  DB.addLog(req.user.email, "AFFILIATE_PAYOUT_REJECTED", `${p.id}: ${req.body?.reason || "কারণ নেই"}`, "AFFILIATE");
+  res.json({ ok: true, payout: { id: p.id, status: p.status } });
 });
 
 /* ============================ হেলথ ============================ */
