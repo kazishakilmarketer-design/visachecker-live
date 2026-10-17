@@ -4,6 +4,13 @@
  */
 export type ApiError = { error: string };
 
+/** পেমেন্টের ফলাফল গেস্টকে দেখানোর জন্য (server: DB.latestPaymentNotice) */
+export type PaymentNotice = {
+  type: "PAYMENT_CONFIRMED" | "PAYMENT_REJECTED";
+  message: string;
+  timestamp: number;
+};
+
 const j = async <T = any>(res: Response): Promise<T> => {
   let body: any = null;
   try {
@@ -108,6 +115,7 @@ export const api = {
     visaType: string;
     agencyName?: string;
     phone: string;
+    packageType: string;
     imageBase64: string;
   }) =>
     post("/api/docs/guest", payload).then(
@@ -122,13 +130,17 @@ export const api = {
       }>
     ),
   guestDocs: () =>
-    fetch("/api/guest/docs", { credentials: "same-origin" }).then(j<{ docs: any[]; token: string }>),
+    fetch("/api/guest/docs", { credentials: "same-origin" }).then(
+      j<{ docs: any[]; token: string }>
+    ),
   guestDoc: (token: string) =>
     fetch(`/api/guest/doc/${encodeURIComponent(token)}`).then(
       j<{
         doc: any;
         preliminary: any;
         fullUnlocked: boolean;
+        /** অনুমোদন/বাতিলের সর্বশেষ খবর — গেস্ট নিজেও জানতে পারে */
+        paymentNotice?: PaymentNotice | null;
         guestToken: string;
         paymentNumber?: string;
         paymentInstructions?: string;

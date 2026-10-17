@@ -66,7 +66,7 @@ const LandingPage: React.FC<LandingPageProps> = ({ onStart, onNeedAccount, trigg
     {
       icon: <CreditCard className="w-7 h-7 text-cyan-500" />,
       title: '৩. প্যাকেজ বেছে পেমেন্ট',
-      desc: 'ছোট একটা অ্যাকাউন্ট খুললেই আপনার জমাটি নিজে থেকেই যুক্ত হয়। রেগুলার ৳৫০০ · এক্সপ্রেস ৳১৫০০ · এক্সপার্ট রিভিউ ৳৩০০০ — বিকাশ/নগদে।',
+      desc: 'ছোট একটা অ্যাকাউন্ট খুললেই আপনার জমাটি নিজে থেকেই যুক্ত হয়। রেগুলার ৳৫০০ · এক্সপ্রেস ৳১৫০০ · এক্সপার্ট রিভিউ ৳৩০০০ — বিকাশ মার্চেন্ট পেমেন্টে।',
     },
     {
       icon: <FileCheck className="w-7 h-7 text-indigo-500" />,
@@ -94,7 +94,7 @@ const LandingPage: React.FC<LandingPageProps> = ({ onStart, onNeedAccount, trigg
     },
     {
       q: 'পেমেন্ট কীভাবে করব?',
-      a: 'প্যানেলে দেওয়া বিকাশ/নগদ নম্বরে ফি পাঠিয়ে ট্রানজেকশন আইডি (TrxID) সাইটে বসিয়ে দিন। আমরা যাচাই করে রিপোর্ট খুলে দিই। পেমেন্টের আগেই ফ্রি স্ক্যানটি দেখা যায় — তাই আগে বুঝে নিন, পরে টাকা দিন।',
+      a: 'প্যানেলে দেওয়া বিকাশ মার্চেন্ট নম্বরে ফি পাঠিয়ে ট্রানজেকশন আইডি (TrxID) সাইটে বসিয়ে দিন। আমরা যাচাই করে রিপোর্ট খুলে দিই। পেমেন্টের আগেই ফ্রি স্ক্যানটি দেখা যায় — তাই আগে বুঝে নিন, পরে টাকা দিন।',
     },
     {
       q: 'রিপোর্ট কতটা নির্ভরযোগ্য?',
@@ -255,7 +255,7 @@ const LandingPage: React.FC<LandingPageProps> = ({ onStart, onNeedAccount, trigg
             })}
           </div>
           <p className="text-center text-[11px] text-slate-500 font-semibold mt-6">
-            পেমেন্ট: বিকাশ / নগদ {info?.paymentNumber ? `(${info.paymentNumber})` : ''} · ট্রানজেকশন আইডি দিলে যাচাই করে রিপোর্ট ছেড়ে দেওয়া হয়
+            পেমেন্ট: বিকাশ মার্চেন্ট পেমেন্ট {info?.paymentNumber ? `(${info.paymentNumber})` : ''} · ট্রানজেকশন আইডি দিলে যাচাই করে রিপোর্ট ছেড়ে দেওয়া হয়
           </p>
         </div>
       </section>

@@ -4,15 +4,26 @@ import {
   Sparkles, ArrowRight, Phone, BadgeCheck,
 } from 'lucide-react';
 import api from '../services/api';
-import { COUNTRIES, VISA_TYPES } from '../constants';
+import { COUNTRIES, VISA_TYPES, BENGALI_STRINGS } from '../constants';
+import { PackageType } from '../types';
 import GuestReturnLink from './GuestReturnLink';
 import GuestPayCard from './GuestPayCard';
+
+/* প্যানেলের প্যাকেজ-তালিকা না পাওয়া গেলে দেখানোর জন্য ফলব্যাক (দাম সার্ভারেই ঠিক হয়) */
+const FALLBACK_PACKAGES = [PackageType.REGULAR, PackageType.EXPRESS, PackageType.EMBASSY].map(
+  (code) => ({
+    code,
+    nameBn: BENGALI_STRINGS.packages[code].name,
+    price: BENGALI_STRINGS.packages[code].price,
+    timeBn: BENGALI_STRINGS.packages[code].time,
+  })
+);
 
 /**
  * CheckEngine — সাইটের মূল যাচাই ইঞ্জিন, দুই অংশে:
  *   ১) এজেন্সি যাচাই (ফ্রি) — BMET/oep.gov.bd সরকারি তালিকা থেকে RL নম্বর/নাম
  *   ২) ভিসা ও নথিপত্র যাচাই (পেইড) — সাইন-আপ ছাড়াই ছবি জমা → সাথে সাথে ফ্রি প্রাথমিক স্ক্যান →
- *      তারপরই পেমেন্ট (বিকাশ/নগদ + TrxID) → পুরো রিপোর্ট। অ্যাকাউন্ট খোলা সম্পূর্ণ ঐচ্ছিক
+ *      তারপরই পেমেন্ট (বিকাশ মার্চেন্ট + TrxID) → পুরো রিপোর্ট। অ্যাকাউন্ট খোলা সম্পূর্ণ ঐচ্ছিক
  *      ও পেমেন্টের পরে — ফোন নম্বর বাধ্যতামূলক, যাতে রিপোর্ট সবসময় পৌঁছে দেওয়া যায়।
  * হিরো সেকশনে (compact) এবং আলাদা পেজেও ব্যবহার করা যায়।
  */
@@ -95,6 +106,9 @@ const CheckEngine: React.FC<Props> = ({ triggerToast, onNeedAccount, initialTab 
   const [form, setForm] = useState({ country: '', visaType: '', agencyName: '', phone: '' });
   const [phoneErr, setPhoneErr] = useState('');
   const [payInfo, setPayInfo] = useState<{ paymentNumber?: string; paymentInstructions?: string }>({});
+  /* প্যাকেজ বাছাই — ডিফল্ট রেগুলার (৳৫০০); দাম সার্ভারই ঠিক করে */
+  const [pkg, setPkg] = useState<string>(PackageType.REGULAR);
+  const [pkgList, setPkgList] = useState<any[]>([]);
   const [dataUrl, setDataUrl] = useState('');
   const [fileName, setFileName] = useState('');
   const [busy, setBusy] = useState(false);
@@ -114,10 +128,21 @@ const CheckEngine: React.FC<Props> = ({ triggerToast, onNeedAccount, initialTab 
     loadMine();
   }, []);
 
-  /* পেমেন্ট নম্বর ও নির্দেশনা — সাইন-আপ ছাড়াই দেখানো হয় */
+  /* পেমেন্ট নম্বর ও নির্দেশনা — সাইন-আপ ছাড়াই দেখানো হয়; সাথে প্যাকেজের তালিকা */
   useEffect(() => {
     api.publicInfo()
-      .then((p) => setPayInfo({ paymentNumber: p.paymentNumber, paymentInstructions: p.paymentInstructions }))
+      .then((p) => {
+        setPayInfo({ paymentNumber: p.paymentNumber, paymentInstructions: p.paymentInstructions });
+        const list = (p.packages || [])
+          .filter((x: any) => x.active !== false)
+          .map((x: any) => ({
+            code: x.code,
+            nameBn: x.nameBn || x.code,
+            price: Number(x.price),
+            timeBn: x.timeBn || '',
+          }));
+        if (list.length) setPkgList(list);
+      })
       .catch(() => {});
   }, []);
 
@@ -173,6 +198,7 @@ const CheckEngine: React.FC<Props> = ({ triggerToast, onNeedAccount, initialTab 
         visaType: form.visaType,
         agencyName: form.agencyName || undefined,
         phone: phoneNorm,
+        packageType: pkg,
         imageBase64: dataUrl,
       });
       setResult(r);
@@ -316,6 +342,42 @@ const CheckEngine: React.FC<Props> = ({ triggerToast, onNeedAccount, initialTab 
                 placeholder="এজেন্সির নাম (লিখলে সরকারি তালিকায় মিলিয়ে দেখা হবে)"
                 className={inp}
               />
+
+              {/* অডিট প্যাকেজ বাছাই — গেস্টও এক্সপ্রেস/এক্সপার্ট নিতে পারে */}
+              <div>
+                <label className="block text-[10px] font-black uppercase tracking-widest text-slate-400 mb-1.5">
+                  অডিট প্যাকেজ বেছে নিন *
+                </label>
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                  {(pkgList.length ? pkgList : FALLBACK_PACKAGES).map((p: any) => {
+                    const on = pkg === p.code;
+                    return (
+                      <button
+                        type="button"
+                        key={p.code}
+                        onClick={() => setPkg(p.code)}
+                        className={`text-left rounded-xl border px-3 py-2.5 transition-colors ${
+                          on
+                            ? 'bg-amber-500 text-slate-900 border-amber-400 shadow-lg shadow-amber-500/20'
+                            : 'bg-slate-950/60 text-slate-200 border-white/10 hover:border-amber-500/40'
+                        }`}
+                      >
+                        <span className="block text-[11px] font-black leading-tight">{p.nameBn}</span>
+                        <span className={`block text-[11px] font-bold mt-0.5 ${on ? 'text-slate-900/85' : 'text-slate-400'}`}>
+                          ৳{p.price}
+                          {p.timeBn ? ` · ${p.timeBn}` : ''}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+                <p className="text-[10px] text-slate-500 font-semibold mt-1.5">
+                  দাম সার্ভারেই ঠিক হয় — এখন বেছে নিলেন:{' '}
+                  <b className="text-slate-300">
+                    {(pkgList.length ? pkgList : FALLBACK_PACKAGES).find((p: any) => p.code === pkg)?.nameBn || pkg}
+                  </b>
+                </p>
+              </div>
               <div>
                 <label className="block text-[10px] font-black uppercase tracking-widest text-slate-400 mb-1.5">
                   আপনার মোবাইল/হোয়াটসঅ্যাপ নম্বর *

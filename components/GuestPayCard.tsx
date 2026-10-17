@@ -7,7 +7,7 @@ import api from '../services/api';
 
 /**
  * GuestPayCard — সাইন-আপ ছাড়াই পেমেন্টের ধাপ।
- * মালিকের নিয়ম: কাস্টমার কাগজ জমা দিলেই সাথে সাথে বিকাশ/নগদ নম্বর, টাকার পরিমাণ
+ * মালিকের নিয়ম: কাস্টমার কাগজ জমা দিলেই সাথে সাথে বিকাশ মার্চেন্ট নম্বর, টাকার পরিমাণ
  * ও TrxID ইনপুট দেখানো হয় — অ্যাকাউন্ট খোলা এখন পেমেন্টের পরে ও ঐচ্ছিক।
  * এই কার্ড দেখা গেলেই সার্ভারে `pay_step_view` ইভেন্ট লেখা হয় (ফানেল হিসাব)।
  */
@@ -50,6 +50,11 @@ const GuestPayCard: React.FC<Props> = ({
 
   const fee = Number(amount) > 0 ? Number(amount) : 500;
   const payNo = paymentNumber || '—';
+
+  /* GuestReport পাতা রিফ্রেশ করলে কার্ডের অবস্থাও সাথে বদলাবে */
+  useEffect(() => {
+    setStatus(String(paymentStatus || 'UNPAID'));
+  }, [paymentStatus]);
 
   /* পেমেন্ট কার্ড দেখা গেল → ফানেলের ৩ নম্বর ধাপ (প্রতি ডকে একবার) */
   useEffect(() => {
@@ -123,7 +128,8 @@ const GuestPayCard: React.FC<Props> = ({
         {!isPaid && !isPending && (
           <>
             <p className="text-[12px] text-amber-100/90 font-semibold leading-relaxed mb-4">
-              নিচের নম্বরে <b className="text-amber-50">৳{fee}</b> পাঠান (বিকাশ / নগদ), তারপর ট্রানজেকশন আইডি (TrxID) এখানে দিন।
+              নিচের <b className="text-amber-50">মার্চেন্ট নম্বরে ৳{fee}</b> বিকাশ মার্চেন্ট পেমেন্ট (Payment) করে পাঠান,
+              তারপর ট্রানজেকশন আইডি (TrxID) এখানে দিন। <b className="text-amber-50">Send Money বা Cash Out গ্রহণযোগ্য নয়।</b>
               অ্যাডমিন যাচাই করে আপনার পুরো রিপোর্ট খুলে দেবেন।
             </p>
 

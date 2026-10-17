@@ -222,6 +222,47 @@ function migrateDocsForGuests(): void {
 }
 migrateDocsForGuests();
 
+/* ---------- মাইগ্রেশন: ইনভয়েসে গেস্ট (সাইন-আপ ছাড়া) অর্ডার ---------- */
+/* আগের invoices টেবিলে user_email বাধ্যতামূলক ছিল। গেস্ট অর্ডারে কোনো ইউজার/ইমেইল
+   নেই (user_id NULL), তাই অ্যাডমিন "অনুমোদন" চাপলে ইনভয়েস লেখার সময়
+   'NOT NULL constraint failed: invoices.user_email' ত্রুটি হতো → HTTP 500।
+   এখন কলামটি ঐচ্ছিক; পুরোনো সারিগুলো হুবহু রাখা হয় (rebuild + copy)। */
+function migrateInvoicesForGuests(): void {
+  const cols = db.prepare("PRAGMA table_info(invoices)").all() as any[];
+  const emailCol = cols.find((c) => c.name === "user_email");
+  if (!emailCol || emailCol.notnull !== 1) return; // আগেই ঠিক আছে
+  db.pragma("foreign_keys = OFF");
+  db.transaction(() => {
+    db.exec(`
+      CREATE TABLE IF NOT EXISTS invoices_migrated (
+        invoice_no     TEXT PRIMARY KEY,
+        doc_id         TEXT NOT NULL,
+        user_email     TEXT,
+        country        TEXT,
+        visa_type      TEXT,
+        agency_name    TEXT,
+        package_type   TEXT,
+        package_name   TEXT,
+        amount         INTEGER NOT NULL,
+        transaction_id TEXT,
+        payment_status TEXT NOT NULL DEFAULT 'UNPAID',
+        paid_at        INTEGER,
+        created_at     INTEGER NOT NULL
+      );
+      INSERT OR IGNORE INTO invoices_migrated
+        (invoice_no,doc_id,user_email,country,visa_type,agency_name,package_type,
+         package_name,amount,transaction_id,payment_status,paid_at,created_at)
+        SELECT invoice_no,doc_id,user_email,country,visa_type,agency_name,package_type,
+               package_name,amount,transaction_id,payment_status,paid_at,created_at
+        FROM invoices;
+      DROP TABLE invoices;
+      ALTER TABLE invoices_migrated RENAME TO invoices;
+    `);
+  })();
+  db.pragma("foreign_keys = ON");
+}
+migrateInvoicesForGuests();
+
 /* ---------- মাইগ্রেশন: ক্যাম্পেইন মেইল খোলার হিসাব (ওপেন ট্র্যাকিং) ---------- */
 /* আগের টেবিলে opened_at/open_count ছিল না — পিক্সেল হিট এলে প্রথম খোলার সময়
    opened_at বসে আর প্রতিবার open_count এক করে বাড়ে। পুরোনো ডেটা নষ্ট হয় না। */
@@ -594,6 +635,37 @@ export function staleGuestDocs(days = 30) {
     )
     .all(cut) as any[];
 }
+
+/* একই TrxID দুইটা অর্ডারে জমা পড়ছে কি না — excludeDocId বাদ দিয়ে খোঁজা হয়
+   (নিজের ডকে আবার একই TrxID দিলে সেটা দ্বিগুণ ধরা হবে না)। */
+export function findDocByTransactionId(txId: string, excludeDocId?: string) {
+  const t = String(txId || "").trim();
+  if (!t) return null;
+  return db
+    .prepare(
+      `SELECT * FROM docs
+       WHERE upper(trim(transaction_id)) = upper(?)
+         AND (? IS NULL OR id <> ?)
+       ORDER BY created_at DESC LIMIT 1`
+    )
+    .get(t, excludeDocId || null, excludeDocId || null) as any;
+}
+
+/* গেস্ট (সাইন-আপ ছাড়া) কাস্টমার পেমেন্টের ফলাফল জানতে পারে — অনুমোদন/বাতিলের
+   নোটিফিকেশনটা user_id ছাড়াই লেখা হয়, তাই doc_id দিয়ে খুঁজে আনা হয়। */
+export function latestPaymentNotice(docId: string) {
+  if (!docId) return null;
+  const r = db
+    .prepare(
+      `SELECT type, message, timestamp FROM notifications
+       WHERE doc_id = ? AND type IN ('PAYMENT_CONFIRMED','PAYMENT_REJECTED')
+       ORDER BY timestamp DESC, rowid DESC LIMIT 1`
+    )
+    .get(docId) as any;
+  if (!r) return null;
+  return { type: r.type, message: r.message, timestamp: r.timestamp };
+}
+
 export function deleteDoc(id: string) {
   db.prepare("DELETE FROM reports WHERE doc_id=?").run(id);
   db.prepare("DELETE FROM docs WHERE id=?").run(id);

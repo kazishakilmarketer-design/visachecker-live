@@ -221,12 +221,16 @@ export function nameOf(code: string): string {
 export function paymentNumber(): string {
   return DB.getSetting("payment_number", process.env.PAYMENT_NUMBER || "01648156585");
 }
+/* পেমেন্ট নির্দেশনা — সাইটের সব পাতা ও প্যানেলের ফলব্যাক একটাই লেখা ব্যবহার করে।
+   নম্বরটি বিকাশ MERCHANT (মালিক-নিশ্চিত), তাই Send Money / Cash Out গ্রহণযোগ্য নয়। */
+export const PAYMENT_INSTRUCTIONS_BN =
+  "টাকা পাঠানোর নিয়ম: বিকাশ অ্যাপ খুলুন → Payment (মার্চেন্ট/বিল পেমেন্ট) বেছে নিন → " +
+  "মার্চেন্ট নম্বর 01648156585-এ ঠিক আপনার প্যাকেজের ফি পাঠান। " +
+  "এই নম্বরে Send Money বা Cash Out করে টাকা পাঠালে আমরা সেটা গ্রহণ করতে পারি না — টাকা ফেরত পেতে সময় লাগবে।";
 export function paymentInstructions(): string {
-  return DB.getSetting(
-    "payment_instructions",
-    "বিকাশ / নগদ / রকেট এর মাধ্যমে নির্ধারিত ফি পরিশোধ করে ট্রানজেকশন আইডি নিচে প্রদান করুন।"
-  );
+  return DB.getSetting("payment_instructions", PAYMENT_INSTRUCTIONS_BN);
 }
+
 export function aiModel(): string {
   return DB.getSetting("ai_model", process.env.GEMINI_MODEL || "gemini-3-flash-preview");
 }
@@ -498,6 +502,8 @@ function shapeDoc(d: any) {
     hasFile: !!d.file_path,
     licence: d.licence_json ? JSON.parse(d.licence_json) : null,
     customerEmail: d.customer_email || undefined,
+    /* গেস্ট অর্ডারে ইমেইল নেই — ইনভয়েসে ফোন নম্বর দেখানো যায় */
+    customerPhone: d.contact_phone || undefined,
   };
 }
 function shapeReport(r: any) {
@@ -729,6 +735,24 @@ function saveUpload(imageBase64: string): { filePath: string; fileMime: string }
   return { filePath: name, fileMime: mime };
 }
 
+/* ---------- TrxID নিয়ম: যাচাই চলাকালীন বদলানো যাবে না, একই TrxID দুই অর্ডারে নয় ---------- */
+const CONTACT_PAYMENT_BN = "01738-239846";
+const TX_LOCKED_MSG =
+  "আপনার আগের TrxID এখনো যাচাই চলছে — এই সময়ে নতুন TrxID জমা দেওয়া যাবে না। " +
+  `বদলাতে হলে ${CONTACT_PAYMENT_BN} নম্বরে ফোন বা হোয়াটসঅ্যাপ করুন।`;
+const TX_DUP_MSG =
+  "এই TrxID আগেই অন্য অর্ডারে জমা পড়েছে — একই TrxID দুইবার ব্যবহার করা যায় না। " +
+  `তথ্য ভুল হলে ${CONTACT_PAYMENT_BN} নম্বরে যোগাযোগ করুন।`;
+/* ফেরত দেয় null (ঠিক আছে) অথবা {status, error} — দুই পেমেন্ট রুটেই একই নিয়ম */
+function paymentTxIdGuard(doc: any, txId: string): { status: number; error: string } | null {
+  const prev = String(doc.transaction_id || "").trim();
+  if (doc.payment_status === "PENDING_VERIFICATION" && prev.toUpperCase() !== txId.toUpperCase())
+    return { status: 409, error: TX_LOCKED_MSG };
+  const dup = DB.findDocByTransactionId(txId, doc.id);
+  if (dup) return { status: 409, error: TX_DUP_MSG };
+  return null;
+}
+
 app.post("/api/docs/guest", async (req, res) => {
   const ip = req.ip || "x";
   // কড়া সীমা — কেউ যেন ব্যাঙ্গ না করে ফেলে
@@ -737,9 +761,16 @@ app.post("/api/docs/guest", async (req, res) => {
   if (!rateLimit(`guestday:${ip}`, 10, 24 * 60 * 60 * 1000))
     return res.status(429).json({ error: "আজকের সীমা শেষ। আগামীকাল আবার চেষ্টা করুন বা হোয়াটসঅ্যাপে যোগাযোগ করুন।" });
 
-  const { country, visaType, agencyName, phone, imageBase64 } = req.body || {};
+  const { country, visaType, agencyName, phone, imageBase64, packageType } = req.body || {};
   if (!country || !visaType) return res.status(400).json({ error: "দেশ ও ভিসার ধরন দিন" });
   if (!imageBase64) return res.status(400).json({ error: "ডকুমেন্টের ছবি দিন" });
+
+  /* প্যাকেজ: ক্লায়েন্ট যা বলুক, দাম সার্ভারের প্যাকেজ-তালিকা থেকেই বসে।
+     না দিলে বা ভুল কোড দিলে REGULAR (৳৫০০) ধরা হয়। */
+  const activePkgs = getPackages().filter((p: any) => p.active !== false);
+  const pkg = activePkgs.some((p: any) => p.code === packageType)
+    ? String(packageType)
+    : activePkgs.find((p: any) => p.code === "REGULAR")?.code || activePkgs[0]?.code || "REGULAR";
 
   /* ফোন নম্বর এখন বাধ্যতামূলক — রিপোর্ট প্রস্তুত হলে এই নম্বরেই জানানো হবে */
   const phoneNorm = normaliseBdPhone(phone);
@@ -760,11 +791,11 @@ app.post("/api/docs/guest", async (req, res) => {
     country,
     visa_type: visaType,
     agency_name: agencyName || null,
-    is_express: 0,
-    package_type: "REGULAR",
+    is_express: pkg === "EXPRESS" ? 1 : 0,
+    package_type: pkg,
     status: "PENDING",
     payment_status: "UNPAID",
-    amount: PRICES.REGULAR,
+    amount: priceOf(pkg), // দাম সবসময় সার্ভারের প্যাকেজ-তালিকা থেকে — ক্লায়েন্টের কথায় নয়
     file_path: filePath,
     file_mime: fileMime,
     licence_json: licence ? JSON.stringify(licence) : null,
@@ -778,7 +809,7 @@ app.post("/api/docs/guest", async (req, res) => {
   DB.createNotification({
     target_role: "ADMIN",
     type: "GUEST_SUBMISSION",
-    message: `নতুন (সাইন-আপ ছাড়া) সাবমিশন — ${id} (${country})। ফোন: ${phoneNorm} — হোয়াটসঅ্যাপে যোগাযোগ করুন।`,
+    message: `নতুন (সাইন-আপ ছাড়া) সাবমিশন — ${id} (${country})। প্যাকেজ: ${nameOf(pkg)} (৳${priceOf(pkg)})। ফোন: ${phoneNorm} — হোয়াটসঅ্যাপে যোগাযোগ করুন।`,
     doc_id: id,
     invoice_json: { phone: phoneNorm, waLink: waLink(phoneNorm, WA_MSG_SUBMIT) },
   });
@@ -814,7 +845,16 @@ app.post("/api/docs/guest", async (req, res) => {
   }
 
   res.json({
-    doc: { id, country, visa_type: visaType, status: "PENDING", payment_status: "UNPAID", amount: doc.amount },
+    doc: {
+      id,
+      country,
+      visa_type: visaType,
+      package_type: pkg,
+      package_name: nameOf(pkg),
+      status: "PENDING",
+      payment_status: "UNPAID",
+      amount: doc.amount,
+    },
     licence,
     preliminary: preliminary ? shapeReport(preliminary) : null,
     // গেস্টের ফিরতি লিংকের টোকেন — এই লিংক দিয়েই সে ট্যাব বন্ধ করার পরেও রিপোর্ট ফিরে পাবে
@@ -839,6 +879,8 @@ app.post("/api/docs/guest/:id/pay", (req, res) => {
   if (txId.length < 6) return res.status(400).json({ error: "সঠিক ট্রানজেকশন আইডি দিন — কমপক্ষে ৬ অক্ষর" });
   if (doc.payment_status === "PAID")
     return res.status(400).json({ error: "এই পেমেন্ট আগেই নিশ্চিত হয়েছে" });
+  const blocked = paymentTxIdGuard(doc, txId);
+  if (blocked) return res.status(blocked.status).json({ error: blocked.error });
 
   DB.updateDoc(doc.id, { transaction_id: txId, payment_status: "PENDING_VERIFICATION" });
   DB.createNotification({
@@ -903,6 +945,8 @@ app.get("/api/guest/doc/:token", (req, res) => {
     },
     preliminary: rep && d.payment_status !== "PAID" ? shapeReport(rep) : null,
     fullUnlocked: d.payment_status === "PAID",
+    /* গেস্টও জানতে পারে তার পেমেন্ট অনুমোদন হয়েছে কি বাতিল হয়েছে (কারণসহ) */
+    paymentNotice: DB.latestPaymentNotice(d.id),
     guestToken: token,
     paymentNumber: paymentNumber(),
     paymentInstructions: paymentInstructions(),
@@ -930,6 +974,7 @@ app.get("/api/guest/docs", (req, res) => {
       createdAt: d.created_at,
       hasFile: !!d.file_path,
       preview: rep && d.payment_status !== "PAID" ? shapeReport(rep) : null,
+      paymentNotice: DB.latestPaymentNotice(d.id),
     };
   });
   res.json({ docs, token });
@@ -1005,6 +1050,8 @@ app.post("/api/docs/:id/pay", requireAuth, (req, res) => {
   if (txId.length < 6) return res.status(400).json({ error: "সঠিক ট্রানজেকশন আইডি দিন — কমপক্ষে ৬ অক্ষর" });
   if (doc.payment_status === "PAID")
     return res.status(400).json({ error: "এই পেমেন্ট আগেই নিশ্চিত হয়েছে" });
+  const blocked = paymentTxIdGuard(doc, txId);
+  if (blocked) return res.status(blocked.status).json({ error: blocked.error });
 
   DB.updateDoc(doc.id, { transaction_id: txId, payment_status: "PENDING_VERIFICATION" });
   const u = DB.findUserById(doc.user_id) || {};
@@ -1024,10 +1071,14 @@ app.post("/api/docs/:id/pay", requireAuth, (req, res) => {
 /* পেমেন্ট নিশ্চিত করার আসল কাজ — ইনভয়েস তৈরি, স্টেট PAID, ইউজারকে জানানো (দুটি রুট থেকেই ডাকা হয়) */
 function approvePaymentDoc(doc: any, adminEmail: string) {
   const invoiceNo = DB.nextInvoiceNo();
+  /* গেস্ট (সাইন-আপ ছাড়া) অর্ডারে user_id NULL → কোনো ইমেইল নেই। ইনভয়েসের
+     user_email কলাম এখন ঐচ্ছিক, তাই null পাঠানো হয় (আগে এখানেই ৫০০ হতো)। */
+  const buyer = DB.findUserById(doc.user_id) || {};
+  const buyerEmail: string | null = buyer.email || null;
   DB.createInvoice({
     invoice_no: invoiceNo,
     doc_id: doc.id,
-    user_email: (DB.findUserById(doc.user_id) || {}).email,
+    user_email: buyerEmail,
     country: doc.country,
     visa_type: doc.visa_type,
     agency_name: doc.agency_name,
@@ -1048,6 +1099,7 @@ function approvePaymentDoc(doc: any, adminEmail: string) {
     doc_id: doc.id,
   });
   DB.createNotification({
+    user_id: doc.user_id,
     target_role: "USER",
     type: "INVOICE_SENT",
     message: `ইনভয়েস ${invoiceNo} — ৳${doc.amount}, প্যাকেজ: ${PACKAGE_BN[doc.package_type]}`,
@@ -1057,13 +1109,13 @@ function approvePaymentDoc(doc: any, adminEmail: string) {
       amount: doc.amount,
       packageName: PACKAGE_BN[doc.package_type],
       txId: doc.transaction_id,
-      userEmail: (DB.findUserById(doc.user_id) || {}).email,
+      userEmail: buyerEmail,
+      ...(buyerEmail ? {} : { phone: doc.contact_phone || null, guest: true }),
     },
   });
-  const to = (DB.findUserById(doc.user_id) || {}).email;
-  if (to) {
-    const m = mail.paymentConfirmed(to, doc.id, doc.amount);
-    sendMail(to, m.subject, m.html, m.text);
+  if (buyerEmail) {
+    const m = mail.paymentConfirmed(buyerEmail, doc.id, doc.amount);
+    sendMail(buyerEmail, m.subject, m.html, m.text);
   }
   DB.addLog(adminEmail, "PAYMENT_CONFIRMED", `${doc.id} → ${invoiceNo}`, "PAYMENT_VERIFICATION");
   return invoiceNo;
