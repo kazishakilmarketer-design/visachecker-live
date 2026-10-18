@@ -16,6 +16,7 @@ import nodemailer from "nodemailer";
 import { GoogleGenAI, Type } from "@google/genai";
 import * as DB from "./db";
 import * as AFF from "./affiliate";
+import { PAGE_FAQ_JSONLD } from "./seoJsonLd";
 
 const PORT = Number(process.env.PORT || 3000);
 const PROD = process.env.NODE_ENV === "production";
@@ -2437,6 +2438,16 @@ async function start() {
         t: "সরকারি অনুমোদিত রিক্রুটিং এজেন্সির তালিকা (আরএল নাম্বারসহ) | VisaChecker BD",
         d: "২৮৬০টি এজেন্সির সরকারি আরএল রেকর্ড — নাম বা লাইসেন্স নাম্বার দিয়ে খুঁজুন, সক্রিয় কি নিষ্ক্রিয় দেখুন। জনস্বার্থে প্রকাশ্য ও ফ্রি।",
       },
+      // কনটেন্ট: DOCS/visa-services/CONTENT/VisaChecker-BD-SEO-Notary-Fee-20261018-publish.md §১
+      "/notary-fee": {
+        t: "নোটারি ফি কত লাগে? নোটারি করার আগে যা জানা দরকার",
+        d: "নোটারি ফি কত লাগে? দাম কীভাবে ঠিক হয়, কোন কাগজে নোটারি লাগে, ভুয়া নোটারি কীভাবে চেনবেন — সহজ বাংলায় জানুন। জেনে নিন আগে।",
+      },
+      // কনটেন্ট: DOCS/visa-services/CONTENT/VisaChecker-BD-SEO-AgencyVerify-20261018.md §১
+      "/agency-verify": {
+        t: "রিক্রুটিং এজেন্সি আসল না ভুয়া? BMET লাইসেন্স যাচাইয়ের নিয়ম",
+        d: "এজেন্সির RL নম্বর দিয়ে BMET-র সরকারি তালিকায় নিজে যাচাই করুন — ধাপে ধাপে। এজেন্সি ভুয়া হলে অভিযোগ কোথায়, আর ভিসার কাগজে প্রতারণার ৫টি চিহ্ন।",
+      },
       "/packages": {
         t: "ভিসা নথিপত্র যাচাইয়ের প্যাকেজ ও মূল্য (৳৫০০ / ৳১৫০০ / ৳৩০০০) | VisaChecker BD",
         d: "রেগুলার ৳৫০০ (২৪ ঘণ্টা), এক্সপ্রেস ৳১৫০০ (২ ঘণ্টা), এক্সপার্ট ৳৩০০০ (১২ ঘণ্টা)। বিকাশে পেমেন্ট, লুকানো খরচ নেই।",
@@ -2496,6 +2507,8 @@ async function start() {
       const canonical = BASE + (key === "/" ? "/" : key);
       fs.readFile(path.join(dist, "index.html"), "utf8", (err, html) => {
         if (err) return res.sendFile(path.join(dist, "index.html"));
+        // নতুন SEO পেজের FAQPage স্কিমা (কনটেন্ট ফাইলের §৪ — পেজে দেখানো FAQ-এর হুবহু স্কিমা ভার্সন)
+        const pageFaq = PAGE_FAQ_JSONLD[key];
         const head = [
           `<meta name="description" content="${esc(meta.d)}">`,
           `<link rel="canonical" href="${canonical}">`,
@@ -2506,10 +2519,11 @@ async function start() {
           `<meta property="og:locale" content="bn_BD">`,
           `<meta name="twitter:card" content="summary_large_image">`,
           `<script type="application/ld+json">${JSON.stringify(JSONLD)}</script>`,
+          ...(pageFaq ? [`<script type="application/ld+json">${JSON.stringify(pageFaq).replace(/</g, "\\u003c")}</script>`] : []),
         ].join("\n    ");
         const out = html
           .replace(/<title>[\s\S]*?<\/title>/, `<title>${esc(meta.t)}</title>`)
-          .replace("</head>", `    ${head}\n</head>`);
+          .replace("</head>", () => `    ${head}\n</head>`);
         res.type("html").send(out);
       });
     });
