@@ -339,6 +339,31 @@ function migrateInvoicesForGuests(): void {
 }
 migrateInvoicesForGuests();
 
+/* ---------- মাইগ্রেশন: একই অর্ডারে একটাই ইনভয়েস (UNIQUE index) ---------- */
+/* /confirm-payment আর /payment-verify দুটোই approvePaymentDoc ডাকে, তাই একবার
+   ডাবল ক্লিক হলেই একই doc_id-র দুই ইনভয়েস তৈরি হতো। পুরোনো ডেটাতে ডুপ্লিকেট
+   থাকলে index বানানো হয় না (নইলে বুটেই ক্র্যাশ) — তখন কনসোলে জানানো হয়। */
+function migrateInvoicesUniqueDoc(): void {
+  try {
+    const dups = db
+      .prepare("SELECT doc_id, COUNT(*) c FROM invoices GROUP BY doc_id HAVING c > 1")
+      .all() as any[];
+    if (dups.length) {
+      console.warn(
+        `[invoices] ${dups.length}টি doc_id-তে একাধিক ইনভয়েস আছে (${dups
+          .map((d) => `${d.doc_id}×${d.c}`)
+          .slice(0, 10)
+          .join(", ")}) — UNIQUE index তৈরি করা হলো না। রিপোর্ট/সমাধান ছাড়া index বানাবেন না।`
+      );
+      return;
+    }
+    db.exec("CREATE UNIQUE INDEX IF NOT EXISTS idx_invoices_doc ON invoices(doc_id)");
+  } catch (e: any) {
+    console.warn("[invoices] UNIQUE index তৈরি করা যায়নি:", e.message);
+  }
+}
+migrateInvoicesUniqueDoc();
+
 /* ---------- মাইগ্রেশন: ক্যাম্পেইন মেইল খোলার হিসাব (ওপেন ট্র্যাকিং) ---------- */
 /* আগের টেবিলে opened_at/open_count ছিল না — পিক্সেল হিট এলে প্রথম খোলার সময়
    opened_at বসে আর প্রতিবার open_count এক করে বাড়ে। পুরোনো ডেটা নষ্ট হয় না। */
@@ -824,6 +849,15 @@ export function createInvoice(i: any) {
 }
 export function listInvoices() {
   return db.prepare("SELECT * FROM invoices ORDER BY created_at DESC").all() as any[];
+}
+/* একই অর্ডারের একাধিক ইনভয়েস যেন না হয় — approvePaymentDoc এই ফাংশনে দেখে
+   পুরোনো ইনভয়েস থাকলে নতুন তৈরি করে না। */
+export function findInvoiceByDoc(docId: string) {
+  return (
+    (db
+      .prepare("SELECT * FROM invoices WHERE doc_id=? ORDER BY created_at ASC, invoice_no ASC LIMIT 1")
+      .get(docId) as any) || null
+  );
 }
 export function nextInvoiceNo(): string {
   const c = (db.prepare("SELECT COUNT(*) c FROM invoices").get() as any).c + 1;

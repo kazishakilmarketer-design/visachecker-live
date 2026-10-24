@@ -1018,6 +1018,9 @@ app.get("/api/guest/doc/:token", (req, res) => {
       transactionId: d.transaction_id || "",
     },
     preliminary: rep && d.payment_status !== "PAID" ? shapeReport(rep) : null,
+    /* পেমেন্ট PAID হলে গেস্টকে পুরো রিপোর্ট দিতে হবে — আগে এই ফিল্ডই ছিল না,
+       তাই টাকা নেওয়ার পরেও গেস্ট শুধু "আনলক হয়েছে" বার্তা দেখত। */
+    report: d.payment_status === "PAID" && rep ? shapeReport(rep) : null,
     fullUnlocked: d.payment_status === "PAID",
     /* গেস্টও জানতে পারে তার পেমেন্ট অনুমোদন হয়েছে কি বাতিল হয়েছে (কারণসহ) */
     paymentNotice: DB.latestPaymentNotice(d.id),
@@ -1093,10 +1096,16 @@ app.patch("/api/docs/:id", requireAuth, (req, res) => {
   if (!isOwner && !isAdmin) return res.status(403).json({ error: "অনুমতি নেই" });
 
   const b = req.body || {};
+  /* পেমেন্ট স্টেটাস কখনোই সরাসরি PATCH দিয়ে বদলানো যাবে না — এতে ইনভয়েস,
+     নোটিফিকেশন ও TrxID যাচাই বাদ দিয়ে অর্ডার PAID হয়ে যেত (টাকা-নেওয়ার বাইপাস)। */
+  if (b.payment_status !== undefined || b.paymentStatus !== undefined)
+    return res.status(400).json({
+      error:
+        "পেমেন্ট স্টেটাস বদলাতে অনুগ্রহ করে ট্রানজেকশন আইডি যাচাই (payment-verify) ব্যবহার করুন",
+    });
   const updates: any = {};
   if (isAdmin) {
     if (b.status) updates.status = b.status;
-    if (b.payment_status) updates.payment_status = b.payment_status;
     if (b.transaction_id !== undefined) updates.transaction_id = b.transaction_id;
     if (b.agency_name !== undefined) updates.agency_name = b.agency_name;
   }
@@ -1144,26 +1153,58 @@ app.post("/api/docs/:id/pay", requireAuth, (req, res) => {
 
 /* পেমেন্ট নিশ্চিত করার আসল কাজ — ইনভয়েস তৈরি, স্টেট PAID, ইউজারকে জানানো (দুটি রুট থেকেই ডাকা হয়) */
 function approvePaymentDoc(doc: any, adminEmail: string) {
+  /* ---------- idempotent: একই অর্ডারের দ্বিতীয় ইনভয়েস নয় ---------- */
+  /* /confirm-payment ও /payment-verify — দুটোই এই ফাংশন ডাকে। ডাবল ক্লিক বা
+     দুই রুটে অনুমোদন হলে আগে প্রতিবার নতুন ইনভয়েস হতো (পরীক্ষায় ৪ অর্ডারে ৬ ইনভয়েস)।
+     এখন doc_id-র ইনভয়েস আগেই থাকলে পুরোনোটার নম্বরই ফেরত যায়। */
+  const existingInvoice = DB.findInvoiceByDoc(doc.id);
+  if (existingInvoice) {
+    if (doc.payment_status !== "PAID" || doc.status !== "REVIEWING")
+      DB.updateDoc(doc.id, { payment_status: "PAID", status: "REVIEWING" });
+    DB.addLog(
+      adminEmail,
+      "PAYMENT_CONFIRMED_REPEAT",
+      `${doc.id} → নতুন ইনভয়েস তৈরি হয়নি, আগের ${existingInvoice.invoice_no} ফেরত দেওয়া হলো`,
+      "PAYMENT_VERIFICATION"
+    );
+    return existingInvoice.invoice_no;
+  }
+
   const invoiceNo = DB.nextInvoiceNo();
   /* গেস্ট (সাইন-আপ ছাড়া) অর্ডারে user_id NULL → কোনো ইমেইল নেই। ইনভয়েসের
      user_email কলাম এখন ঐচ্ছিক, তাই null পাঠানো হয় (আগে এখানেই ৫০০ হতো)। */
   const buyer = DB.findUserById(doc.user_id) || {};
   const buyerEmail: string | null = buyer.email || null;
-  DB.createInvoice({
-    invoice_no: invoiceNo,
-    doc_id: doc.id,
-    user_email: buyerEmail,
-    country: doc.country,
-    visa_type: doc.visa_type,
-    agency_name: doc.agency_name,
-    package_type: doc.package_type,
-    package_name: PACKAGE_BN[doc.package_type],
-    amount: doc.amount,
-    transaction_id: doc.transaction_id,
-    payment_status: "PAID",
-    paid_at: Date.now(),
-    created_at: Date.now(),
-  });
+  try {
+    DB.createInvoice({
+      invoice_no: invoiceNo,
+      doc_id: doc.id,
+      user_email: buyerEmail,
+      country: doc.country,
+      visa_type: doc.visa_type,
+      agency_name: doc.agency_name,
+      package_type: doc.package_type,
+      package_name: PACKAGE_BN[doc.package_type],
+      amount: doc.amount,
+      transaction_id: doc.transaction_id,
+      payment_status: "PAID",
+      paid_at: Date.now(),
+      created_at: Date.now(),
+    });
+  } catch (e: any) {
+    /* দুটো রিকোয়েস্ট একসাথে এলে (double click) UNIQUE index ভেতরের গার্ডটা
+       শেষরক্ষা করে — তখন নতুন ইনভয়েস আটকে পুরোনোটাই ফেরত দিই। */
+    const raced = DB.findInvoiceByDoc(doc.id);
+    if (!raced) throw e;
+    DB.updateDoc(doc.id, { payment_status: "PAID", status: "REVIEWING" });
+    DB.addLog(
+      adminEmail,
+      "PAYMENT_CONFIRMED_REPEAT",
+      `${doc.id} → রেস অবস্থায় দ্বিতীয় ইনভয়েস আটকানো হলো, আগের ${raced.invoice_no} ফেরত`,
+      "PAYMENT_VERIFICATION"
+    );
+    return raced.invoice_no;
+  }
   DB.updateDoc(doc.id, { payment_status: "PAID", status: "REVIEWING" });
   DB.createNotification({
     user_id: doc.user_id,
