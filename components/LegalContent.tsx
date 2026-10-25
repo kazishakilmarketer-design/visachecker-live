@@ -18,9 +18,15 @@ import {
 
 interface LegalContentProps {
   type: 'TERMS' | 'PRIVACY' | 'CONTACT';
+  /* অ্যাডমিন সেটিংসের ঠিকানা — খালি থাকলে প্লেসহোল্ডারই থাকে, বানানো ঠিকানা নয় */
+  companyAddress?: string;
 }
 
 /* --- ছোট সহায়ক কম্পোনেন্ট (শুধু এই ফাইলের ভেতরে ব্যবহৃত) --- */
+
+/* প্রকল্পের অনুমোদিত যোগাযোগ নম্বর — সাইটের কন্টাক্ট (settings.company_phone)-এর
+   সঙ্গে একই। আগে এখানে একটি ভুয়া প্লেসহোল্ডার নম্বর বসানো ছিল, যা প্রকাশ্যে দেখা যেত। */
+const COMPANY_PHONE_BN = '০১৭৩৮-২৩৯৮৪৬';
 
 const SectionTitle: React.FC<{ children: React.ReactNode }> = ({ children }) => (
   <h2 className="text-xl font-bold text-slate-900">{children}</h2>
@@ -37,7 +43,7 @@ const LastUpdated: React.FC = () => (
   <p className="text-slate-700 font-medium italic">সর্বশেষ আপডেট: সেপ্টেম্বর ২০২৬</p>
 );
 
-const LegalContent: React.FC<LegalContentProps> = ({ type }) => {
+const LegalContent: React.FC<LegalContentProps> = ({ type, companyAddress }) => {
   if (type === 'TERMS') {
     return (
       <article className="prose prose-slate max-w-none animate-in fade-in slide-in-from-bottom-4 duration-500">
@@ -277,9 +283,7 @@ const LegalContent: React.FC<LegalContentProps> = ({ type }) => {
               </div>
               <div>
                 <p className="text-[10px] font-black text-slate-700 uppercase tracking-widest mb-1">ফোন (Phone)</p>
-                <p className="font-bold text-slate-900">
-                  <Placeholder>[+8801XXXXXXXXX]</Placeholder>
-                </p>
+                <p className="font-bold text-slate-900">{COMPANY_PHONE_BN}</p>
               </div>
             </div>
 
@@ -289,9 +293,7 @@ const LegalContent: React.FC<LegalContentProps> = ({ type }) => {
               </div>
               <div>
                 <p className="text-[10px] font-black text-slate-700 uppercase tracking-widest mb-1">হোয়াটসঅ্যাপ (WhatsApp)</p>
-                <p className="font-bold text-slate-900">
-                  <Placeholder>[+8801XXXXXXXXX]</Placeholder>
-                </p>
+                <p className="font-bold text-slate-900">{COMPANY_PHONE_BN}</p>
               </div>
             </div>
 
@@ -302,7 +304,11 @@ const LegalContent: React.FC<LegalContentProps> = ({ type }) => {
               <div>
                 <p className="text-[10px] font-black text-slate-700 uppercase tracking-widest mb-1">অফিস ঠিকানা (Office Address)</p>
                 <p className="font-bold text-slate-900">
-                  <Placeholder>[বাসা/ফ্লোর, রোড, এলাকা, ঢাকা-XXXX, বাংলাদেশ]</Placeholder>
+                  {companyAddress && companyAddress.trim() ? (
+                    companyAddress.trim()
+                  ) : (
+                    <Placeholder>[বাসা/ফ্লোর, রোড, এলাকা, ঢাকা-XXXX, বাংলাদেশ]</Placeholder>
+                  )}
                 </p>
               </div>
             </div>
@@ -366,7 +372,7 @@ const LegalContent: React.FC<LegalContentProps> = ({ type }) => {
                 <Wallet className="w-5 h-5 text-slate-500 shrink-0 mt-0.5" />
                 <p className="mb-0">
                   পেমেন্ট গ্রহণ করা হয় শুধু বিকাশ মার্চেন্ট পেমেন্টে (Send Money বা Cash Out নয়)। অফিসিয়াল নম্বর:{' '}
-                  <Placeholder>[+8801XXXXXXXXX]</Placeholder>
+                  <span className="font-bold text-slate-900">{COMPANY_PHONE_BN}</span>
                 </p>
               </div>
             </div>

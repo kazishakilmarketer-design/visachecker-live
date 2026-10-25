@@ -1002,6 +1002,10 @@ app.get("/api/guest/doc/:token", (req, res) => {
     });
   const d = docs[0];
   const rep = DB.getReportByDoc(d.id);
+  /* লিংক দিয়েই ফেরত আসা গেস্টের কুকি আবার বসাতে হবে — নইলে নতুন ব্রাউজার/ফোনে বা
+     শেয়ার করা লিংকে রিপোর্ট দেখা গেলেও পেমেন্ট জমা দিতে গিয়ে ৪০১ হয়
+     ("আপনার সেশনের লিংকটি পাওয়া যায়নি")। কুকি আগে শুধু জমা দেওয়ার সময় বসত। */
+  setGuestCookie(res, token);
   res.json({
     doc: {
       id: d.id,
@@ -1018,6 +1022,9 @@ app.get("/api/guest/doc/:token", (req, res) => {
       transactionId: d.transaction_id || "",
     },
     preliminary: rep && d.payment_status !== "PAID" ? shapeReport(rep) : null,
+    /* পেমেন্ট PAID হলে গেস্টকে পুরো রিপোর্ট দিতে হবে — আগে এই ফিল্ডই ছিল না,
+       তাই টাকা নেওয়ার পরেও গেস্ট শুধু "আনলক হয়েছে" বার্তা দেখত। */
+    report: d.payment_status === "PAID" && rep ? shapeReport(rep) : null,
     fullUnlocked: d.payment_status === "PAID",
     /* গেস্টও জানতে পারে তার পেমেন্ট অনুমোদন হয়েছে কি বাতিল হয়েছে (কারণসহ) */
     paymentNotice: DB.latestPaymentNotice(d.id),
@@ -1093,10 +1100,16 @@ app.patch("/api/docs/:id", requireAuth, (req, res) => {
   if (!isOwner && !isAdmin) return res.status(403).json({ error: "অনুমতি নেই" });
 
   const b = req.body || {};
+  /* পেমেন্ট স্টেটাস কখনোই সরাসরি PATCH দিয়ে বদলানো যাবে না — এতে ইনভয়েস,
+     নোটিফিকেশন ও TrxID যাচাই বাদ দিয়ে অর্ডার PAID হয়ে যেত (টাকা-নেওয়ার বাইপাস)। */
+  if (b.payment_status !== undefined || b.paymentStatus !== undefined)
+    return res.status(400).json({
+      error:
+        "পেমেন্ট স্টেটাস বদলাতে অনুগ্রহ করে ট্রানজেকশন আইডি যাচাই (payment-verify) ব্যবহার করুন",
+    });
   const updates: any = {};
   if (isAdmin) {
     if (b.status) updates.status = b.status;
-    if (b.payment_status) updates.payment_status = b.payment_status;
     if (b.transaction_id !== undefined) updates.transaction_id = b.transaction_id;
     if (b.agency_name !== undefined) updates.agency_name = b.agency_name;
   }
@@ -1144,26 +1157,58 @@ app.post("/api/docs/:id/pay", requireAuth, (req, res) => {
 
 /* পেমেন্ট নিশ্চিত করার আসল কাজ — ইনভয়েস তৈরি, স্টেট PAID, ইউজারকে জানানো (দুটি রুট থেকেই ডাকা হয়) */
 function approvePaymentDoc(doc: any, adminEmail: string) {
+  /* ---------- idempotent: একই অর্ডারের দ্বিতীয় ইনভয়েস নয় ---------- */
+  /* /confirm-payment ও /payment-verify — দুটোই এই ফাংশন ডাকে। ডাবল ক্লিক বা
+     দুই রুটে অনুমোদন হলে আগে প্রতিবার নতুন ইনভয়েস হতো (পরীক্ষায় ৪ অর্ডারে ৬ ইনভয়েস)।
+     এখন doc_id-র ইনভয়েস আগেই থাকলে পুরোনোটার নম্বরই ফেরত যায়। */
+  const existingInvoice = DB.findInvoiceByDoc(doc.id);
+  if (existingInvoice) {
+    if (doc.payment_status !== "PAID" || doc.status !== "REVIEWING")
+      DB.updateDoc(doc.id, { payment_status: "PAID", status: "REVIEWING" });
+    DB.addLog(
+      adminEmail,
+      "PAYMENT_CONFIRMED_REPEAT",
+      `${doc.id} → নতুন ইনভয়েস তৈরি হয়নি, আগের ${existingInvoice.invoice_no} ফেরত দেওয়া হলো`,
+      "PAYMENT_VERIFICATION"
+    );
+    return existingInvoice.invoice_no;
+  }
+
   const invoiceNo = DB.nextInvoiceNo();
   /* গেস্ট (সাইন-আপ ছাড়া) অর্ডারে user_id NULL → কোনো ইমেইল নেই। ইনভয়েসের
      user_email কলাম এখন ঐচ্ছিক, তাই null পাঠানো হয় (আগে এখানেই ৫০০ হতো)। */
   const buyer = DB.findUserById(doc.user_id) || {};
   const buyerEmail: string | null = buyer.email || null;
-  DB.createInvoice({
-    invoice_no: invoiceNo,
-    doc_id: doc.id,
-    user_email: buyerEmail,
-    country: doc.country,
-    visa_type: doc.visa_type,
-    agency_name: doc.agency_name,
-    package_type: doc.package_type,
-    package_name: PACKAGE_BN[doc.package_type],
-    amount: doc.amount,
-    transaction_id: doc.transaction_id,
-    payment_status: "PAID",
-    paid_at: Date.now(),
-    created_at: Date.now(),
-  });
+  try {
+    DB.createInvoice({
+      invoice_no: invoiceNo,
+      doc_id: doc.id,
+      user_email: buyerEmail,
+      country: doc.country,
+      visa_type: doc.visa_type,
+      agency_name: doc.agency_name,
+      package_type: doc.package_type,
+      package_name: PACKAGE_BN[doc.package_type],
+      amount: doc.amount,
+      transaction_id: doc.transaction_id,
+      payment_status: "PAID",
+      paid_at: Date.now(),
+      created_at: Date.now(),
+    });
+  } catch (e: any) {
+    /* দুটো রিকোয়েস্ট একসাথে এলে (double click) UNIQUE index ভেতরের গার্ডটা
+       শেষরক্ষা করে — তখন নতুন ইনভয়েস আটকে পুরোনোটাই ফেরত দিই। */
+    const raced = DB.findInvoiceByDoc(doc.id);
+    if (!raced) throw e;
+    DB.updateDoc(doc.id, { payment_status: "PAID", status: "REVIEWING" });
+    DB.addLog(
+      adminEmail,
+      "PAYMENT_CONFIRMED_REPEAT",
+      `${doc.id} → রেস অবস্থায় দ্বিতীয় ইনভয়েস আটকানো হলো, আগের ${raced.invoice_no} ফেরত`,
+      "PAYMENT_VERIFICATION"
+    );
+    return raced.invoice_no;
+  }
   DB.updateDoc(doc.id, { payment_status: "PAID", status: "REVIEWING" });
   DB.createNotification({
     user_id: doc.user_id,
@@ -2447,6 +2492,21 @@ async function start() {
       "/agency-verify": {
         t: "রিক্রুটিং এজেন্সি আসল না ভুয়া? BMET লাইসেন্স যাচাইয়ের নিয়ম",
         d: "এজেন্সির RL নম্বর দিয়ে BMET-র সরকারি তালিকায় নিজে যাচাই করুন — ধাপে ধাপে। এজেন্সি ভুয়া হলে অভিযোগ কোথায়, আর ভিসার কাগজে প্রতারণার ৫টি চিহ্ন।",
+      },
+      // কনটেন্ট: DOCS/visa-services/CONTENT/VisaChecker-BD-SEO-Visa-Fraud-Dalaler-China-20261019-publish.md §১
+      "/dalal-chenar-upay": {
+        t: "দালাল চেনার উপায়: টাকা দেওয়ার আগে যে কাগজ যাচাই করবেন",
+        d: "দালাল চেনার উপায় — লাইসেন্স নম্বর, চুক্তি আর রসিদ দিয়ে টাকা দেওয়ার আগেই যাচাই করুন। নকল ভিসার ৭টি চিহ্ন, আইনের ধারা ও অভিযোগের পথ।",
+      },
+      // কনটেন্ট: DOCS/visa-services/CONTENT/VisaChecker-BD-SEO-Visa-Reject-Ki-Korben-20261020-publish.md (frontmatter: seo_title / meta_description)
+      "/visa-reject-hole-ki-korben": {
+        t: "ভিসা রিজেক্ট হলে কী করবেন — কারণ ও পরের ধাপ",
+        d: "ভিসা রিজেক্ট বা রিফিউজ হলে কী করবেন — কারণ বুঝে আপিল না রি-অ্যাপ্লাই, কোন দেশে কী নিয়ম, আর প্রথম ৭২ ঘণ্টায় কী করবেন, ধাপে ধাপে।",
+      },
+      // কনটেন্ট: DOCS/visa-services/CONTENT/VisaChecker-BD-SEO-eApostille-HowTo-20261018-publish.md §১
+      "/e-apostille-kivabe-korben": {
+        t: "e-অ্যাপোস্টাইল কীভাবে করবেন? ধাপে ধাপে সহজ গাইড",
+        d: "e-অ্যাপোস্টাইল করার নিয়ম — কোন দপ্তরে, কোন ক্রমে সত্যায়ন লাগে, myGov-এ আবেদন, কোন ১২টি দেশে বাড়তি সত্যায়ন দরকার। চেকলিস্ট ও ভুল।",
       },
       "/packages": {
         t: "ভিসা নথিপত্র যাচাইয়ের প্যাকেজ ও মূল্য (৳৫০০ / ৳১৫০০ / ৳৩০০০) | VisaChecker BD",

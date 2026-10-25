@@ -7,6 +7,26 @@ import api from '../services/api';
 import GuestReturnLink from './GuestReturnLink';
 import GuestPayCard from './GuestPayCard';
 
+/* বাংলা সংখ্যা ও তারিখ — ইংরেজি অঙ্ক গেস্টের পাতায় এলোমেলো দেখায় */
+const BN_DIGITS = ['০', '১', '২', '৩', '৪', '৫', '৬', '৭', '৮', '৯'];
+const toBn = (v: any) => String(v ?? '').replace(/\d/g, (d) => BN_DIGITS[Number(d)]);
+const fmtBnDate = (ts: any) => {
+  const n = Number(ts);
+  if (!n) return '';
+  const dt = new Date(n);
+  if (isNaN(dt.getTime())) return '';
+  return toBn(
+    `${String(dt.getDate()).padStart(2, '0')}/${String(dt.getMonth() + 1).padStart(2, '0')}/${dt.getFullYear()}`
+  );
+};
+
+/* রিপোর্টের রায় — server এর reports.status (Genuine / Suspicious / Fraud) */
+const VERDICT: Record<string, { label: string; cls: string }> = {
+  Genuine: { label: 'প্রকৃত (Genuine)', cls: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30' },
+  Suspicious: { label: 'সন্দেহজনক (Suspicious)', cls: 'bg-amber-500/15 text-amber-300 border-amber-500/30' },
+  Fraud: { label: 'জাল (Fraud)', cls: 'bg-rose-500/15 text-rose-300 border-rose-500/30' },
+};
+
 /**
  * GuestReport — গেস্ট টোকেনের ফিরতি লিংক (#/r/<token>) খুললে যে পাতাটি দেখানো হয়।
  * লগইন ছাড়াই কাস্টমার তার প্রাথমিক স্কোর/ঝুঁকির মাত্রা দেখে, ফিরতি লিংক কপি/শেয়ার করে,
@@ -56,8 +76,11 @@ const GuestReport: React.FC<Props> = ({ token, onNeedAccount, onGoHome, triggerT
 
   const doc = data?.doc;
   const prelim = data?.preliminary;
+  /* পেমেন্ট PAID হলে সার্ভার পুরো রিপোর্ট পাঠায় (data.report) — গেস্টও সেটা দেখবে */
+  const report = data?.report || null;
   const score = Number(prelim?.score ?? -1);
   const pRiskFs: string[] = prelim?.riskFactors || [];
+  const rRiskFs: string[] = report?.riskFactors || [];
   const lic = doc?.licence || null;
   const licStyle = RISK[lic?.risk || 'UNKNOWN'];
   const notice = data?.paymentNotice || null;
@@ -127,8 +150,17 @@ const GuestReport: React.FC<Props> = ({ token, onNeedAccount, onGoHome, triggerT
               {doc.agencyName ? ` · ${doc.agencyName}` : ''}
             </p>
             <p className="text-[12px] text-slate-300 font-semibold mt-3 leading-relaxed max-w-xl mx-auto">
-              নিচে আপনার কাগজের <b className="text-white">ফ্রি প্রাথমিক ফলাফল</b> দেখা যাচ্ছে। পুরো বিস্তারিত রিপোর্ট আনলক করতে
-              এখনই পেমেন্ট করুন — <b className="text-white">অ্যাকাউন্ট খোলার কোনো দরকার নেই</b>, আপনার এই জমাটি এই পাতাতেই থাকবে।
+              {report ? (
+                <>
+                  পেমেন্ট নিশ্চিত হয়েছে — নিচে আপনার <b className="text-white">সম্পূর্ণ যাচাই রিপোর্ট</b> দেখা যাচ্ছে।
+                  লিংকটি সংরক্ষণ করুন, রিপোর্ট সবসময় এই পাতাতেই থাকবে।
+                </>
+              ) : (
+                <>
+                  নিচে আপনার কাগজের <b className="text-white">ফ্রি প্রাথমিক ফলাফল</b> দেখা যাচ্ছে। পুরো বিস্তারিত রিপোর্ট আনলক করতে
+                  এখনই পেমেন্ট করুন — <b className="text-white">অ্যাকাউন্ট খোলার কোনো দরকার নেই</b>, আপনার এই জমাটি এই পাতাতেই থাকবে।
+                </>
+              )}
             </p>
           </div>
 
@@ -176,6 +208,99 @@ const GuestReport: React.FC<Props> = ({ token, onNeedAccount, onGoHome, triggerT
             </div>
           )}
 
+          {/* পেমেন্ট নিশ্চিত — গেস্টের পুরো রিপোর্ট (স্কোর, মূল্যায়ন, ঝুঁকি, অফিসারের নোট) */}
+          {report && (
+            <div className="rounded-2xl border border-emerald-500/40 bg-slate-900/70 backdrop-blur-xl p-5 space-y-4">
+              <div className="flex items-center justify-between gap-2 flex-wrap">
+                <p className="text-sm font-black text-emerald-100 flex items-center gap-2">
+                  <ShieldCheck className="w-4 h-4" /> পেমেন্ট নিশ্চিত — সম্পূর্ণ রিপোর্ট
+                </p>
+                {report.reportId && (
+                  <span className="text-[10px] font-black uppercase tracking-widest text-emerald-400">
+                    রিপোর্ট নম্বর: {report.reportId}
+                  </span>
+                )}
+              </div>
+
+              <div>
+                <div className="flex items-end gap-3">
+                  <span className="text-5xl font-black text-white">
+                    {toBn(Math.round(Number(report.score) || 0))}
+                  </span>
+                  <span className="text-sm font-bold text-slate-400 mb-1.5">/ ১০০ নিশ্চয়তা স্কোর</span>
+                </div>
+                <div className="h-2.5 rounded-full bg-white/10 mt-3 overflow-hidden">
+                  <div
+                    className={`h-full ${
+                      Number(report.score) >= 75 ? 'bg-emerald-500' : Number(report.score) >= 45 ? 'bg-amber-500' : 'bg-rose-500'
+                    }`}
+                    style={{ width: `${Math.max(4, Math.min(100, Number(report.score) || 0))}%` }}
+                  />
+                </div>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-2">
+                <span
+                  className={`text-[11px] font-black px-3 py-1.5 rounded-full border ${
+                    (VERDICT[report.status] || { cls: 'bg-slate-500/15 text-slate-300 border-slate-500/30' }).cls
+                  }`}
+                >
+                  {(VERDICT[report.status] || { label: report.status || '—' }).label}
+                </span>
+                {report.verifiedAt ? (
+                  <span className="text-[11px] font-bold text-slate-400">
+                    যাচাইয়ের তারিখ: {fmtBnDate(report.verifiedAt)}
+                  </span>
+                ) : null}
+              </div>
+
+              <div className="rounded-xl border border-white/10 bg-white/[0.03] p-4">
+                <p className="text-[10px] font-black uppercase tracking-widest text-slate-400 mb-2 flex items-center gap-1.5">
+                  <FileText className="w-3.5 h-3.5" /> মূল্যায়ন
+                </p>
+                <p className="text-[13px] text-slate-200 font-semibold leading-relaxed whitespace-pre-line">
+                  {report.findings || 'রিপোর্টের বিস্তারিত লেখা এখনো যোগ করা হয়নি।'}
+                </p>
+              </div>
+
+              <div>
+                <p className="text-[10px] font-black uppercase tracking-widest text-rose-300 mb-2 flex items-center gap-1.5">
+                  <AlertTriangle className="w-3.5 h-3.5" /> ঝুঁকির বিষয়সমূহ
+                </p>
+                {rRiskFs.length === 0 ? (
+                  <p className="text-[12px] text-emerald-300 font-semibold flex items-center gap-2">
+                    <ShieldCheck className="w-4 h-4" /> কোনো বড় ঝুঁকি পাওয়া যায়নি।
+                  </p>
+                ) : (
+                  <ul className="space-y-1.5">
+                    {rRiskFs.map((f, i) => (
+                      <li key={i} className="text-[12px] text-amber-200 font-semibold flex gap-2 leading-relaxed">
+                        <span className="text-amber-400">•</span> {f}
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </div>
+
+              {report.officerNote ? (
+                <div className="rounded-xl border border-emerald-500/30 bg-emerald-500/10 p-4">
+                  <p className="text-[10px] font-black uppercase tracking-widest text-emerald-200 mb-1.5">
+                    অফিসারের নোট{report.officerName ? ` · ${report.officerName}` : ''}
+                  </p>
+                  <p className="text-[12px] text-emerald-50 font-semibold leading-relaxed whitespace-pre-line">
+                    {report.officerNote}
+                  </p>
+                </div>
+              ) : null}
+
+              <p className="text-[10px] text-slate-500 font-semibold leading-relaxed">
+                এই রিপোর্ট আমাদের মতামত — সরকারি সত্যায়ন নয়।
+              </p>
+            </div>
+          )}
+
+          {/* পেমেন্টের আগে — ফ্রি প্রাথমিক স্ক্যান (PAID হলে এই কার্ডটি লুকিয়ে যায়) */}
+          {!report && (
           <div className="rounded-2xl border border-white/10 bg-slate-900/70 backdrop-blur-xl p-5">
             <div className="flex items-center justify-between mb-3">
               <span className="text-[10px] font-black uppercase tracking-widest text-slate-400">ফ্রি প্রাথমিক স্ক্যান</span>
@@ -213,6 +338,7 @@ const GuestReport: React.FC<Props> = ({ token, onNeedAccount, onGoHome, triggerT
               </p>
             )}
           </div>
+          )}
 
           {/* এজেন্সির লাইসেন্স */}
           {lic && (

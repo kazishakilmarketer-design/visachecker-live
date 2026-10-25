@@ -717,7 +717,10 @@ const App: React.FC = () => {
                  </button>
                </div>
                <div className="text-slate-900">
-                  <LegalContent type={currentPage as 'TERMS' | 'PRIVACY' | 'CONTACT'} />
+                  <LegalContent
+                    type={currentPage as 'TERMS' | 'PRIVACY' | 'CONTACT'}
+                    companyAddress={(settings as any).companyAddress}
+                  />
                </div>
             </div>
           </div>
