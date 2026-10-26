@@ -17,6 +17,10 @@ import { GoogleGenAI, Type } from "@google/genai";
 import * as DB from "./db";
 import * as AFF from "./affiliate";
 import { PAGE_FAQ_JSONLD } from "./seoJsonLd";
+/* নিবন্ধের HTML সার্ভারেই তৈরি করতে — ব্রাউজার/JS ছাড়াও পড়া যায় (crawler prerender) */
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import { SeoPage, type SeoRoute } from "./components/SeoPages";
 
 const PORT = Number(process.env.PORT || 3000);
 const PROD = process.env.NODE_ENV === "production";
@@ -2561,6 +2565,42 @@ async function start() {
       description: "বিদেশে যাওয়ার আগে এজেন্সির লাইসেন্স ও ভিসার নথিপত্র যাচাই করার প্ল্যাটফর্ম।",
     };
 
+    /* ---------- ক্রলার-পাঠযোগ্য প্রি-রেন্ডার (SSR) ----------
+       সমস্যা: SPA-র index.html-এ শুধু <div id="root"></div> আসে। জাভাস্ক্রিপ্ট
+       না চালালে (বা Googlebot-এর প্রথম ক্রলে) নিবন্ধের একটি শব্দও পাওয়া যায় না।
+       সমাধান: নিবন্ধের রেন্ডারিং করে **একই** React কম্পোনেন্ট (SeoPages.tsx-এর
+       SeoPage) সার্ভারেই renderToStaticMarkup দিয়ে HTML বানিয়ে #root-এর ভেতরে
+       বসানো হয়। লেখা হাতে কপি করা হয়নি — তাই ভবিষ্যতে কনটেন্ট বদলালে দুই জায়গায়
+       বদলাতে হবে না, আর ব্রাউজারে React (createRoot) বসার পরেও হুবহু একই লেখা/মার্কআপ
+       থাকে (createRoot প্রথম রেন্ডারে #root-এর ভেতরের সব সরিয়ে নিজে রেন্ডার করে —
+       অর্থাৎ কোনো hydrate mismatch-এর ঝুঁকি নেই; দেখুন index.tsx)।
+       রেন্ডার ব্যর্থ হলে বা অন্য রুট হলে আগের মতোই খালি #root যায় — পেজ ভাঙে না। */
+    const PRERENDER_ROUTES = new Set<string>([
+      "/notary-fee",
+      "/agency-verify",
+      "/dalal-chenar-upay",
+      "/visa-reject-hole-ki-korben",
+      "/e-apostille-kivabe-korben",
+    ]);
+    const prerenderCache = new Map<string, string>();
+    const prerenderArticle = (key: string): string => {
+      if (!PRERENDER_ROUTES.has(key)) return "";
+      const cached = prerenderCache.get(key);
+      if (cached !== undefined) return cached;
+      try {
+        // info={{}} — এই পাঁচটি নিবন্ধে লাইসেন্স-সংখ্যা/প্যাকেজ ব্যবহার হয় না;
+        // ফোন নাম্বারের ডিফল্ট মান কম্পোনেন্টের ভেতরেই আছে।
+        const html = renderToStaticMarkup(
+          createElement(SeoPage, { route: key as SeoRoute, info: {}, go: () => {} })
+        );
+        prerenderCache.set(key, html);
+        return html;
+      } catch (e) {
+        console.error("⚠️  প্রি-রেন্ডার ব্যর্থ:", key, e);
+        return "";
+      }
+    };
+
     app.get("*all", (req, res) => {
       const key = (req.path.replace(/\/+$/, "") || "/");
       const meta = SEO_META[key] || SEO_META["/"];
@@ -2582,9 +2622,18 @@ async function start() {
           ...(pageFaq ? [`<script type="application/ld+json">${JSON.stringify(pageFaq).replace(/</g, "\\u003c")}</script>`] : []),
         ].join("\n    ");
         const out = html
-          .replace(/<title>[\s\S]*?<\/title>/, `<title>${esc(meta.t)}</title>`)
+          .replace(/<title>[\s\S]*?<\/title>/, () => `<title>${esc(meta.t)}</title>`)
           .replace("</head>", () => `    ${head}\n</head>`);
-        res.type("html").send(out);
+        // নিবন্ধের স্ট্যাটিক HTML #root-এর ভেতরে (ক্রলার/JS-বিহীন পাঠকদের জন্য)
+        const article = prerenderArticle(key);
+        const ROOT_EMPTY = '<div id="root"></div>';
+        if (!article) return res.type("html").send(out);
+        if (!out.includes(ROOT_EMPTY)) {
+          console.error("⚠️  #root প্লেসহোল্ডার পাওয়া যায়নি — প্রি-রেন্ডার বসানো হয়নি:", key);
+          return res.type("html").send(out);
+        }
+        const withArticle = out.replace(ROOT_EMPTY, () => `<div id="root">${article}</div>`);
+        return res.type("html").send(withArticle);
       });
     });
   } else {
