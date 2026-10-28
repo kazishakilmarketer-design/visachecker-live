@@ -2512,6 +2512,21 @@ async function start() {
         t: "e-অ্যাপোস্টাইল কীভাবে করবেন? ধাপে ধাপে সহজ গাইড",
         d: "e-অ্যাপোস্টাইল করার নিয়ম — কোন দপ্তরে, কোন ক্রমে সত্যায়ন লাগে, myGov-এ আবেদন, কোন ১২টি দেশে বাড়তি সত্যায়ন দরকার। চেকলিস্ট ও ভুল।",
       },
+      // কনটেন্ট: DOCS/visa-services/CONTENT/VisaChecker-BD-SEO-Same-Person-Affidavit-20261026-publish.md (frontmatter: seo_title / meta_description)
+      "/same-person-affidavit": {
+        t: "কাগজে এক নাম, NID-তে আরেক — হলফনামায় সমাধান",
+        d: "নামের বানান মিলছে না? কোন অমিল সংশোধনযোগ্য, কোনটায় হলফনামা লাগে, নোটারি না ম্যাজিস্ট্রেট, আর কোনটা নিশ্চিত বলা যায় না — ধাপে ধাপে।",
+      },
+      // কনটেন্ট: DOCS/visa-services/CONTENT/VisaChecker-BD-SEO-Education-Certificate-Attestation-20261026-publish.md §১
+      "/education-certificate-attestation": {
+        t: "শিক্ষা সনদ সত্যায়ন: কোনটা আগে, কোনটা পরে",
+        d: "SSC/HSC সনদ ও ট্রান্সক্রিপ্টে বোর্ডের যাচাই, শিক্ষা মন্ত্রণালয়ের সত্যায়ন, শেষে e-অ্যাপোস্টাইল — কোনটা আগে, এখন অনলাইনে কী চলে, কোথায় ফাইল আটকায়।",
+      },
+      // কনটেন্ট: DOCS/visa-services/CONTENT/VisaChecker-BD-SEO-Saudi-Work-Visa-Documents-20261027-publish.md §১
+      "/saudi-work-visa-documents": {
+        t: "সৌদি ওয়ার্ক ভিসার কাগজপত্র: তালিকা ও সত্যায়নের ক্রম",
+        d: "সৌদি আরব ওয়ার্ক ভিসায় কোন কাগজ লাগে, কোনটায় নোটারি আর কোনটায় ই-অ্যাপোস্টাইল, আর কোন কাগজ আপনার হাতের বাইরে — ক্রম ধরে, সরকারি সোর্সসহ।",
+      },
       "/packages": {
         t: "ভিসা নথিপত্র যাচাইয়ের প্যাকেজ ও মূল্য (৳৫০০ / ৳১৫০০ / ৳৩০০০) | VisaChecker BD",
         d: "রেগুলার ৳৫০০ (২৪ ঘণ্টা), এক্সপ্রেস ৳১৫০০ (২ ঘণ্টা), এক্সপার্ট ৳৩০০০ (১২ ঘণ্টা)। বিকাশে পেমেন্ট, লুকানো খরচ নেই।",
@@ -2581,6 +2596,9 @@ async function start() {
       "/dalal-chenar-upay",
       "/visa-reject-hole-ki-korben",
       "/e-apostille-kivabe-korben",
+      "/same-person-affidavit",
+      "/education-certificate-attestation",
+      "/saudi-work-visa-documents",
     ]);
     const prerenderCache = new Map<string, string>();
     const prerenderArticle = (key: string): string => {
@@ -2588,7 +2606,7 @@ async function start() {
       const cached = prerenderCache.get(key);
       if (cached !== undefined) return cached;
       try {
-        // info={{}} — এই পাঁচটি নিবন্ধে লাইসেন্স-সংখ্যা/প্যাকেজ ব্যবহার হয় না;
+        // info={{}} — এই আটটি নিবন্ধে লাইসেন্স-সংখ্যা/প্যাকেজ ব্যবহার হয় না;
         // ফোন নাম্বারের ডিফল্ট মান কম্পোনেন্টের ভেতরেই আছে।
         const html = renderToStaticMarkup(
           createElement(SeoPage, { route: key as SeoRoute, info: {}, go: () => {} })
