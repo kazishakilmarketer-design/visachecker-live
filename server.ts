@@ -2601,6 +2601,27 @@ async function start() {
       "/saudi-work-visa-documents",
     ]);
     const prerenderCache = new Map<string, string>();
+    /* #root-এর ভেতরের সব বদলে নিবন্ধের HTML বসায়।
+       index.html-এর #root ভেতরটা আজ ফাঁকা নয় — তাতে হোমপেজের জন্য রাখা
+       static hero (<h1>দালালের কথায় নয়…</h1>) বসানো। তাই শুধু "ফাঁকা প্লেসহোল্ডার"
+       খুঁজলে প্রি-রেন্ডার কখনো বসে না; আর না সরিয়ে বসালে নিবন্ধের পেজে দুইটি <h1>
+       ও ক্রলারের সামনে ভুল শিরোনাম চলে আসে। এখানে ভেতরটা পুরো সরানো হয় —
+       ফাঁকা হোক বা ভরা, দুটো ভেরিয়েন্টেই একই ফল (নিবন্ধের নিজের একটাই <h1>)।
+       নেস্টেড <div> থাকায় রেগেক্স নয়, depth গুনে বন্ধ ট্যাগ খোঁজা হয়;
+       মিল না পেলে null ফেরে — তখন কলার আগের মতোই #root অপরিবর্তিত রাখে। */
+    const spliceRoot = (html: string, inner: string): string | null => {
+      const open = /<div[^>]*\bid=["']root["'][^>]*>/i.exec(html);
+      if (!open) return null;
+      const start = open.index + open[0].length;
+      const tag = /<div\b[^>]*>|<\/div\s*>/gi;
+      tag.lastIndex = start;
+      let depth = 1;
+      for (let m = tag.exec(html); m; m = tag.exec(html)) {
+        depth += m[0][1] === "/" ? -1 : 1;
+        if (depth === 0) return html.slice(0, start) + inner + html.slice(m.index);
+      }
+      return null;
+    };
     const prerenderArticle = (key: string): string => {
       if (!PRERENDER_ROUTES.has(key)) return "";
       const cached = prerenderCache.get(key);
@@ -2644,13 +2665,12 @@ async function start() {
           .replace("</head>", () => `    ${head}\n</head>`);
         // নিবন্ধের স্ট্যাটিক HTML #root-এর ভেতরে (ক্রলার/JS-বিহীন পাঠকদের জন্য)
         const article = prerenderArticle(key);
-        const ROOT_EMPTY = '<div id="root"></div>';
         if (!article) return res.type("html").send(out);
-        if (!out.includes(ROOT_EMPTY)) {
+        const withArticle = spliceRoot(out, article);
+        if (withArticle === null) {
           console.error("⚠️  #root প্লেসহোল্ডার পাওয়া যায়নি — প্রি-রেন্ডার বসানো হয়নি:", key);
           return res.type("html").send(out);
         }
-        const withArticle = out.replace(ROOT_EMPTY, () => `<div id="root">${article}</div>`);
         return res.type("html").send(withArticle);
       });
     });

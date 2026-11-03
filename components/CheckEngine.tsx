@@ -215,7 +215,15 @@ const CheckEngine: React.FC<Props> = ({ triggerToast, onNeedAccount, initialTab 
 
   const score = Number(result?.preliminary?.score ?? -1);
   const pRiskFs: string[] = result?.preliminary?.riskFactors || [];
-  const licRes: Lic | null = result?.licence || null;
+  /* এজেন্সি-লাইন দুই জায়গা থেকে আসতে পারে: ফ্রি ট্যাবের নিজের খোঁজা (lic) আর
+     জমা দেওয়া কাগজের সঙ্গে সার্ভারের মিলিয়ে দেওয়া (result.licence)। আগে শুধু
+     result.licence পড়া হচ্ছিল — ব্যবহারকারী বৈধ লাইসেন্স (যেমন RL1857) চেকে
+     দেখার পরেও কাগজ জমা দিলে নিচে "সরকারি তালিকায় পাওয়া যায়নি" দেখাত, কারণ
+     ফর্মের নাম কোনো লাইসেন্সের সঙ্গে না মিললে result.licence.found=false আসে।
+     নিয়ম: যে সোর্সেই "পাওয়া গেছে" থাকে, সেটাই দেখানো হয়; না পেলে ট্যাবের নিজের
+     ফল (ব্যবহারকারীর সবচেয়ে সদ্য খোঁজা) আগে, তারপর সার্ভারের ফল। */
+  const licSources: (Lic | null)[] = [lic, result?.licence || null];
+  const licRes: Lic | null = licSources.find((x) => x && x.found) || licSources.find(Boolean) || null;
   const licStyle = RISK[licRes?.risk || 'UNKNOWN'];
   const inp =
     'w-full bg-slate-950/60 border border-white/10 text-white placeholder-slate-500 rounded-xl px-4 py-3 font-semibold focus:outline-none focus:border-amber-500/60 transition-colors text-sm';
@@ -497,7 +505,7 @@ const CheckEngine: React.FC<Props> = ({ triggerToast, onNeedAccount, initialTab 
                     <div className="min-w-0">
                       <div className="text-[10px] font-black uppercase tracking-widest">এজেন্সি যাচাই</div>
                       <p className="text-sm font-black mt-1 break-words">
-                        {licRes.found ? `${licRes.name} (${licRes.rl_no}) — ${licRes.status_bn || licRes.status}` : 'সরকারি তালিকায় পাওয়া যায়নি'}
+                        {licRes.found ? `${licRes.name} (${licRes.rl_no}) — ${licRes.status_bn || licRes.status}` : `“${licRes.query || licRes.name || ''}” — সরকারি তালিকায় পাওয়া যায়নি`}
                       </p>
                     </div>
                   </div>
