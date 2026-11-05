@@ -2527,6 +2527,16 @@ async function start() {
         t: "সৌদি ওয়ার্ক ভিসার কাগজপত্র: তালিকা ও সত্যায়নের ক্রম",
         d: "সৌদি আরব ওয়ার্ক ভিসায় কোন কাগজ লাগে, কোনটায় নোটারি আর কোনটায় ই-অ্যাপোস্টাইল, আর কোন কাগজ আপনার হাতের বাইরে — ক্রম ধরে, সরকারি সোর্সসহ।",
       },
+      // কনটেন্ট: DOCS/visa-services/CONTENT/VisaChecker-BD-SEO-Police-Clearance-Certificate-20261103-publish.md §১
+      "/police-clearance-certificate": {
+        t: "পুলিশ ক্লিয়ারেন্স সার্টিফিকেট (PCC): কাগজ ও আবেদনের নিয়ম",
+        d: "PCC কে দেয়, কী কাগজ লাগে, পাসপোর্টের কপি কে সত্যায়ন করে, আর ঠিকানার শর্তে কেন আবেদন আটকায় — পুলিশের নিজের পোর্টালের নিয়ম ধরে লেখা।",
+      },
+      // কনটেন্ট: DOCS/visa-services/CONTENT/VisaChecker-BD-SEO-Power-Of-Attorney-20261104-publish.md §১
+      "/power-of-attorney": {
+        t: "পাওয়ার অব অ্যাটর্নি / আমমোক্তারনামা: প্রবাসী গাইড ২০২৬",
+        d: "বিদেশে বসে দেশে জমির কাজে পাওয়ার অব অ্যাটর্নি — কে দিতে পারে, নোটারি না দূতাবাস, কোনটা বাদ দিলে কাগজ অচল, ধাপে ধাপে ২০১২ আইনের নিয়ম।",
+      },
       "/packages": {
         t: "ভিসা নথিপত্র যাচাইয়ের প্যাকেজ ও মূল্য (৳৫০০ / ৳১৫০০ / ৳৩০০০) | VisaChecker BD",
         d: "রেগুলার ৳৫০০ (২৪ ঘণ্টা), এক্সপ্রেস ৳১৫০০ (২ ঘণ্টা), এক্সপার্ট ৳৩০০০ (১২ ঘণ্টা)। বিকাশে পেমেন্ট, লুকানো খরচ নেই।",
@@ -2599,6 +2609,8 @@ async function start() {
       "/same-person-affidavit",
       "/education-certificate-attestation",
       "/saudi-work-visa-documents",
+      "/police-clearance-certificate",
+      "/power-of-attorney",
     ]);
     const prerenderCache = new Map<string, string>();
     /* #root-এর ভেতরের সব বদলে নিবন্ধের HTML বসায়।
