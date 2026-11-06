@@ -409,6 +409,26 @@ const App: React.FC = () => {
     }
   };
 
+  // ফ্রি লাইসেন্স চেকের ফলাফল থেকে পেইড "ভিসার কাগজ যাচাই"-তে যাওয়া।
+  // একই আচরণ দুটি জায়গা থেকে লাগে: #/licence (ভেতরের পাতা) ও /licence-check (আসল URL)।
+  const startVisaAudit = () => {
+    if (user) {
+      setCurrentPage(user.role === UserRole.ADMIN ? 'ADMIN_DASHBOARD' : 'USER_DASHBOARD');
+      return;
+    }
+    // SEO পাতা খোলা থাকলে আগে আসল URL থেকে হোমে ফিরতে হয়,
+    // নইলে goSection() স্ক্রল করলেও ওই SEO পাতাই দেখানো থাকে।
+    if (seoPath) {
+      goPath('/');
+      setTimeout(
+        () => document.getElementById('check-engine')?.scrollIntoView({ behavior: 'smooth', block: 'start' }),
+        250
+      );
+      return;
+    }
+    goSection('check-engine');
+  };
+
   // সাইটের নম্বর (হোয়াটসঅ্যাপ/ফোন) — প্যানেল থেকে আসে
   const [publicInfo, setPublicInfo] = useState<any>(null);
   useEffect(() => {
@@ -547,7 +567,13 @@ const App: React.FC = () => {
           ) : seoPath === '/countries' ? (
             <CountriesIndex go={goPath} />
           ) : (
-            <SeoPage route={seoPath} info={publicInfo || {}} go={goPath} />
+            <SeoPage
+              route={seoPath}
+              info={publicInfo || {}}
+              go={goPath}
+              triggerToast={triggerToast}
+              onStartVerification={startVisaAudit}
+            />
           )
         ) : (
         <>
@@ -687,14 +713,7 @@ const App: React.FC = () => {
             </div>
             <LicenceCheck
             triggerToast={triggerToast}
-            onStartVerification={() => {
-              if (user) {
-                setCurrentPage(user.role === UserRole.ADMIN ? 'ADMIN_DASHBOARD' : 'USER_DASHBOARD');
-              } else {
-                // সাইন-আপ ছাড়াই কাগজ জমা দেওয়া যাবে — সোজা যাচাই ইঞ্জিনে নিয়ে যাওয়া হয়
-                goSection('check-engine');
-              }
-            }}
+            onStartVerification={startVisaAudit}
             />
           </div>
         )}
