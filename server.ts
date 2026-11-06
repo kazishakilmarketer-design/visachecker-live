@@ -2601,6 +2601,11 @@ async function start() {
        অর্থাৎ কোনো hydrate mismatch-এর ঝুঁকি নেই; দেখুন index.tsx)।
        রেন্ডার ব্যর্থ হলে বা অন্য রুট হলে আগের মতোই খালি #root যায় — পেজ ভাঙে না। */
     const PRERENDER_ROUTES = new Set<string>([
+      /* /licence-check আগে এই তালিকায় ছিল না — ফলে ওই URL-এ #root-এ হোমপেজের
+         static hero (<h1>দালালের কথায় নয়…</h1>) সার্ভ হতো, আর নিবন্ধের লেখা
+         HTML-এ থাকত না। এখন এই পাতার নিজের <h1> + ফ্রি চেক টুলের ফর্ম + লেখা
+         সবই সার্ভারেই তৈরি হয় (JS ছাড়াও পড়া যায়)। */
+      "/licence-check",
       "/notary-fee",
       "/agency-verify",
       "/dalal-chenar-upay",

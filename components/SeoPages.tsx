@@ -1,5 +1,8 @@
 import React from 'react';
 import { ShieldCheck, FileSearch, BookOpenCheck, Phone, ArrowRight, CheckCircle2, AlertTriangle, Stamp, BadgeAlert, Search, ShieldAlert, Scale, Info, Ban, ListChecks } from 'lucide-react';
+/* /licence-check পাতায় লেখার উপরে আসল ফ্রি চেক টুলটি বসানো হয় —
+   আগে এখানে শুধু লেখা ছিল, ফর্ম ছিল না (সব CTA এসেই ফাঁকা পাতায় পড়ত)। */
+import LicenceCheck from './LicenceCheck';
 
 /* ============================================================================
    সিরিয়াস (SEO এজেন্ট) — সাইটের আলাদা আলাদা ঠিকানা (আসল URL) সহ পেজ
@@ -107,15 +110,32 @@ export const SeoFooter: React.FC<{ go: (p: string) => void }> = ({ go }) => (
   </footer>
 );
 
-export const SeoPage: React.FC<{ route: SeoRoute; info: Info; go: (p: string) => void }> = ({ route, info, go }) => {
+export const SeoPage: React.FC<{
+  route: SeoRoute;
+  info: Info;
+  go: (p: string) => void;
+  /* /licence-check-এর টুল থেকে: টোস্ট ও "ভিসার কাগজ যাচাই" বাটনের আচরণ App.tsx থেকে আসে */
+  triggerToast?: (msg: string) => void;
+  onStartVerification?: () => void;
+}> = ({ route, info, go, triggerToast, onStartVerification }) => {
   const L = info.licences || {};
   const contact = info.contact || {};
   const wa = String(contact.whatsapp || '').replace(/[^0-9]/g, '');
 
+  /* /licence-check-এ আসল ফ্রি চেক টুল (ইনপুট + ফলাফল) লেখার উপরে বসে;
+     নিবন্ধের লেখা হুবহু নিচে থাকে — সার্চ ভ্যালু অপরিবর্তিত। */
+  const topTool =
+    route === '/licence-check' ? (
+      <div className="mt-2 mb-8">
+        <LicenceCheck embed triggerToast={triggerToast} onStartVerification={onStartVerification} />
+      </div>
+    ) : null;
+
   const wrap = (title: string, sub: string, body: React.ReactNode) => (
-    <div className="max-w-3xl mx-auto px-5 md:px-8 py-14">
+    <div className={`max-w-3xl mx-auto px-5 md:px-8 ${route === '/licence-check' ? 'py-8' : 'py-14'}`}>
       <h1 className="text-2xl md:text-4xl font-black text-white leading-snug mb-3">{title}</h1>
       <p className="text-amber-400/90 font-bold mb-6">{sub}</p>
+      {topTool}
       {body}
       <SeoFooter go={go} />
     </div>
@@ -132,10 +152,9 @@ export const SeoPage: React.FC<{ route: SeoRoute; info: Info; go: (p: string) =>
           অনেক সময় লাইসেন্স থাকলেও সেটি বাতিল বা স্থগিত করা হয়েছে।
         </p>
         <p className={pc}>
-          সরকারি আরএল (Recruiting Licence) নাম্বার বা এজেন্সির নাম দিয়ে নাম, ঠিকানা ও মেয়াদের অবস্থা দেখে নেওয়া যায়
-          হোমপেজের ফ্রি চেক ইঞ্জিনে — <Lnk go={go} to="/">ফ্রি লাইসেন্স চেক ইঞ্জিনে যান</Lnk>।
-          টাকা বা লগইন লাগে না — শুধু ৩০ সেকেন্ড। এই পাতায় কোনো ফর্ম নেই; ফর্মটি হোমপেজে, যাতে খোঁজার ফল
-          আর কাগজ জমা দেওয়ার জায়গা একসাথেই থাকে।
+          সরকারি আরএল (Recruiting Licence) নাম্বার বা এজেন্সির নাম দিয়ে নাম, ঠিকানা ও মেয়াদের অবস্থা{' '}
+          <b className="text-white">এই পাতার উপরের ফর্মেই</b> দেখে নিতে পারেন — টাকা বা লগইন লাগে না, শুধু ৩০ সেকেন্ড।
+          নিচে লেখা আছে কীভাবে ফলাফল পড়বেন, আর লাইসেন্স না মিললে কোন ধাপে কী করবেন।
         </p>
         <div className={card}>
           <p className="text-white font-black mb-2 flex items-center gap-2"><BookOpenCheck className="w-4 h-4 text-amber-500" /> সরকারি তথ্যে এখন যা আছে</p>
@@ -158,7 +177,7 @@ export const SeoPage: React.FC<{ route: SeoRoute; info: Info; go: (p: string) =>
           তখন টাকা ফেরত পাওয়ার লড়াই শুরু হয়, আর সময় চলে যায়। লাইসেন্স যাচাইয়ে লাগে আধা মিনিট — অথচ টাকা চলে গেলে ফেরানো কঠিন।
           এজন্যই এই যাচাইটি আমরা <b>সম্পূর্ণ ফ্রি</b> রেখেছি।
         </p>
-        <CTA go={go} text="ফ্রি লাইসেন্স যাচাই করুন" />
+        <CTA go={go} text="এজেন্সির কাগজও যাচাই করান" to="/visa-document-check" />
       </>,
     );
   }

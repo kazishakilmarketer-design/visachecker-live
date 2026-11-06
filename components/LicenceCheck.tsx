@@ -8,6 +8,9 @@ import api from '../services/api';
 interface LicenceCheckProps {
   onStartVerification?: () => void;
   triggerToast?: (msg: string) => void;
+  /* SEO পাতার ভেতরে বসানোর সময়: নিজের প্যাডিং বাদ যায়, আর ভেতরের
+     শিরোনাম <h1> থেকে <h2> হয় — পাতায় একটাই <h1> (নিবন্ধের) থাকে। */
+  embed?: boolean;
 }
 
 type Result = {
@@ -53,7 +56,7 @@ const RISK_STYLE: Record<string, { box: string; badge: string; icon: React.React
   },
 };
 
-const LicenceCheck: React.FC<LicenceCheckProps> = ({ onStartVerification, triggerToast }) => {
+const LicenceCheck: React.FC<LicenceCheckProps> = ({ onStartVerification, triggerToast, embed }) => {
   const [q, setQ] = useState('');
   const [loading, setLoading] = useState(false);
   const [res, setRes] = useState<Result | null>(null);
@@ -93,23 +96,41 @@ const LicenceCheck: React.FC<LicenceCheckProps> = ({ onStartVerification, trigge
   };
 
   const style = RISK_STYLE[res?.risk || 'UNKNOWN'];
+  /* embed মোডে শিরোনাম <h2> — নিবন্ধের <h1>-এর নিচে বসে, পাতায় একটাই H1 থাকে */
+  const Heading = (embed ? 'h2' : 'h1') as 'h1' | 'h2';
 
   return (
-    <div className="max-w-3xl mx-auto px-4 py-10 md:py-16">
-      <div className="text-center mb-8">
+    <div
+      id="licence-check-tool"
+      className={embed ? 'py-2' : 'max-w-3xl mx-auto px-4 py-10 md:py-16'}
+    >
+      <div className={embed ? 'text-left mb-6' : 'text-center mb-8'}>
         <div className="inline-flex items-center gap-2 bg-amber-500/10 border border-amber-500/30 text-amber-400 px-4 py-2 rounded-full text-[11px] font-black uppercase tracking-widest mb-5">
           <ShieldCheck className="w-4 h-4" /> ফ্রি সেবা — লগইন লাগবে না
         </div>
-        <h1 className="text-3xl md:text-5xl font-black text-white tracking-tight leading-tight">
+        <Heading
+          className={
+            embed
+              ? 'text-xl md:text-2xl font-black text-white tracking-tight leading-tight'
+              : 'text-3xl md:text-5xl font-black text-white tracking-tight leading-tight'
+          }
+        >
           আপনার এজেন্সির সরকারি লাইসেন্স আছে কি?
-        </h1>
-        <p className="text-slate-400 mt-4 text-sm md:text-base font-medium max-w-xl mx-auto leading-relaxed">
+        </Heading>
+        <p className={`text-slate-400 mt-4 text-sm md:text-base font-medium leading-relaxed ${embed ? 'max-w-none' : 'max-w-xl mx-auto'}`}>
           এজেন্সির নাম বা <b className="text-slate-200">RL নম্বর</b> লিখে ৩০ সেকেন্ডে দেখে নিন — জনশক্তি কর্মসংস্থান ও প্রশিক্ষণ
           ব্যুরোর (BMET) সরকারি তালিকা অনুযায়ী লাইসেন্স সক্রিয়, বাতিল, না মেয়াদোত্তীর্ণ। লগইন বা টাকা লাগে না।
         </p>
       </div>
 
-      {stats && stats.total > 0 && (
+      {stats && stats.total > 0 && (embed ? (
+        /* SEO পাতায় (embed) তিনটি বড় কার্ড ফর্মটাকে ভাঁজের নিচে ঠেলে দেয় —
+           তাই এক লাইনের সারসংক্ষেপ, তথ্য একই থাকে, ফর্ম উপরে থাকে। */
+        <p className="text-[12px] md:text-[13px] text-slate-400 font-bold mb-4">
+          সরকারি তালিকায় মোট <b className="text-white">{stats.total.toLocaleString('bn-BD')}</b> এজেন্সি · সক্রিয় নয়{' '}
+          <b className="text-red-400">{stats.notActive.toLocaleString('bn-BD')}</b> ({stats.notActivePct}%)
+        </p>
+      ) : (
         <div className="grid grid-cols-2 md:grid-cols-3 gap-3 mb-8">
           <div className="bg-white/5 border border-white/10 rounded-2xl p-4 text-center">
             <p className="text-2xl font-black text-white">{stats.total.toLocaleString('bn-BD')}</p>
@@ -124,12 +145,17 @@ const LicenceCheck: React.FC<LicenceCheckProps> = ({ onStartVerification, trigge
             <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mt-1">শতকরা হিসাবে ঝুঁকিতে</p>
           </div>
         </div>
-      )}
+      ))}
 
       <form onSubmit={run} className="bg-white rounded-3xl p-3 md:p-4 shadow-2xl flex flex-col md:flex-row gap-3 text-slate-900">
         <div className="relative flex-1">
           <Search className="absolute left-5 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-400" />
           <input
+            id="licence-query-input"
+            name="licenceQuery"
+            type="text"
+            aria-label="এজেন্সির নাম বা আরএল নম্বর"
+            autoComplete="off"
             value={q}
             onChange={(e) => setQ(e.target.value)}
             placeholder="যেমন: RL1857  বা  1 Plus Overseas"
