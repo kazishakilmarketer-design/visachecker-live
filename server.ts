@@ -2537,6 +2537,11 @@ async function start() {
         t: "পাওয়ার অব অ্যাটর্নি / আমমোক্তারনামা: প্রবাসী গাইড ২০২৬",
         d: "বিদেশে বসে দেশে জমির কাজে পাওয়ার অব অ্যাটর্নি — কে দিতে পারে, নোটারি না দূতাবাস, কোনটা বাদ দিলে কাগজ অচল, ধাপে ধাপে ২০১২ আইনের নিয়ম।",
       },
+      // কনটেন্ট: DOCS/visa-services/CONTENT/VisaChecker-BD-SEO-Italy-Student-Visa-Documents-20261106-publish.md §১
+      "/italy-student-visa-documents": {
+        t: "ইতালি স্টুডেন্ট ভিসা: কোন কাগজে সত্যায়ন লাগে, কোনটায় না",
+        d: "ইতালি স্টুডেন্ট ভিসার VFS চেকলিস্ট বাংলায় — কোন কাগজে e-অ্যাপোস্টাইল, কোনটায় শুধু নোটারি, কোন ক্রমে করতে হবে, আর কোন কাগজে কিছুই লাগে না।",
+      },
       "/packages": {
         t: "ভিসা নথিপত্র যাচাইয়ের প্যাকেজ ও মূল্য (৳৫০০ / ৳১৫০০ / ৳৩০০০) | VisaChecker BD",
         d: "রেগুলার ৳৫০০ (২৪ ঘণ্টা), এক্সপ্রেস ৳১৫০০ (২ ঘণ্টা), এক্সপার্ট ৳৩০০০ (১২ ঘণ্টা)। বিকাশে পেমেন্ট, লুকানো খরচ নেই।",
@@ -2616,6 +2621,7 @@ async function start() {
       "/saudi-work-visa-documents",
       "/police-clearance-certificate",
       "/power-of-attorney",
+      "/italy-student-visa-documents",
     ]);
     const prerenderCache = new Map<string, string>();
     /* #root-এর ভেতরের সব বদলে নিবন্ধের HTML বসায়।
