@@ -2542,6 +2542,26 @@ async function start() {
         t: "ইতালি স্টুডেন্ট ভিসা: কোন কাগজে সত্যায়ন লাগে, কোনটায় না",
         d: "ইতালি স্টুডেন্ট ভিসার VFS চেকলিস্ট বাংলায় — কোন কাগজে e-অ্যাপোস্টাইল, কোনটায় শুধু নোটারি, কোন ক্রমে করতে হবে, আর কোন কাগজে কিছুই লাগে না।",
       },
+      // কনটেন্ট: DOCS/visa-services/CONTENT/VisaChecker-BD-SEO-Birth-Certificate-Correction-20261105-publish.md §১
+      "/birth-certificate-correction": {
+        t: "জন্মনিবন্ধন সংশোধন: নাম-জন্মতারিখ ভুল হলে কী করবেন",
+        d: "জন্মসনদে নামের বানান, জন্মতারিখ বা পিতা-মাতার নাম ভুল? আইনের ১৫ ধারায় কীভাবে সংশোধন হয়, BDRIS-এ আবেদনের ধাপ, ৯০ দিনের নিয়ম, আর হলফনামা কখন কাজে লাগে।",
+      },
+      // কনটেন্ট: DOCS/visa-services/CONTENT/VisaChecker-BD-SEO-Certified-Translation-20261108-publish.md §১
+      "/certified-translation": {
+        t: "সার্টিফায়েড ইংরেজি অনুবাদ: নোটারি কখন লাগে, কখন লাগে না",
+        d: "সার্টিফায়েড অনুবাদ মানে কী, কোন কাগজে অনুবাদ লাগে, আর নোটারি কখন সত্যিই দরকার — নোটারি আইন ও পাঁচটি দপ্তরের শর্ত মিলিয়ে বাংলায় ব্যাখ্যা।",
+      },
+      // কনটেন্ট: DOCS/visa-services/CONTENT/VisaChecker-BD-SEO-BMET-Registration-Manpower-Clearance-20261119-publish.md §১
+      "/bmet-registration-manpower-clearance": {
+        t: "BMET রেজিস্ট্রেশন ও ম্যানপাওয়ার কার্ড: স্ট্যাটাস চেক",
+        d: "BMET নিবন্ধন কোথায় হয়, ম্যানপাওয়ার ক্লিয়ারেন্স মানে কোন ধাপ, স্ট্যাটাস কোথায় দেখবেন, ইসি কার্ড কোথা থেকে নামাবে — সরকারি পোর্টাল মিলিয়ে ব্যাখ্যা।",
+      },
+      // কনটেন্ট: DOCS/visa-services/CONTENT/VisaChecker-BD-SEO-Experience-Certificate-20261120-publish.md §১
+      "/experience-certificate": {
+        t: "অভিজ্ঞতার সনদ: ভিসার ফাইলে যাচাইযোগ্য কাগজ",
+        d: "এক্সপেরিয়েন্স সার্টিফিকেটে কী কী থাকা দরকার, কোন অমিলে দূতাবাস সন্দেহ করে, আর কোন কাগজ দিয়ে তা প্রমাণ হয় — সরকারি সোর্স মিলিয়ে ব্যাখ্যা।",
+      },
       "/packages": {
         t: "ভিসা নথিপত্র যাচাইয়ের প্যাকেজ ও মূল্য (৳৫০০ / ৳১৫০০ / ৳৩০০০) | VisaChecker BD",
         d: "রেগুলার ৳৫০০ (২৪ ঘণ্টা), এক্সপ্রেস ৳১৫০০ (২ ঘণ্টা), এক্সপার্ট ৳৩০০০ (১২ ঘণ্টা)। বিকাশে পেমেন্ট, লুকানো খরচ নেই।",
@@ -2622,6 +2642,10 @@ async function start() {
       "/police-clearance-certificate",
       "/power-of-attorney",
       "/italy-student-visa-documents",
+      "/birth-certificate-correction",
+      "/certified-translation",
+      "/bmet-registration-manpower-clearance",
+      "/experience-certificate",
     ]);
     const prerenderCache = new Map<string, string>();
     /* #root-এর ভেতরের সব বদলে নিবন্ধের HTML বসায়।
