@@ -27,6 +27,10 @@ export type SeoRoute =
   | '/police-clearance-certificate'
   | '/power-of-attorney'
   | '/italy-student-visa-documents'
+  | '/birth-certificate-correction'
+  | '/certified-translation'
+  | '/bmet-registration-manpower-clearance'
+  | '/experience-certificate'
   | '/packages'
   | '/how-it-works'
   | '/faq'
@@ -48,6 +52,10 @@ export const SEO_PAGES: { path: SeoRoute; label: string }[] = [
   { path: '/police-clearance-certificate', label: 'পুলিশ ক্লিয়ারেন্স (PCC)' },
   { path: '/power-of-attorney', label: 'পাওয়ার অব অ্যাটর্নি' },
   { path: '/italy-student-visa-documents', label: 'ইতালি স্টুডেন্ট ভিসার কাগজ' },
+  { path: '/birth-certificate-correction', label: 'জন্মনিবন্ধন সংশোধন' },
+  { path: '/certified-translation', label: 'সার্টিফায়েড অনুবাদ' },
+  { path: '/bmet-registration-manpower-clearance', label: 'BMET ও ম্যানপাওয়ার কার্ড' },
+  { path: '/experience-certificate', label: 'অভিজ্ঞতার সনদ' },
   { path: '/packages', label: 'প্যাকেজ ও মূল্য' },
   { path: '/how-it-works', label: 'কীভাবে কাজ করে' },
   { path: '/faq', label: 'প্রশ্ন-উত্তর' },
@@ -4539,6 +4547,1928 @@ NID নং: [নম্বর], পাসপোর্ট নং: [নম্বর
           </p>
         </div>
         <CTA go={go} text="নিজের ফাইলের কাগজ যাচাই করুন" to="/visa-document-check" />
+      </>,
+    );
+  }
+
+  if (route === '/birth-certificate-correction') {
+    /* কনটেন্ট সোর্স: DOCS/visa-services/CONTENT/VisaChecker-BD-SEO-Birth-Certificate-Correction-20261105-publish.md
+       — SEO title/meta description (server.ts-এ), বডির সব H2 ও অনুচ্ছেদ হুবহু,
+       ৫টি FAQ (seoJsonLd.ts + পাতার প্রশ্ন-উত্তর), সোর্স তালিকা।
+       লেখার কোনো বাক্য বদলানো হয়নি; শুধু মার্কডাউন → JSX (টেবিল → কার্ড,
+       **বোল্ড** → <b>, `/রুট` → আসল <a href>), আর সম্পাদকীয় [যাচাই বাকি] চিহ্ন
+       তুলে সেই বাক্যগুলো নরম ভাষায় লেখা হয়েছে ("দপ্তরভেদে শর্ত ভিন্ন হতে পারে")।
+       দাম শুধু কাগজ-অডিটের তিনটি প্যাকেজে (৳৫০০ / ৳১,৫০০ / ৳৩,০০০) — লেখার নিজের নিয়ম।
+       ফোন/হোয়াটসঅ্যাপ/ইমেইল নেই — যোগাযোগ /contact ফর্ম। */
+    return wrap(
+      'জন্মনিবন্ধন সংশোধন: নাম, বানান, জন্মতারিখ ভুল হলে প্রথমে কী করবেন',
+      'আইনের ১৫ ধারায় সংশোধনের পথ, BDRIS-এর ৯টি ধাপ, ৯০ দিনের নিয়ম — আর হলফনামা কোথায় শেষ',
+      <>
+        <h2 className={h2c}>ভুলটা কোথায় আটকায়</h2>
+
+        <p className={pc}>"পাসপোর্টের ফরমটা অনলাইনে পুরলাম। তারপর দেখলাম, জন্মসনদে বাবার নামের বানান এক রকম, এনআইডিতে আরেক রকম। অফিসে গিয়ে বললেন — আগে সনদ ঠিক করেন। সনদ ঠিক করতে গিয়ে শুনলাম, এটা নাকি সহজ না।"</p>
+
+        <p className={pc}>এই বাক্যটা আমরা প্রায়ই শুনি, শুধু বানান আর নাম বদলায়। কেউ আটকে আছে জন্মতারিখে, কেউ বাবার নামে, কেউ নিজের নামের ইংরেজি বানানে — "Rahman" না "Rahaman"। আর সবাই একই জায়গায় এসে একই প্রশ্ন করে: <b className="text-white">এটা কি আদৌ সংশোধন করা যায়, নাকি হলফনামা দিয়ে চালিয়ে দিলেই হবে?</b></p>
+
+        <p className={pc}>দুটো প্রশ্নের উত্তরই এই লেখায় আছে। কিন্তু শুরুতেই একটা কথা স্পষ্ট করে নেওয়া ভালো — এই লেখাটা "কীভাবে দ্রুত হয়" তার নয়। এটা <b className="text-white">আইনে কী লেখা আছে</b> আর <b className="text-white">সরকারি পোর্টালে আসলে কী চাওয়া হয়</b> তার।</p>
+
+        <p className={pc}><b className="text-white">এই লেখায় কী পাবেন:</b></p>
+
+        <ul className="text-slate-300 text-[15px] space-y-2 mb-3">
+          <li className="flex gap-2"><CheckCircle2 className="w-4 h-4 text-emerald-400 mt-0.5 shrink-0" /> জন্মসনদ কেন অন্য সব কাগজের ভিত্তি — আর আইনে কোথায় সেটা বলা আছে</li>
+          <li className="flex gap-2"><CheckCircle2 className="w-4 h-4 text-emerald-400 mt-0.5 shrink-0" /> কোন কোন তথ্য অনলাইনে সংশোধনের জন্য খোলা আছে (পোর্টালের নিজের তালিকা)</li>
+          <li className="flex gap-2"><CheckCircle2 className="w-4 h-4 text-emerald-400 mt-0.5 shrink-0" /> নামের বানান সংশোধনের একটা অদ্ভুত সীমা — পুরো নাম বদলানো যায় না</li>
+          <li className="flex gap-2"><CheckCircle2 className="w-4 h-4 text-emerald-400 mt-0.5 shrink-0" /> পিতা-মাতার নাম সংশোধনের তিনটা ভিন্ন রাস্তা</li>
+          <li className="flex gap-2"><CheckCircle2 className="w-4 h-4 text-emerald-400 mt-0.5 shrink-0" /> ৯০ দিনের নিয়ম — যেটা সবাই ভুল জায়গা থেকে গোনে</li>
+          <li className="flex gap-2"><CheckCircle2 className="w-4 h-4 text-emerald-400 mt-0.5 shrink-0" /> অনলাইন আবেদনের ধাপ, ফাইল আপলোডের সীমা, আর যেখানে আটকে গেলে কিছুই করার থাকে না</li>
+          <li className="flex gap-2"><CheckCircle2 className="w-4 h-4 text-emerald-400 mt-0.5 shrink-0" /> সংশোধন বনাম হলফনামা — কোনটা কোন জায়গায়, আর কোথায় হলফনামা অচল</li>
+        </ul>
+
+        <h2 className={h2c}>সোজা উত্তর, এক নজরে</h2>
+
+        <div className="space-y-2 mb-3">
+          <div className={card}>
+            <p className="text-white font-black text-[14px]">জন্মসনদে ভুল সংশোধন হয়?</p>
+            <p className="text-slate-300 text-[13px] mt-1 leading-relaxed">হয়। জন্ম ও মৃত্যু নিবন্ধন আইন, ২০০৪-এর ১৫ ধারায় ভুল তথ্য সংশোধনের জন্য নিবন্ধকের কাছে আবেদনের বিধান আছে।</p>
+          </div>
+          <div className={card}>
+            <p className="text-white font-black text-[14px]">আবেদন কোথায়?</p>
+            <p className="text-slate-300 text-[13px] mt-1 leading-relaxed">প্রথমে BDRIS-এর অনলাইন ফর্ম (<code className="text-amber-300">bdris.gov.bd</code> → জন্ম নিবন্ধন তথ্য সংশোধন আবেদন), তারপর কাগজ সংশ্লিষ্ট <b className="text-white">নিবন্ধকের কার্যালয়ে</b>।</p>
+          </div>
+          <div className={card}>
+            <p className="text-white font-black text-[14px]">নিবন্ধক কে?</p>
+            <p className="text-slate-300 text-[13px] mt-1 leading-relaxed">যাঁর কাছে আপনার জন্মের রেকর্ড আছে — ইউনিয়ন পরিষদ, পৌরসভা, সিটি কর্পোরেশন, ক্যান্টনমেন্ট বোর্ড, অথবা বিদেশে জন্ম হলে বাংলাদেশ দূতাবাস/মিশন।</p>
+          </div>
+          <div className={card}>
+            <p className="text-white font-black text-[14px]">কত সময় লাগে?</p>
+            <p className="text-slate-300 text-[13px] mt-1 leading-relaxed">আইনে ধাপে ধাপে সময় লেখা আছে — ৩০, ১০, ১৫ ও ৭ কার্যদিবস (নিচে টেবিল)।</p>
+          </div>
+          <div className={card}>
+            <p className="text-white font-black text-[14px]">হলফনামা দিয়ে কাজ চলে?</p>
+            <p className="text-slate-300 text-[13px] mt-1 leading-relaxed">রেজিস্টার বদলায় না। হলফনামা একটা ঘোষণা — সনদের তথ্য সেটা বদলাতে পারে না।</p>
+          </div>
+          <div className={card}>
+            <p className="text-white font-black text-[14px]">পাসপোর্টে গড়মিল থাকলে?</p>
+            <p className="text-slate-300 text-[13px] mt-1 leading-relaxed">ই-পাসপোর্টের নিজের চেকলিস্টে গড়মিলের জন্য <b className="text-white">নির্ধারিত ফরম্যাটের অঙ্গীকারনামা</b>-র কথা লেখা আছে।</p>
+          </div>
+        </div>
+
+        <p className={pc}>এই ছয়টা উত্তরই নিচে ধাপে ধাপে, সোর্স ধরে ধরে ব্যাখ্যা করা আছে।</p>
+
+        <h2 className={h2c}>জন্মসনদ শুধু একটা কাগজ নয় — আইনে এটাই বয়সের প্রমাণ</h2>
+
+        <p className={pc}>মানুষ ভাবে জন্মসনদ "একটা সনদ", যেটা লাগে ভর্তি বা চাকরির সময়। কিন্তু আইন এটাকে অনেক বড় জায়গায় বসিয়েছে।</p>
+
+        <p className={pc}>জন্ম ও মৃত্যু নিবন্ধন আইন, ২০০৪-এর ১৮ ধারার উপ-ধারা (৩)-এ লেখা আছে — অন্য কোনো আইনে যা-ই থাকুক, <b className="text-white">নিচের কাজগুলোতে বয়স প্রমাণের জন্য এই আইনের অধীন দেওয়া জন্মসনদই ব্যবহার করতে হবে:</b></p>
+
+        <ul className="text-slate-300 text-[15px] space-y-2 mb-3">
+          <li className="flex gap-2"><CheckCircle2 className="w-4 h-4 text-emerald-400 mt-0.5 shrink-0" /> পাসপোর্ট ইস্যু</li>
+          <li className="flex gap-2"><CheckCircle2 className="w-4 h-4 text-emerald-400 mt-0.5 shrink-0" /> জাতীয় পরিচয়পত্র</li>
+          <li className="flex gap-2"><CheckCircle2 className="w-4 h-4 text-emerald-400 mt-0.5 shrink-0" /> বিবাহ নিবন্ধন</li>
+          <li className="flex gap-2"><CheckCircle2 className="w-4 h-4 text-emerald-400 mt-0.5 shrink-0" /> শিক্ষা প্রতিষ্ঠানে ভর্তি</li>
+          <li className="flex gap-2"><CheckCircle2 className="w-4 h-4 text-emerald-400 mt-0.5 shrink-0" /> সরকারি, বেসরকারি বা স্বায়ত্তশাসিত প্রতিষ্ঠানে নিয়োগ</li>
+          <li className="flex gap-2"><CheckCircle2 className="w-4 h-4 text-emerald-400 mt-0.5 shrink-0" /> ড্রাইভিং লাইসেন্স ইস্যু</li>
+          <li className="flex gap-2"><CheckCircle2 className="w-4 h-4 text-emerald-400 mt-0.5 shrink-0" /> ভোটার তালিকা প্রণয়ন</li>
+          <li className="flex gap-2"><CheckCircle2 className="w-4 h-4 text-emerald-400 mt-0.5 shrink-0" /> জমি রেজিস্ট্রেশন</li>
+          <li className="flex gap-2"><CheckCircle2 className="w-4 h-4 text-emerald-400 mt-0.5 shrink-0" /> লাইফ ইন্স্যুরেন্স পলিসি</li>
+          <li className="flex gap-2"><CheckCircle2 className="w-4 h-4 text-emerald-400 mt-0.5 shrink-0" /> বিধি দ্বারা নির্ধারিত অন্য ক্ষেত্র</li>
+        </ul>
+
+        <p className={pc}>এখানেই মূল কথাটা লুকিয়ে আছে। <b className="text-white">পাসপোর্ট ইস্যুর ক্ষেত্রে বয়স প্রমাণের জন্য আইন নিজেই জন্মসনদের কথা বলছে।</b> তাই পাসপোর্টের ফরমে জন্মসনদের সাথে গরমিল থাকলে সেটা "দুই কাগজের ছোট তফাত" নয় — সেটা হলো সেই কাগজের সাথে অমিল, যেটাকে আইনে প্রমাণ হিসেবে ধরা হয়েছে।</p>
+
+        <p className={pc}>আরেকটা দিক: ১৮ ধারার উপ-ধারা (২) বলছে নিবন্ধন সংক্রান্ত সব নথি ও নিবন্ধন বহি Evidence Act, 1872-এর অর্থে <b className="text-white">Public Document</b>। অর্থাৎ এগুলো এমন রেকর্ড, যা সরকার রাখে এবং যার বাইরে গিয়ে "আমার আসলে এই নাম" বলে লাভ নেই — রেকর্ডটাই কথা বলে।</p>
+
+        <h2 className={h2c}>কোন কোন তথ্য সংশোধনযোগ্য — পোর্টালের নিজের তালিকা</h2>
+
+        <p className={pc}>অনেকে ভাবেন শুধু নাম বা জন্মতারিখ বদলানো যায়। BDRIS-এর সংশোধন আবেদনের ফর্মে "সংশোধিত তথ্য নির্বাচন" নামে একটা তালিকা আছে, যেখান থেকে একটার পর একটা তথ্য বেছে নেওয়া যায়। তালিকাটা হুবহু এই:</p>
+
+        <div className="space-y-2 mb-3">
+          <div className={card}><p className="text-slate-300 text-[13px] leading-relaxed"><b className="text-amber-400">১.</b> জন্ম তারিখ (খ্রিষ্টাব্দ)</p></div>
+          <div className={card}><p className="text-slate-300 text-[13px] leading-relaxed"><b className="text-amber-400">২.</b> পিতা ও মাতার কততম সন্তান</p></div>
+          <div className={card}><p className="text-slate-300 text-[13px] leading-relaxed"><b className="text-amber-400">৩.</b> লিঙ্গ</p></div>
+          <div className={card}><p className="text-slate-300 text-[13px] leading-relaxed"><b className="text-amber-400">৪.</b> পিতার নাম (বাংলা)</p></div>
+          <div className={card}><p className="text-slate-300 text-[13px] leading-relaxed"><b className="text-amber-400">৫.</b> মাতার নাম (বাংলা)</p></div>
+          <div className={card}><p className="text-slate-300 text-[13px] leading-relaxed"><b className="text-amber-400">৬.</b> পিতার নাম (ইংরেজি)</p></div>
+          <div className={card}><p className="text-slate-300 text-[13px] leading-relaxed"><b className="text-amber-400">৭.</b> মাতার নাম (ইংরেজি)</p></div>
+          <div className={card}><p className="text-slate-300 text-[13px] leading-relaxed"><b className="text-amber-400">৮.</b> নামের প্রথম অংশ (বাংলা)</p></div>
+          <div className={card}><p className="text-slate-300 text-[13px] leading-relaxed"><b className="text-amber-400">৯.</b> নামের শেষ অংশ (বাংলা)</p></div>
+          <div className={card}><p className="text-slate-300 text-[13px] leading-relaxed"><b className="text-amber-400">১০.</b> নামের প্রথম অংশ (ইংরেজি)</p></div>
+          <div className={card}><p className="text-slate-300 text-[13px] leading-relaxed"><b className="text-amber-400">১১.</b> নামের শেষ অংশ (ইংরেজি)</p></div>
+          <div className={card}><p className="text-slate-300 text-[13px] leading-relaxed"><b className="text-amber-400">১২.</b> জাতীয়তা</p></div>
+          <div className={card}><p className="text-slate-300 text-[13px] leading-relaxed"><b className="text-amber-400">১৩.</b> এনআইডি</p></div>
+          <div className={card}><p className="text-slate-300 text-[13px] leading-relaxed"><b className="text-amber-400">১৪.</b> পাসপোর্ট নম্বর</p></div>
+          <div className={card}><p className="text-slate-300 text-[13px] leading-relaxed"><b className="text-amber-400">১৫.</b> পিতার জাতীয়তা</p></div>
+          <div className={card}><p className="text-slate-300 text-[13px] leading-relaxed"><b className="text-amber-400">১৬.</b> মাতার জাতীয়তা</p></div>
+        </div>
+
+        <p className={pc}>এর বাইরে আলাদা তিনটি অংশে <b className="text-white">ঠিকানা</b> সংশোধনের ঘর আছে — <b className="text-white">জন্মস্থানের ঠিকানা</b>, <b className="text-white">স্থায়ী ঠিকানা</b>, এবং <b className="text-white">বর্তমান ঠিকানা</b>। প্রতিটিতে বিভাগ, জেলা, সিটি কর্পোরেশন/ক্যান্টনমেন্ট/উপজেলা, পৌরসভা/ইউনিয়ন, ওয়ার্ড, ডাকঘর (বাংলা ও ইংরেজি), গ্রাম/পাড়া/মহল্লা, বাসা ও সড়ক, পোস্টকোড — আলাদা আলাদা ঘরে।</p>
+
+        <p className={pc}>একটা জিনিস খেয়াল করুন: <b className="text-white">বাংলা আর ইংরেজি আলাদা লাইন।</b> আপনার সনদে বাংলা বানান ঠিক থাকতে পারে, ইংরেজি বানানেই ভুল। ভিসার কাগজে সমস্যা সাধারণত ইংরেজি বানানেই হয়। তাই আবেদনের আগে দুটোই মিলিয়ে দেখুন — একটার জন্য আবেদন করে পরে দেখবেন আরেকটা বাকি, সেটা সময়ের অপচয়।</p>
+
+        <h2 className={h2c}>নামের বানান: পুরো নাম বদলানো যায় না, যায় অংশ ধরে</h2>
+
+        <p className={pc}>তালিকাটা আবার পড়ুন। ওখানে "নিবন্ধিত ব্যক্তির নাম" বলে একটা সারি নেই। আছে <b className="text-white">"নামের প্রথম অংশ"</b> আর <b className="text-white">"নামের শেষ অংশ"</b> — বাংলা এবং ইংরেজি, মোট চারটা।</p>
+
+        <p className={pc}>এর মানে বাস্তবে কী? আপনার নাম যদি "মোঃ রফিকুল ইসলাম" হয়, তাহলে সিস্টেম আপনার নামকে দুই ভাগে ভাগ করে রাখে — প্রথম অংশ আর শেষ অংশ। বানান সংশোধন করতে হলে আপনাকে বলতে হবে <b className="text-white">কোন অংশটা বদলাতে চান</b>, এবং নতুন অংশটা কী হবে।</p>
+
+        <p className={pc}>এটা কেন জরুরি? কারণ অনেকেই ভাবেন "পুরো নামটা নতুন করে লিখে দিলেই হয়ে যাবে"। হয় না। আরেকটা জিনিস — নাম <b className="text-white">বদলানো</b> (আপনি হঠাৎ অন্য একটি নাম নিতে চান) আর <b className="text-white">বানান সংশোধন</b> এক জিনিস নয়। আইনের ১৫ ধারা বলছে "কোনো ভুল তথ্য লিপিবদ্ধ হইয়া থাকিলে" তা সংশোধনের কথা — অর্থাৎ ভুল আর সত্যের তফাত মেটানো। সম্পূর্ণ নতুন নাম গ্রহণ করে নেওয়ার বিধান ওই ধারায় নেই।</p>
+
+        <p className={pc}>তাই নিজেকে প্রশ্ন করুন: <b className="text-white">এটা কি আমার নামের ভুল বানান, নাকি সম্পূর্ণ ভিন্ন একটা নাম?</b> প্রথমটা সংশোধনযোগ্য। দ্বিতীয়টা নিয়ে আগে সংশ্লিষ্ট কার্যালয়ে জিজ্ঞেস করুন — অনুমান করে আবেদন করবেন না।</p>
+
+        <h2 className={h2c}>পিতা-মাতার নাম: তিনটা ভিন্ন রাস্তা</h2>
+
+        <p className={pc}>পিতা বা মাতার নামের ভুল সবচেয়ে ঝামেলার, কারণ আপনার সনদে তাঁদের নাম এসেছে তাঁদের নিজের জন্ম নিবন্ধন থেকে। BDRIS-এর সংশোধন পেজে এই বিষয়ে কয়েকটি আলাদা অবস্থার কথা লেখা আছে। হুবহু ধরে বলি:</p>
+
+        <p className={pc}><b className="text-white">অবস্থা ১ — পিতা/মাতার জন্ম নিবন্ধন নম্বর আছে।</b> তাহলে <b className="text-white">তাঁদের সনদে</b> সংশোধনের আবেদন করতে হবে (তাঁদের জন্ম নিবন্ধন নম্বর দিয়ে), তাঁদের নাম ঠিক হবে। এরপর —</p>
+
+        <ul className="text-slate-300 text-[15px] space-y-2 mb-3">
+          <li className="flex gap-2"><CheckCircle2 className="w-4 h-4 text-emerald-400 mt-0.5 shrink-0" /> আপনার নিবন্ধনের সময় যদি পিতা/মাতার জন্ম নিবন্ধন নম্বর দেওয়া থাকে, তাহলে তাঁদের নাম সংশোধনের পর <b className="text-white">আপনার সনদ পুনর্মুদ্রণ</b> করালে সেখানে সংশোধিত নাম দেখা যাবে;</li>
+          <li className="flex gap-2"><CheckCircle2 className="w-4 h-4 text-emerald-400 mt-0.5 shrink-0" /> আর যদি নম্বর দেওয়া না থাকে, তাহলে <b className="text-white">আপনার জন্ম নিবন্ধন নম্বরের সাথে পিতা/মাতার জন্ম নিবন্ধন নম্বর ম্যাপ</b> করতে হবে; ম্যাপিংয়ের পর পুনর্মুদ্রণে সংশোধিত নাম আসবে।</li>
+        </ul>
+
+        <p className={pc}><b className="text-white">অবস্থা ২ — পিতা/মাতার জন্ম নিবন্ধন নম্বর নেই, এবং আপনার জন্ম তারিখ ০১/০১/২০০১-এর পূর্বে।</b> তাহলে <b className="text-white">আপনার নিজের সংশোধন আবেদনের সময়ই</b> তাঁদের নাম সংশোধন করতে পারবেন। এই ক্ষেত্রে পিতা/মাতা মৃত হলেও <b className="text-white">তাঁদের মৃত্যুর কোনো প্রমাণপত্র দাখিল করতে হবে না</b>।</p>
+
+        <p className={pc}><b className="text-white">অবস্থা ৩ — পিতা/মাতার জন্ম নিবন্ধন নম্বর নেই, পিতা/মাতা মৃত, এবং আপনার জন্ম তারিখ ০১/০১/২০০১-এর পরে।</b> তাহলে আপনার আবেদনেই নাম সংশোধন করতে পারবেন, <b className="text-white">কিন্তু মৃত্যুর প্রমাণপত্র দাখিল করতে হবে</b>।</p>
+
+        <p className={pc}>এই তিনটা অবস্থার পার্থক্যটা মনে রাখুন, কারণ এখানেই মানুষ সবচেয়ে বেশি সময় নষ্ট করে — কেউ পিতার সনদ সংশোধন করতে দৌড়ায় যেখানে দরকার নেই, কেউ বা কাগজ ছাড়া আবেদন করে ফেরত খায়।</p>
+
+        <h2 className={h2c}>সংশোধন কে করে: "নিবন্ধক" মানে আসলে কে</h2>
+
+        <p className={pc}>আইনের ১৫ ধারা বারবার "সংশ্লিষ্ট নিবন্ধক"-এর কথা বলে। নিবন্ধক কে, সেটা ৪ ধারার উপ-ধারা (১)-এ ভাগ করা আছে:</p>
+
+        <ul className="text-slate-300 text-[15px] space-y-2 mb-3">
+          <li className="flex gap-2"><CheckCircle2 className="w-4 h-4 text-emerald-400 mt-0.5 shrink-0" /> <span><b className="text-white">সিটি কর্পোরেশন এলাকায়</b> — সংশ্লিষ্ট কর্পোরেশনের মেয়র বা ক্ষমতাপ্রাপ্ত কর্মকর্তা/কাউন্সিলর</span></li>
+          <li className="flex gap-2"><CheckCircle2 className="w-4 h-4 text-emerald-400 mt-0.5 shrink-0" /> <span><b className="text-white">পৌরসভা এলাকায়</b> — পৌরসভার মেয়র বা ক্ষমতাপ্রাপ্ত কর্মকর্তা/কাউন্সিলর</span></li>
+          <li className="flex gap-2"><CheckCircle2 className="w-4 h-4 text-emerald-400 mt-0.5 shrink-0" /> <span><b className="text-white">ইউনিয়ন পরিষদ এলাকায়</b> — ইউপি চেয়ারম্যান বা ক্ষমতাপ্রাপ্ত কর্মকর্তা/সদস্য</span></li>
+          <li className="flex gap-2"><CheckCircle2 className="w-4 h-4 text-emerald-400 mt-0.5 shrink-0" /> <span><b className="text-white">ক্যান্টনমেন্ট এলাকায়</b> — ক্যান্টনমেন্ট বোর্ডের নির্বাহী কর্মকর্তা বা ক্ষমতাপ্রাপ্ত কর্মকর্তা</span></li>
+          <li className="flex gap-2"><CheckCircle2 className="w-4 h-4 text-emerald-400 mt-0.5 shrink-0" /> <span><b className="text-white">বিদেশে জন্ম হলে</b> — বাংলাদেশ দূতাবাসের রাষ্ট্রদূত কর্তৃক ক্ষমতাপ্রাপ্ত কর্মকর্তা</span></li>
+        </ul>
+
+        <p className={pc}>অর্থাৎ "নিবন্ধক" কোনো একটি কেন্দ্রীয় অফিস নয়। <b className="text-white">যে অফিসে আপনার জন্মের রেকর্ড লেখা হয়েছে, সেটাই আপনার নিবন্ধক।</b> তাই প্রথম কাজ — আপনার সনদে লেখা রেজিস্ট্রি অফিসটা দেখে নিন, তারপর সেই অফিসের ভাষায় কথা বলুন।</p>
+
+        <h2 className={h2c}>৯০ দিনের নিয়ম — যেটা সবাই ভুল জায়গা থেকে গোনে</h2>
+
+        <p className={pc}>এখানে একটা জিনিস পরিষ্কার করা দরকার, কারণ এটা নিয়ে সবচেয়ে বেশি ভুল ধারণা আছে।</p>
+
+        <p className={pc}>আইনের ১৫ ধারার উপ-ধারা (২) বলছে — <b className="text-white">"জন্ম বা মৃত্যু সনদ প্রদানের ৯০ (নব্বই) দিনের মধ্যে"</b> আবেদন পেলে নিবন্ধক সেটা নিষ্পত্তি করেন। লক্ষ্য করুন: ৯০ দিন গোনা হয় <b className="text-white">সনদ ইস্যুর তারিখ</b> থেকে — জন্মতারিখ থেকে নয়। আপনার জন্ম ১৯৯৫ সালে, সনদ ইস্যু হয়েছে গত মাসে — সেক্ষেত্রে আপনি ওই ৯০ দিনের ঘরেই আছেন।</p>
+
+        <p className={pc}>কেন এটা জরুরি? কারণ ৯০ দিনের ভেতরে আর বাইরে — <b className="text-white">সিদ্ধান্ত নেওয়ার কর্তৃত্বটাই বদলে যায়।</b></p>
+
+        <div className="space-y-2 mb-3">
+          <div className={card}>
+            <p className="text-white font-black text-[14px]">সনদ ইস্যুর ৯০ দিনের মধ্যে আবেদন</p>
+            <p className="text-slate-300 text-[13px] mt-1 leading-relaxed"><b className="text-amber-400">কে সিদ্ধান্ত নেয়:</b> সংশ্লিষ্ট <b className="text-white">নিবন্ধক</b><br /><b className="text-amber-400">আইনে সময়সীমা:</b> আবেদন পাওয়ার ৩০ কার্যদিবসের মধ্যে মঞ্জুর/নামঞ্জুর</p>
+          </div>
+          <div className={card}>
+            <p className="text-white font-black text-[14px]">৯০ দিন পার হওয়ার পর আবেদন</p>
+            <p className="text-slate-300 text-[13px] mt-1 leading-relaxed"><b className="text-amber-400">কে সিদ্ধান্ত নেয়:</b> নিবন্ধক আবেদন <b className="text-white">উপরের কর্তৃপক্ষের কাছে পাঠিয়ে দেন</b><br /><b className="text-amber-400">আইনে সময়সীমা:</b> পাঠাতে ১০ কার্যদিবস</p>
+          </div>
+          <div className={card}>
+            <p className="text-white font-black text-[14px]">তারপর সিদ্ধান্ত</p>
+            <p className="text-slate-300 text-[13px] mt-1 leading-relaxed"><b className="text-amber-400">কে সিদ্ধান্ত নেয়:</b> <b className="text-white">ইউএনও / জেলা প্রশাসক / রেজিস্ট্রার জেনারেল</b> (কোনটির রেকর্ড, তার উপর নির্ভর)<br /><b className="text-amber-400">আইনে সময়সীমা:</b> ১৫ কার্যদিবসের মধ্যে আদেশ, আদেশ নিবন্ধকের কাছে</p>
+          </div>
+          <div className={card}>
+            <p className="text-white font-black text-[14px]">আদেশ পাওয়ার পর</p>
+            <p className="text-slate-300 text-[13px] mt-1 leading-relaxed"><b className="text-amber-400">কে সিদ্ধান্ত নেয়:</b> নিবন্ধক কার্যকর করেন<br /><b className="text-amber-400">আইনে সময়সীমা:</b> মঞ্জুর হলে ৭ কার্যদিবসে সংশোধন ও নতুন সনদ; নামঞ্জুর হলে ৭ কার্যদিবসে আবেদনকারীকে লিখিতভাবে জানানো</p>
+          </div>
+        </div>
+
+        <p className={pc}>উপরের তালিকা দেখে একটা কথা বোঝা যায় — <b className="text-white">দেরি করলে আবেদনটা খারিজ হয় না, কিন্তু পথটা লম্বা হয়।</b> ৯০ দিনের ভেতরে একজন নিবন্ধকই সিদ্ধান্ত নেন। পার হয়ে গেলে সেটা জেলা প্রশাসক বা রেজিস্ট্রার জেনারেলের টেবিলে যায়। তাই "পরে করব" ভাবার আগে ভাবুন — কোন ঘরে আছেন।</p>
+
+        <p className={pc}><b className="text-white">৯০ দিন পার হলে পথ বদলায় — কে কোথায় যায়।</b> ১৫ ধারার উপ-ধারা (৩)-এ পরিষ্কার লেখা আছে, ৯০ দিন পার হওয়ার পর নিবন্ধক আবেদনটা কার কাছে পাঠাবেন:</p>
+
+        <ul className="text-slate-300 text-[15px] space-y-2 mb-3">
+          <li className="flex gap-2"><CheckCircle2 className="w-4 h-4 text-emerald-400 mt-0.5 shrink-0" /> <span><b className="text-white">দফা (ক), (খ) ও (ঘ)</b> — অর্থাৎ সিটি কর্পোরেশন, পৌরসভা ও ক্যান্টনমেন্টের নিবন্ধকের ক্ষেত্রে → <b className="text-white">সংশ্লিষ্ট জেলা প্রশাসক</b></span></li>
+          <li className="flex gap-2"><CheckCircle2 className="w-4 h-4 text-emerald-400 mt-0.5 shrink-0" /> <span><b className="text-white">দফা (গ)</b> — অর্থাৎ ইউনিয়ন পরিষদের নিবন্ধকের ক্ষেত্রে → <b className="text-white">সংশ্লিষ্ট উপজেলা নির্বাহী অফিসার</b></span></li>
+          <li className="flex gap-2"><CheckCircle2 className="w-4 h-4 text-emerald-400 mt-0.5 shrink-0" /> <span><b className="text-white">দফা (ঙ)</b> — অর্থাৎ দূতাবাসের নিবন্ধকের ক্ষেত্রে → <b className="text-white">রেজিস্ট্রার জেনারেল</b></span></li>
+        </ul>
+
+        <p className={pc}>এই ভাগটা জানা থাকলে আপনি জানবেন কার কাছে কী জিজ্ঞেস করবেন। ইউনিয়ন পরিষদে জন্ম হলে ইউএনও অফিস, পৌরসভা বা সিটি কর্পোরেশনে হলে জেলা প্রশাসকের কার্যালয় — এই ঠিকানাটা অনেকেই ভুল ধরেন।</p>
+
+        <h2 className={h2c}>অনলাইন আবেদনের ধাপ (BDRIS)</h2>
+
+        <p className={pc}>এখন কাজের অংশটা। BDRIS-এর সংশোধন আবেদনের ফর্মটা ধাপে ধাপে এভাবে সাজানো:</p>
+
+        <p className={pc}><b className="text-white">ধাপ ১ — হোম পেজ থেকে ফর্মে ঢুকুন।</b> <code className="text-amber-300">bdris.gov.bd</code>-এ গিয়ে "জন্ম নিবন্ধন → জন্ম নিবন্ধন তথ্য সংশোধন আবেদন"-এ ক্লিক করুন।</p>
+
+        <p className={pc}><b className="text-white">ধাপ ২ — রেকর্ডটা খুঁজে বের করুন।</b> ফর্ম প্রথমে আপনার রেকর্ড খোঁজে। এখানে যা লাগে: <b className="text-white">জন্ম নিবন্ধন নম্বর, জন্ম তারিখ, আর মোবাইল নম্বর</b> (বিদেশ থেকে দূতাবাস/মিশনের ক্ষেত্রে ইমেইল)। খোঁজার পর স্ক্রিনে আপনার রেকর্ডের সারসংক্ষেপ আসে — নিবন্ধিত ব্যক্তির নাম, পিতার নাম, মাতার নাম, জন্ম তারিখ, এবং রেকর্ডের অফিস।</p>
+
+        <p className={pc}><b className="text-white">ধাপ ৩ — সারসংক্ষেপটা মন দিয়ে পড়ুন।</b> এই ধাপটা কেউ কেউ তাড়াহুড়ো করে। কিন্তু এখানেই আপনি দেখতে পাবেন সিস্টেমে আসলে কী লেখা আছে — আপনার হাতে থাকা সনদে যা লেখা আছে, তার সাথে মিলিয়ে নিন। অনেকে আবেদন করার পর জানতে পারেন সিস্টেমে অন্য তথ্য আছে।</p>
+
+        <p className={pc}><b className="text-white">ধাপ ৪ — "সংশোধিত তথ্য নির্বাচন"।</b> ড্রপডাউন থেকে যে তথ্যটা বদলাতে চান সেটা বেছে নিন (উপরের ১৬ সারির তালিকা)। তারপর লিখুন <b className="text-white">"চাহিত সংশোধিত তথ্য"</b> এবং <b className="text-white">"সংশোধনের কারণ"</b>। একাধিক তথ্য হলে "আরো তথ্য সংযোজন করুন" দিয়ে সারি বাড়াতে হবে — প্রতিটি সারির জন্য আলাদা কারণ লিখতে হবে।</p>
+
+        <p className={pc}><b className="text-white">ধাপ ৫ — ঠিকানা সংশোধন (প্রযোজ্য হলে)।</b> জন্মস্থান, স্থায়ী বা বর্তমান ঠিকানা বদলাতে হলে আলাদা অংশে বিভাগ/জেলা/উপজেলা/ইউনিয়ন/ওয়ার্ড/ডাকঘর ইত্যাদি ভরে দিন।</p>
+
+        <p className={pc}><b className="text-white">ধাপ ৬ — সংযুক্তি আপলোড।</b> ফর্মে ফাইল আপলোডের ঘর আছে। এখানে একটা কঠিন সীমা: <b className="text-white">শুধু ছবি ফাইল (.jpg, .jpeg, .png), প্রতিটি ফাইলের সর্বোচ্চ আকার ২ মেগাবাইট।</b> PDF আপলোড হবে না। কাগজের স্ক্যান যদি বড় হয়, ছবি হিসেবে ছোট করে নিতে হবে।</p>
+
+        <p className={pc}>এই দুই মেগাবাইটের সীমাটা ছোট শোনায়, কিন্তু বাস্তবে পুরোনো সনদের স্ক্যান তুলতে গিয়ে মানুষ এখানেই আটকায় — বিশেষ করে যাঁরা PDF বানিয়ে আপলোড করতে চান। সমাধান প্রযুক্তিগত, জাদু নয়: কাগজটা ভালো আলোয়, সমতল জায়গায় রেখে ছবি তুলুন; দুই মেগাবাইটের নিচে থাকলে আপলোড হবে। <b className="text-white">এক ফাইলে অনেক কাগজ ঠুসবেন না</b> — এক ফাইল এক কাগজ রাখলে পরে ঝামেলা কম।</p>
+
+        <p className={pc}><b className="text-white">ধাপ ৭ — আবেদনকারীর তথ্য।</b> এখানে বলতে হবে আপনি নিবন্ধিত ব্যক্তির সাথে সম্পর্ক কী — ফর্মে অপশনগুলো: পিতা, মাতা, নিজ, পিতামহ, পিতামহী, মাতামহ, মাতামহী, অভিভাবক। তারপর নিজের, পিতার ও মাতার জন্ম নিবন্ধন নম্বর, জন্মতারিখ ও জাতীয় পরিচয়পত্র নম্বর।</p>
+
+        <p className={pc}><b className="text-white">ধাপ ৮ — ওটিপি যাচাই করে সাবমিট।</b> ফর্মে লেখা আছে — বাংলাদেশের ক্ষেত্রে <b className="text-white">মোবাইল নম্বরে</b>, আর বিদেশে অবস্থিত বাংলাদেশ দূতাবাসের ক্ষেত্রে <b className="text-white">ইমেইলে</b> যাচাইকরণ ওটিপি যাবে। ওটিপি দিয়ে সাবমিট করুন।</p>
+
+        <p className={pc}><b className="text-white">ধাপ ৯ — রেফারেন্স নম্বরটা রেখে দিন।</b> সাবমিটের পর যে রেফারেন্স/আবেদন নম্বর আসে সেটা সংরক্ষণ করুন। পরে "জন্ম নিবন্ধন আবেদনের বর্তমান অবস্থা" পেজে সেটা দিয়ে অগ্রগতি দেখা যায়।</p>
+
+        <h2 className={h2c}>মোবাইল নম্বর বা ইমেইল সংযুক্ত না থাকলে আবেদনই শুরু হবে না</h2>
+
+        <p className={pc}>এটা সফটওয়্যারের সীমা, কিন্তু বাস্তবে অনেক মানুষ এখানেই থেমে যায়। BDRIS-এর সংশোধন পেজে স্পষ্ট লেখা আছে:</p>
+
+        <div className={card}>
+          <p className="text-slate-200 italic text-[15px] leading-relaxed">"জন্ম নিবন্ধনের তথ্য সংশোধন করতে হলে মোবাইল নম্বর সংযুক্ত থাকতে হবে, বাংলাদেশ দূতাবাস/মিশন সমূহের ক্ষেত্রে ইমেইল সংযুক্ত থাকতে হবে, মোবাইল নম্বর/ইমেইল সংযুক্তি না থাকলে সংশ্লিষ্ট কার্যালয়ে যোগাযোগ করুন।"</p>
+        </div>
+
+        <p className={pc}>মানে — যাঁর রেকর্ডে মোবাইল নম্বর নেই (পুরোনো, হাতে লেখা থেকে ডিজিটাইজ করা রেকর্ডে এটা সাধারণ), তিনি অনলাইনে কিছুই করতে পারবেন না। <b className="text-white">প্রথম কাজ হবে সংশ্লিষ্ট কার্যালয়ে গিয়ে নম্বরটা সংযুক্ত করানো।</b> এটা না করে বারবার ফর্মে চেষ্টা করা সময়ের অপচয়।</p>
+
+        <h2 className={h2c}>প্রয়োজনীয় কাগজ</h2>
+
+        <p className={pc}>এখানে সৎ থাকা দরকার: সংশোধনের কাগজের <b className="text-white">একটা সর্বজনীন তালিকা কোথাও নেই</b> — কারণ কী সংশোধন করছেন, তার উপর কাগজ নির্ভর করে। তবে আইন ও পোর্টাল থেকে যা সরাসরি বলা যায়:</p>
+
+        <div className="space-y-2 mb-3">
+          <div className={card}>
+            <p className="text-white font-black text-[14px]">পুরোনো জন্মসনদ (মূল)</p>
+            <p className="text-slate-300 text-[13px] mt-1 leading-relaxed"><b className="text-amber-400">কেন লাগে:</b> সংশোধন মঞ্জুর হলে নিবন্ধক নতুন সনদ দেন এবং <b className="text-white">আগের সনদ সংরক্ষণের জন্য ফেরত নেন</b><br /><b className="text-amber-400">সোর্স:</b> আইনের ১৫(২)(ক)(ই) ও ১৫(৬)</p>
+          </div>
+          <div className={card}>
+            <p className="text-white font-black text-[14px]">জন্ম নিবন্ধন নম্বর</p>
+            <p className="text-slate-300 text-[13px] mt-1 leading-relaxed"><b className="text-amber-400">কেন লাগে:</b> আবেদনের শুরুটা এখান থেকেই<br /><b className="text-amber-400">সোর্স:</b> BDRIS ফর্ম</p>
+          </div>
+          <div className={card}>
+            <p className="text-white font-black text-[14px]">জাতীয় পরিচয়পত্র</p>
+            <p className="text-slate-300 text-[13px] mt-1 leading-relaxed"><b className="text-amber-400">কেন লাগে:</b> আবেদনকারী ও সংশ্লিষ্ট ব্যক্তির পরিচয়<br /><b className="text-amber-400">সোর্স:</b> BDRIS ফর্ম</p>
+          </div>
+          <div className={card}>
+            <p className="text-white font-black text-[14px]">পিতা/মাতার জন্ম নিবন্ধন নম্বর বা তথ্য</p>
+            <p className="text-slate-300 text-[13px] mt-1 leading-relaxed"><b className="text-amber-400">কেন লাগে:</b> তাঁদের নাম সংশোধনের ক্ষেত্রে<br /><b className="text-amber-400">সোর্স:</b> BDRIS সংশোধন পেজ</p>
+          </div>
+          <div className={card}>
+            <p className="text-white font-black text-[14px]">পিতা/মাতার মৃত্যুর প্রমাণ</p>
+            <p className="text-slate-300 text-[13px] mt-1 leading-relaxed"><b className="text-amber-400">কেন লাগে:</b> শুধু নির্দিষ্ট ক্ষেত্রে — যখন তাঁদের জন্ম নিবন্ধন নম্বর নেই, তাঁরা মৃত, আর আপনার জন্ম ০১/০১/২০০১-এর পরে<br /><b className="text-amber-400">সোর্স:</b> BDRIS সংশোধন পেজ</p>
+          </div>
+          <div className={card}>
+            <p className="text-white font-black text-[14px]">সংশোধন দাবির ভিত্তি (পুরোনো কাগজ, শিক্ষা সনদ ইত্যাদি)</p>
+            <p className="text-slate-300 text-[13px] mt-1 leading-relaxed"><b className="text-amber-400">কেন লাগে:</b> কারণ প্রমাণ করা<br /><b className="text-amber-400">সোর্স:</b> নিবন্ধক কোন কাগজ চাইবেন, তার লিখিত তালিকা পাওয়া যায়নি — দপ্তরভেদে শর্ত ভিন্ন হতে পারে</p>
+          </div>
+        </div>
+
+        <p className={pc}>শেষ সারিটা নিয়ে স্পষ্ট থাকি: <b className="text-white">কোন কাগজ লাগবে, সেটা ঠিক করেন সংশ্লিষ্ট নিবন্ধক।</b> তাই নিয়ম হিসেবে নয় — বরং কাজের নিয়ম হিসেবে এটা মানুন: আবেদন করার <b className="text-white">আগে</b> একবার সংশ্লিষ্ট অফিসে গিয়ে বা ফোনে (অফিসের নম্বরে) জিজ্ঞেস করে নিন কী কী কাগজ লাগবে। এতে ফাইল ফেরত আসার হার অনেক কমে।</p>
+
+        <p className={pc}><b className="text-white">হাতে লেখা ফর্ম: জমনি ফরম-৮।</b> অনলাইন সিস্টেমের বাইরেও একটা কাগজি পথ আছে, বিশেষ করে পৌরসভা ও ইউনিয়ন পরিষদের পুরোনো রেকর্ডে। ২০১৮ সালের বিধিমালার <b className="text-white">১৭ বিধি</b> ধরে একটা ফর্ম আছে — নাম <b className="text-white">"জন্ম/মৃত্যু সনদ বাতিল/সংশোধনের আবেদনপত্র (জমনি ফরম-৮) [বিধি ১৭ দ্রষ্টব্য]"</b>।</p>
+
+        <p className={pc}>ফর্মটিতে যা চাওয়া হয়: জন্ম/মৃত্যু নিবন্ধন নম্বর, নিবন্ধনের তারিখ, নিবন্ধিত ব্যক্তির নাম, জন্ম/মৃত্যু তারিখ, তারপর একটা টেবিল — <b className="text-white">বর্তমান তথ্য · সংশোধনীয় তথ্য · সংশোধনের কারণ</b>। নিচে ঘোষণা ("আমি সজ্ঞানে ঘোষণা করিতেছি যে উপরোক্ত তথ্য সত্য"), সংযোজনীর ঘর, আবেদনকারীর সই, এবং নিবন্ধকের কার্যালয়ের অংশ।</p>
+
+        <p className={pc}>লক্ষ করুন — টেবিলটার গঠনটাই বলে দেয় ফাইলটা কেমন হওয়া উচিত: <b className="text-white">এক লাইনে আজ যা আছে, পরের কলামে যা হওয়া উচিত, আর শেষ কলামে কেন।</b> এই তিন কলাম যদি লিখতে না পারেন, তার মানে আপনি এখনো ঠিক করেননি কী চাইছেন।</p>
+
+        <h2 className={h2c}>কতবার আবেদন করা যায়?</h2>
+
+        <p className={pc}>এটা সেই প্রশ্ন, যেটার উত্তর ইন্টারনেটে সবচেয়ে বেশি ভুলভাবে দেওয়া হয় — বেশিরভাগ ক্ষেত্রেই ইউটিউব ভিডিওর দাবি হিসেবে।</p>
+
+        <p className={pc}>আমরা যা করতে পারি, তা হলো সোর্সের কথা বলা: <b className="text-white">BDRIS-এর নিজের সংশোধন পেজে আবেদনের একটি সীমা উল্লেখ করা আছে।</b> সেটি আইনের ধারায় লেখা নয়, পোর্টালের নিয়ম — এবং পোর্টালের নিয়ম সময়ে সময়ে বদলায়। তাই আমরা এখানে সংখ্যাটা লিখছি না, আর কোনো ইউটিউব ভিডিওর কথাও সোর্স হিসেবে ধরছি না।</p>
+
+        <p className={pc}>আপনার জন্য ব্যবহারিক পরামর্শটা এই: <b className="text-white">প্রথম আবেদনটাই পূর্ণ কাগজ দিয়ে করুন।</b> কারণ —</p>
+
+        <ul className="text-slate-300 text-[15px] space-y-2 mb-3">
+          <li className="flex gap-2"><CheckCircle2 className="w-4 h-4 text-emerald-400 mt-0.5 shrink-0" /> প্রতিটি আবেদন পোর্টালে রেকর্ড হয়ে থাকে;</li>
+          <li className="flex gap-2"><CheckCircle2 className="w-4 h-4 text-emerald-400 mt-0.5 shrink-0" /> ভুল তথ্য দিয়ে ফেলা আবেদন নামঞ্জুর হলে সেটা আপনার ফাইলে থেকে যায়, আর পরের আবেদনে সেটা ব্যাখ্যা করতে হয়;</li>
+          <li className="flex gap-2"><CheckCircle2 className="w-4 h-4 text-emerald-400 mt-0.5 shrink-0" /> আইনের ২১ ধারায় মিথ্যা তথ্য বা মিথ্যা ঘোষণার জন্য আলাদা দণ্ডের বিধান আছে (নিচে)।</li>
+        </ul>
+
+        <h2 className={h2c}>পুরোনো সনদ ফেরত, নতুন সনদ ইস্যু</h2>
+
+        <p className={pc}>অনেকে ভাবেন সংশোধন মানে "পুরোনো সনদে সিল দেওয়া হবে"। আইনে অন্য কথা লেখা আছে।</p>
+
+        <p className={pc}>১৫ ধারার উপ-ধারা (২)(ক) অনুযায়ী আবেদন মঞ্জুর হলে নিবন্ধক তিনটা কাজ করেন:</p>
+
+        <p className={pc}>১. <b className="text-white">নিবন্ধন বহি বা সনদ সংশোধন</b> করেন;<br />২. নিবন্ধন বহির <b className="text-white">সংশোধিত স্থানে তারিখসহ স্বাক্ষর</b> দেন; এবং<br />৩. <b className="text-white">সংশোধিত আকারে একটি নতুন জন্মসনদ</b> দেন, আর <b className="text-white">ইতিপূর্বে দেওয়া সনদ সংরক্ষণের উদ্দেশ্যে আবেদনকারীর কাছ থেকে ফেরত নেন</b>।</p>
+
+        <p className={pc}>৯০ দিন পার হওয়ার পরের পথেও একই কথা (উপ-ধারা ৬)। অর্থাৎ ফলাফল হলো <b className="text-white">নতুন সনদ</b>, পুরোনোটার উপর লেখা নয়। তাই —</p>
+
+        <ul className="text-slate-300 text-[15px] space-y-2 mb-3">
+          <li className="flex gap-2"><CheckCircle2 className="w-4 h-4 text-emerald-400 mt-0.5 shrink-0" /> আপনার হাতে থাকা পুরোনো সনদটা হারাবেন না, ফেরত দিতে হবে;</li>
+          <li className="flex gap-2"><CheckCircle2 className="w-4 h-4 text-emerald-400 mt-0.5 shrink-0" /> সংশোধনের পর পুরোনো কপি দিয়ে আবেদন করলে সেটা আর কাজে লাগবে না;</li>
+          <li className="flex gap-2"><CheckCircle2 className="w-4 h-4 text-emerald-400 mt-0.5 shrink-0" /> নতুন সনদ পাওয়ার পর কোথায় কোথায় পুরোনো নম্বর/তথ্য দেওয়া আছে, সেগুলো হালনাগাদ করার কথা ভাবুন।</li>
+        </ul>
+
+        <h2 className={h2c}>নামঞ্জুর হলে: লিখিত কারণ, তারপর আপিল</h2>
+
+        <p className={pc}>আবেদন খারিজ হলে মুখে মুখে "হবে না" শুনে থেমে যাওয়ার দরকার নেই। আইনে দুইটা জিনিস আছে:</p>
+
+        <p className={pc}><b className="text-white">এক — লিখিত জানানো।</b> ১৫(২)(খ): আবেদন বিবেচনার যুক্তিসঙ্গত কারণ না থাকলে নিবন্ধক আবেদন নামঞ্জুর করে <b className="text-white">আবেদনকারীকে লিখিতভাবে অবহিত করবেন</b>। ১৫(৫): উপরের কর্তৃপক্ষের আদেশে নামঞ্জুর হলে নিবন্ধক আদেশ পাওয়ার ৭ কার্যদিবসের মধ্যে আবেদনকারীকে লিখিতভাবে জানাবেন।</p>
+
+        <p className={pc}><b className="text-white">দুই — আপিল।</b> ২০ ধারায় বলা আছে, ১৫ ধারার উপ-ধারা (৪) ও ১৫ক ধারার আদেশের বিরুদ্ধে সংক্ষুব্ধ ব্যক্তি <b className="text-white">আদেশের ৩০ দিনের মধ্যে</b> আপিল করতে পারবেন:</p>
+
+        <ul className="text-slate-300 text-[15px] space-y-2 mb-3">
+          <li className="flex gap-2"><CheckCircle2 className="w-4 h-4 text-emerald-400 mt-0.5 shrink-0" /> উপজেলা নির্বাহী অফিসারের আদেশের বিরুদ্ধে → <b className="text-white">জেলা প্রশাসক</b></li>
+          <li className="flex gap-2"><CheckCircle2 className="w-4 h-4 text-emerald-400 mt-0.5 shrink-0" /> জেলা প্রশাসকের আদেশের বিরুদ্ধে → <b className="text-white">রেজিস্ট্রার জেনারেল</b></li>
+          <li className="flex gap-2"><CheckCircle2 className="w-4 h-4 text-emerald-400 mt-0.5 shrink-0" /> রেজিস্ট্রার জেনারেলের আদেশের বিরুদ্ধে → <b className="text-white">সচিব, স্থানীয় সরকার বিভাগ</b></li>
+        </ul>
+
+        <p className={pc}>৩০ দিনের হিসাবটা এখানে গুরুত্বপূর্ণ — মেয়াদ পার হলে আপিলের দরজা বন্ধ হয়ে যায়।</p>
+
+        <h2 className={h2c}>সংশোধন বনাম হলফনামা — কখন কোনটা</h2>
+
+        <p className={pc}>এবার সেই প্রশ্নে আসি, যেটার জন্য অনেকে এই লেখা খোঁজে: <b className="text-white">"সংশোধন না করে হলফনামা দিলে কি কাজ চলবে?"</b></p>
+
+        <p className={pc}>প্রথমে হলফনামা আসলে কী, সেটা ঠিক করা দরকার। নোটারি অর্ডিন্যান্স, ১৯৬১-এর ৮ ধারার উপ-ধারা (১)-এর (e) দফায় নোটারির কাজের তালিকায় লেখা আছে — তিনি <b className="text-white">"administer oath to, or take affidavit from, any person"</b> করতে পারেন, অর্থাৎ কাউকে শপথ করাতে বা কারো হলফনামা গ্রহণ করতে পারেন। আর উপ-ধারা (২) বলছে, নোটারির সই ও অফিসিয়াল সিল ছাড়া সেটা নোটারিয়াল কাজ হিসেবে গণ্য হবে না।</p>
+
+        <p className={pc}>খেয়াল করুন — এই ধারায় নোটারিকে <b className="text-white">ঘোষণা লিপিবদ্ধ করার</b> ক্ষমতা দেওয়া হয়েছে। <b className="text-white">রেজিস্টার সংশোধনের</b> ক্ষমতা দেওয়া হয়নি। আর সেই ক্ষমতা জন্ম ও মৃত্যু নিবন্ধন আইনের ১৫ ধারায় নিবন্ধকের হাতে।</p>
+
+        <p className={pc}>অর্থাৎ:</p>
+
+        <div className="space-y-2 mb-3">
+          <div className={card}>
+            <p className="text-white font-black text-[14px]">রেকর্ডে কী বদলায়?</p>
+            <p className="text-slate-300 text-[13px] mt-1 leading-relaxed"><b className="text-amber-400">জন্মসনদ সংশোধন:</b> <b className="text-white">সরকারি রেজিস্টার ও সনদ</b> বদলায়<br /><b className="text-amber-400">হলফনামা:</b> রেকর্ডে কিছুই বদলায় না; শুধু একটি ঘোষণা তৈরি হয়</p>
+          </div>
+          <div className={card}>
+            <p className="text-white font-black text-[14px]">কে করেন?</p>
+            <p className="text-slate-300 text-[13px] mt-1 leading-relaxed"><b className="text-amber-400">জন্মসনদ সংশোধন:</b> সংশ্লিষ্ট নিবন্ধক (৯০ দিন পার হলে ইউএনও/জেলা প্রশাসক/রেজিস্টার জেনারেলের আদেশে)<br /><b className="text-amber-400">হলফনামা:</b> নোটারি (সই ও সিল সহ)</p>
+          </div>
+          <div className={card}>
+            <p className="text-white font-black text-[14px]">আইনি ভিত্তি</p>
+            <p className="text-slate-300 text-[13px] mt-1 leading-relaxed"><b className="text-amber-400">জন্মসনদ সংশোধন:</b> জন্ম ও মৃত্যু নিবন্ধন আইন, ২০০৪ — ১৫ ও ১৫ক ধারা<br /><b className="text-amber-400">হলফনামা:</b> নোটারি অর্ডিন্যান্স, ১৯৬১ — ৮(১)(e), ৮(২)</p>
+          </div>
+          <div className={card}>
+            <p className="text-white font-black text-[14px]">পরে ওই সনদ কি বয়সের প্রমাণ হিসেবে চলবে?</p>
+            <p className="text-slate-300 text-[13px] mt-1 leading-relaxed"><b className="text-amber-400">জন্মসনদ সংশোধন:</b> চলবে — এটাই আইনের ১৮(৩)-এ ধরা সনদ<br /><b className="text-amber-400">হলফনামা:</b> এটা সনদ নয়, তাই ১৮(৩)-এর জায়গা নিতে পারে না</p>
+          </div>
+        </div>
+
+        <p className={pc}><b className="text-white">তাহলে হলফনামা কখন কাজে লাগে?</b></p>
+
+        <p className={pc}>যখন কেউ সনদ <b className="text-white">বদলাতে চায় না</b>, বরং দুই কাগজের তফাত <b className="text-white">ব্যাখ্যা</b> করতে চায় — যেমন কোনো দপ্তর বা দূতাবাস আপনার কাছে লিখিত ব্যাখ্যা চাইছে, অথবা আপনার দুই নামের মধ্যে সম্পর্ক প্রমাণ করতে বলছে। সেখানে হলফনামা একটা কাগজ, যেটা ওই দপ্তর গ্রহণ করবে কি না সেটা <b className="text-white">তাদেরই সিদ্ধান্ত</b>।</p>
+
+        <p className={pc}><b className="text-white">তাহলে হলফনামা কখন কাজে লাগবে না?</b></p>
+
+        <p className={pc}>যখন যেখানে সনদটাই প্রমাণ হিসেবে ধরা হয়েছে — ১৮ ধারার উপ-ধারা (৩)-এর তালিকাটা আবার দেখুন: পাসপোর্ট ইস্যু, এনআইডি, বিবাহ নিবন্ধন, ভর্তি, চাকরি, ড্রাইভিং লাইসেন্স, ভোটার তালিকা, জমি রেজিস্ট্রেশন। এসব জায়গায় সনদের তথ্য আর আপনার দাবি না মিললে সমস্যাটা সনদেই — এবং সমাধানটাও ১৫ ধারায়।</p>
+
+        <div className={card}>
+          <p className="text-slate-200 text-[14px] leading-relaxed"><b className="text-white">একটা সীমা যা আমরা মানি:</b> কোনো দূতাবাস বা এমব্যাসি "একই ব্যক্তি হলফনামা" বা নির্দিষ্ট কোনো হলফনামা গ্রহণ করে — এ ধরনের দাবি আমরা করি না। এমব্যাসি-ভেদে শর্ত ভিন্ন। <b className="text-white">যে দপ্তরে জমা দেবেন, তার নিজের নির্দেশনা আগে জেনে নিন</b> — এটুকুই বলা যায়।</p>
+        </div>
+
+        <h2 className={h2c}>পাসপোর্টের ঘরে গড়মিল থাকলে: অঙ্গীকারনামা</h2>
+
+        <p className={pc}>পাসপোর্টের দিকটায় সরকারের নিজের নির্দেশনা কী বলে, সেটা দেখা দরকার — কারণ এখানেই মানুষ সবচেয়ে বেশি আটকায়।</p>
+
+        <p className={pc}>ই-পাসপোর্ট পোর্টালের নিজের নির্দেশনায় (বহিরাগমন শাখা ১, সুরক্ষা সেবা বিভাগ, স্বরাষ্ট্র মন্ত্রণালয়ের স্মারক অনুযায়ী) লেখা আছে:</p>
+
+        <div className={card}>
+          <p className="text-slate-200 italic text-[15px] leading-relaxed">"জাতীয় পরিচয়পত্র (NID) অথবা অনলাইন জন্মনিবন্ধন সনদ (BRC English Version) অনুযায়ী আবেদন পত্র পূরণ করতে হবে।"</p>
+        </div>
+
+        <p className={pc}>অর্থাৎ পাসপোর্টের ফরমে আপনি নিজের ইচ্ছামতো নাম লিখতে পারবেন না — <b className="text-white">এনআইডি বা জন্মসনদের ইংরেজি সংস্করণ যেটা ধরে আবেদন করছেন, সেটাই লিখতে হবে।</b> আর কোন বয়সে কোনটা লাগবে, সেটাও নির্দিষ্ট:</p>
+
+        <div className="space-y-2 mb-3">
+          <div className={card}>
+            <p className="text-white font-black text-[14px]">১৮ বছরের নিম্নে</p>
+            <p className="text-slate-300 text-[13px] mt-1 leading-relaxed">অনলাইন জন্ম নিবন্ধন সনদ (BRC English Version)</p>
+          </div>
+          <div className={card}>
+            <p className="text-white font-black text-[14px]">১৮–২০ বছর</p>
+            <p className="text-slate-300 text-[13px] mt-1 leading-relaxed">এনআইডি <b className="text-white">অথবা</b> অনলাইন জন্ম নিবন্ধন সনদ (BRC English Version)</p>
+          </div>
+          <div className={card}>
+            <p className="text-white font-black text-[14px]">২০ বছরের ঊর্ধ্বে</p>
+            <p className="text-slate-300 text-[13px] mt-1 leading-relaxed">এনআইডি আবশ্যক; তবে <b className="text-white">বিদেশস্থ বাংলাদেশ মিশন থেকে আবেদনের ক্ষেত্রে</b> অনলাইন জন্ম নিবন্ধন সনদ (BRC English Version) গ্রহণযোগ্য</p>
+          </div>
+        </div>
+
+        <p className={pc}>আর এনরোলমেন্টের চেকলিস্টে টাকা-কাগজের সাথে দুটো লাইন আছে, যেগুলো এই লেখার সবচেয়ে কাজের তথ্য:</p>
+
+        <ul className="text-slate-300 text-[15px] space-y-2 mb-3">
+          <li className="flex gap-2"><CheckCircle2 className="w-4 h-4 text-emerald-400 mt-0.5 shrink-0" /> <span><b className="text-white">১৭ নম্বর:</b> "পূর্বের পাসপোর্ট এবং NID/BRC-তে তথ্য গড়মিল থাকলে <b className="text-white">নির্ধারিত ফরম্যাটে পূরণকৃত অঙ্গীকারনামা</b>।"</span></li>
+          <li className="flex gap-2"><CheckCircle2 className="w-4 h-4 text-emerald-400 mt-0.5 shrink-0" /> <span><b className="text-white">১৯ নম্বর:</b> "তথ্য সংশোধনের জন্য <b className="text-white">অপ্রাপ্তবয়স্কদের</b> ক্ষেত্রে শিক্ষাগত সনদ (JSC/SSC/HSC/সমমান)।"</span></li>
+        </ul>
+
+        <p className={pc}>লক্ষ করুন, পাসপোর্ট কর্তৃপক্ষ গড়মিলের জন্য <b className="text-white">নির্ধারিত ফরম্যাটের অঙ্গীকারনামা</b> চায় — যেকোনো নোটারি করা হলফনামা নয়। এটা একটা বড় পার্থক্য, আর এটাই বহু মানুষকে ভুল পথে নিয়ে যায়: টাকার বিনিময়ে "হলফনামা বানিয়ে" দেওয়া হয়, অথচ দপ্তর চাইছে নিজের ফরম্যাটে একটা নির্দিষ্ট কাগজ।</p>
+
+        <p className={pc}><b className="text-white">তাই ক্রমটা এই:</b> প্রথমে ঠিক করুন গড়মিলটা কোথায় — জন্মসনদে, নাকি এনআইডিতে। যে কাগজটা ধরে পাসপোর্টের ফরম ভরছেন, সেটাই ঠিক থাকতে হবে। ভুল ভিত্তির উপর পাসপোর্ট বানালে পরের ধাপে সেটা আবার ফিরে আসবে।</p>
+
+        <h2 className={h2c}>ভিসার ফাইলে নাম-অমিল: কোনটা আগে ঠিক করবেন</h2>
+
+        <p className={pc}>ভিসার ফাইলে সাধারণত তিনটা কাগজ একসাথে যায় — পাসপোর্ট, জন্মসনদ, আর এনআইডি (বা অন্য পরিচয়পত্র)। নামের একটা অক্ষর এদিক-ওদিক হলে দূতাবাসের কাছে সেটা "ছোট ভুল" নয় — সেটা একটা প্রশ্ন, যার উত্তর ফাইলে থাকতে হয়।</p>
+
+        <p className={pc}>কাজের ক্রমটা এভাবে ভাবুন:</p>
+
+        <p className={pc}>১. <b className="text-white">জন্মসনদ</b> — যদি ভুলটা এখানে থাকে, এটাই প্রথম ঠিক করার জিনিস। কারণ বাকি সব কাগজের ভিত্তি এটাই (১৮ ধারার উপ-ধারা ৩)।<br />২. <b className="text-white">এনআইডি</b> — জন্মসনদের সাথে মিলিয়ে দেখুন। অমিল থাকলে এনআইডির সংশোধন আলাদা প্রক্রিয়া, আলাদা অফিস।<br />৩. <b className="text-white">পাসপোর্ট</b> — কারণ পাসপোর্টের ফরম এনআইডি/জন্মসনদ ধরে পূরণ হয়। উপরের দুটো ঠিক থাকলে এখানে সমস্যা কমে।<br />৪. <b className="text-white">তবেই ভিসার ফাইল</b> — ভুল ভিত্তির উপর সাজানো ফাইল নতুন করে সাজাতে হয়।</p>
+
+        <p className={pc}>উল্টোটা করলে কী হয়? অনেকে আগে ভিসার ফাইল জমা দেন, পরে অমিল ধরা পড়ে, তারপর তাড়াহুড়ায় হলফনামা বানিয়ে দেন। এতে কাগজের সংখ্যা বাড়ে, সমাধান কমে।</p>
+
+        <p className={pc}>ভিসার ফাইলে কোন কাগজে কী অমিল আছে — সেটা একবার টেবিলে বসিয়ে দেখলে অনেক সময় বাঁচে। সেটাই <Lnk go={go} to="/visa-document-check">/visa-document-check</Lnk>-এ করা হয়: কোন কাগজে কোন তথ্য লেখা আছে, কোথায় মিলছে না, আর কোনটা আগে ঠিক করা দরকার।</p>
+
+        <h2 className={h2c}>মানুষ যে ভুলগুলো করে</h2>
+
+        <p className={pc}>সংশোধনের আবেদনে সবচেয়ে সাধারণ ভুলগুলো — সবই উপরের সোর্স থেকে বের করা:</p>
+
+        <p className={pc}><b className="text-white">১. ৯০ দিন গোনা ভুল জায়গা থেকে।</b> জন্মতারিখ থেকে গোনা হয় না, <b className="text-white">সনদ ইস্যুর তারিখ</b> থেকে গোনা হয়। এতে কেউ ভাবেন "পুরোনো কেস, তাই কঠিন" — অথচ সনদ যদি সদ্য ইস্যু হয়ে থাকে, তিনি সহজ ঘরেই আছেন।</p>
+
+        <p className={pc}><b className="text-white">২. নামের এক অংশ ঠিক করে অন্যটা ভুলে যাওয়া।</b> বাংলা ঠিক, ইংরেজি ভুল — অথবা প্রথম অংশ ঠিক, শেষ অংশ ভুল। পোর্টালে চারটা আলাদা ঘর, তাই চারটাই মিলিয়ে দেখতে হয়।</p>
+
+        <p className={pc}><b className="text-white">৩. পুরো নাম বদলাতে চাওয়া।</b> পোর্টালের তালিকায় "পুরো নাম" বলে কিছু নেই; আছে প্রথম অংশ ও শেষ অংশ। বানান সংশোধন আর নাম পরিবর্তন এক জিনিস নয়।</p>
+
+        <p className={pc}><b className="text-white">৪. পিতা/মাতার সনদ আগে না ঠিক করা।</b> তাঁদের জন্ম নিবন্ধন নম্বর থাকলে আগে তাঁদের নাম সংশোধন করতে হয় — নয়তো আপনার সনদে পুরোনো নামই আসবে।</p>
+
+        <p className={pc}><b className="text-white">৫. হলফনামাকে সংশোধনের বিকল্প ভাবা।</b> রেজিস্টার বদলায় না; ১৮(৩)-এর তালিকায় সনদটাই প্রমাণ।</p>
+
+        <p className={pc}><b className="text-white">৬. মোবাইল নম্বর সংযুক্ত না থাকা অবস্থায় অনলাইনে চেষ্টা করা।</b> সিস্টেম ঢুকতেই দেবে না; আগে অফিসে গিয়ে নম্বর সংযুক্ত করাতে হবে।</p>
+
+        <p className={pc}><b className="text-white">৭. PDF আপলোড করতে চাওয়া।</b> শুধু jpg/jpeg/png, প্রতি ফাইল ২ মেগাবাইট।</p>
+
+        <p className={pc}><b className="text-white">৮. "কারণ" ঘরটা ফাঁকা বা অস্পষ্ট রাখা।</b> ফর্মে প্রতিটি সংশোধনের জন্য আলাদা কারণ চায় — এবং নামঞ্জুর হলে সেটাই পড়ে সিদ্ধান্ত হয়।</p>
+
+        <p className={pc}><b className="text-white">৯. কাউকে টাকা দিয়ে "একদিনে সংশোধন" করানোর চেষ্টা।</b> আইনে সময়সীমা লেখা আছে (১০/১৫/৭ কার্যদিবস), আর সিদ্ধান্ত নেয় সরকারি কর্তৃপক্ষ। যিনি "ভেতরে চেনা আছে, একদিনে হয়ে যাবে" বলেন — তাঁর কাছে জিজ্ঞেস করার মতো একটা জিনিস আছে: তিনি কোন প্রতিষ্ঠানের অনুমোদিত প্রতিনিধি? রিক্রুটিং এজেন্সি হলে <Lnk go={go} to="/government-licence-directory">/government-licence-directory</Lnk>-এ নামটা মিলিয়ে দেখুন। না মিললে টাকা দেওয়ার আগে থামুন।</p>
+
+        <p className={pc}><b className="text-white">১০. পুরোনো সনদ রেখে দেওয়ার আশা।</b> মঞ্জুর হলে পুরোনোটা সংরক্ষণের জন্য ফেরত নেওয়া হয়।</p>
+
+        <p className={pc}><b className="text-white">১১. মিথ্যা তথ্য দিয়ে ফেলা।</b> সংশোধনের আবেদন করতে গিয়ে একটা প্রলোভন থাকে — "যা মনে ধরে তাই লিখে দিই, হয়তো ধরবে না"। আইনে এর জন্য আলাদা বিধান আছে।</p>
+
+        <p className={pc}>জন্ম ও মৃত্যু নিবন্ধন আইন, ২০০৪-এর ২১ ধারার উপ-ধারা (২): যদি কোনো ব্যক্তি জন্ম বা মৃত্যু নিবন্ধনের জন্য <b className="text-white">মিথ্যা তথ্য</b> প্রদান করেন, অথবা এমন কোনো <b className="text-white">লিখিত বর্ণনা বা ঘোষণা</b> দেন যা তিনি মিথ্যা বলে জানেন বা বিশ্বাস করেন — তাহলে তিনি অর্থদণ্ড অথবা বিনাশ্রম কারাদণ্ড অথবা উভয় দণ্ডে দণ্ডনীয় হবেন। (অঙ্ক এখানে লিখছি না — কথা হলো, এটা ফৌজদারি বিধান, শুধু "আবেদন বাতিল" নয়।)</p>
+
+        <p className={pc}>আর ২১ ধারার উপ-ধারা (৩) নিবন্ধকের জন্যও দায় ঠিক করে রেখেছে — মিথ্যা তথ্য জেনেও নিবন্ধন করলে তাঁরও দণ্ড হয়, যদি না তিনি প্রমাণ করতে পারেন যে তা তাঁর অজ্ঞাতসারে হয়েছে বা ঠেকানোর যথাসাধ্য চেষ্টা করেছেন।</p>
+
+        <p className={pc}>মানে দাঁড়াল — <b className="text-white">সংশোধন মানে ভুল আর সত্যের তফাত মেটানো।</b> "যেটা সুবিধা, সেটা লিখিয়ে নেওয়া" নয়।</p>
+
+        <h2 className={h2c}>সরকারি ফি ও একটি খসড়া সংশোধনী (২০২৬)</h2>
+
+        <p className={pc}><b className="text-white">ফি প্রসঙ্গে।</b> আমরা এখানে কোনো অঙ্ক দিচ্ছি না — ইচ্ছাকৃতভাবে। কারণটা সরল: ১৫ ধারার উপ-ধারা (১)-এ লেখা আছে <b className="text-white">"নির্ধারিত ফিসহ"</b> আবেদন করতে হবে, অর্থাৎ ফি নির্ধারিত হয় বিধি অনুযায়ী, আর সেটা সময়ে সময়ে বদলায়। অনলাইন পোর্টাল আবেদনের সময় যে ফি দেখাবে, সেটাই চূড়ান্ত। <b className="text-white">সরকারি ফি সংশ্লিষ্ট অফিসে বা আবেদনের সময় পোর্টালে যাচাই করুন</b> — ইন্টারনেটে পুরোনো ব্লগে লেখা সংখ্যা ধরে টাকা নিয়ে যাবেন না।</p>
+
+        <p className={pc}><b className="text-white">খসড়া বিল।</b> রেজিস্ট্রার জেনারেলের কার্যালয়ের সাইটে জন্ম ও মৃত্যু নিবন্ধন আইন, ২০০৪-এর আরও সংশোধনের একটি <b className="text-white">বিল</b> প্রকাশিত আছে (শিরোনামে "বিল নং……, ২০২৬" লেখা, অর্থাৎ এটি বিল — প্রণীত আইন নয়)। ওই খসড়ায় সংশোধনের সাথে সম্পর্কিত কয়েকটা প্রস্তাব আছে, যেমন ৯০ দিনের মধ্যে নিবন্ধিত সনদ সংশোধনে ফি না নেওয়া, এবং রেজিস্ট্রার জেনারেলকে সংশোধন-সংক্রান্ত সিদ্ধান্ত গ্রহণ ও আদেশ জারির ক্ষমতা দেওয়া।</p>
+
+        <p className={pc}><b className="text-white">কিন্তু সতর্ক থাকুন:</b> বিল মানে আইন নয়। এটি পাস হয়েছে কি না, গেজেট হয়েছে কি না — এবং হলে কোন তারিখ থেকে কার্যকর — সেটা আমরা যাচাই করতে পারিনি, আর দপ্তরভেদে প্রক্রিয়া ভিন্ন হতে পারে। তাই এই লেখার বাকি সব জায়গায় আমরা ২০০৪ সালের আইনের চালু পাঠই ধরেছি। আপনার আবেদনের সময় ফি বা প্রক্রিয়া নিয়ে প্রশ্ন থাকলে সংশ্লিষ্ট নিবন্ধকের কার্যালয়ে জেনে নিন।</p>
+
+        <h2 className={h2c}>আপনার কাগজ কোথায় দাঁড়িয়ে আছে — একবার মিলিয়ে নিন</h2>
+
+        <p className={pc}>জন্মনিবন্ধন সংশোধনের সমস্যাটা আসলে দুই ভাগে ভাগ হয়।</p>
+
+        <p className={pc}><b className="text-white">এক ভাগ:</b> আপনার সনদে সত্যিই ভুল আছে, আর সেটা সংশোধন করা দরকার। এখানে কাজটা নির্দিষ্ট — কোন তথ্য, কী হবে, কেন। এই তিনটা লিখতে পারলে আবেদনটা সরল হয়ে যায়।</p>
+
+        <p className={pc}><b className="text-white">আরেক ভাগ:</b> সনদে ভুল নেই, কিন্তু আপনার অন্য কাগজে (পাসপোর্ট, এনআইডি, শিক্ষা সনদ, ভিসার ফর্ম) অন্য তথ্য লেখা আছে। এখানে সংশোধন আবেদন করলে ফেরত আসবে — কারণ রেকর্ড তো ঠিকই আছে।</p>
+
+        <p className={pc}>দুই ভাগের পার্থক্যটা ধরতে না পারলে মানুষ মাসের পর মাস ঘুরে, টাকা খরচ করে, শেষে হতাশ হয়। আর এই পার্থক্যটা ধরা যায় কাগজগুলো পাশাপাশি বসিয়ে, তথ্য ধরে ধরে মিলিয়ে।</p>
+
+        <p className={pc}><b className="text-white">আমাদের কাগজ অডিট — তিন ধাপে:</b></p>
+
+        <div className="space-y-2 mb-3">
+          <div className={card}>
+            <p className="text-white font-black text-[14px]">রেগুলার</p>
+            <p className="text-slate-300 text-[13px] mt-1 leading-relaxed"><b className="text-amber-400">দাম:</b> ৳৫০০<br /><b className="text-amber-400">কী পাবেন:</b> প্রাথমিক মিল — কোন কাগজে কোন তথ্য, কোথায় অমিল</p>
+          </div>
+          <div className={card}>
+            <p className="text-white font-black text-[14px]">এক্সপ্রেস</p>
+            <p className="text-slate-300 text-[13px] mt-1 leading-relaxed"><b className="text-amber-400">দাম:</b> ৳১,৫০০<br /><b className="text-amber-400">কী পাবেন:</b> বিস্তারিত — কোন অমিল কোন পথে ঠিক হয় (সংশোধন না অন্যকিছু), আর কোনটা আগে</p>
+          </div>
+          <div className={card}>
+            <p className="text-white font-black text-[14px]">এক্সপ্রেস রাশ</p>
+            <p className="text-slate-300 text-[13px] mt-1 leading-relaxed"><b className="text-amber-400">দাম:</b> ৳৩,০০০<br /><b className="text-amber-400">কী পাবেন:</b> পূর্ণ — ফাইল জমা দেওয়ার আগে সব কাগজের ধারাবাহিক পরীক্ষা</p>
+          </div>
+        </div>
+
+        <p className={pc}>শুরু করতে <Lnk go={go} to="/visa-document-check">/visa-document-check</Lnk>-এ যান। প্রশ্ন থাকলে <Lnk go={go} to="/faq">/faq</Lnk>-এ দেখুন, আর যোগাযোগ <Lnk go={go} to="/contact">/contact</Lnk> দিয়ে।</p>
+
+        <h2 className={h2c}>সাধারণ প্রশ্ন</h2>
+        <div className="space-y-3">
+          <div className={card}>
+            <p className="text-white font-black text-[15px] mb-1">জন্মসনদে নামের বানান ভুল — সংশোধন করা যায়?</p>
+            <p className="text-slate-300 text-[14px] leading-relaxed">যায়। জন্ম ও মৃত্যু নিবন্ধন আইন, ২০০৪-এর ১৫ ধারার উপ-ধারা (১)-এ লেখা আছে, নিবন্ধন বহিতে বা সনদে কোনো ভুল তথ্য লিপিবদ্ধ থাকলে "নির্ধারিত ফিসহ সংশ্লিষ্ট নিবন্ধকের বরাবরে আবেদন করা যাইবে"। BDRIS-এর অনলাইন ফর্মে নামের প্রথম অংশ ও শেষ অংশ — বাংলা এবং ইংরেজি — আলাদা আলাদা ঘরে সংশোধন করা যায়।</p>
+          </div>
+          <div className={card}>
+            <p className="text-white font-black text-[15px] mb-1">জন্মনিবন্ধন সংশোধনে কত সময় লাগে?</p>
+            <p className="text-slate-300 text-[14px] leading-relaxed">আইনে ধাপে ধাপে সময় লেখা আছে। সনদ ইস্যুর ৯০ দিনের মধ্যে আবেদন পেলে নিবন্ধক ৩০ কার্যদিবসের মধ্যে সিদ্ধান্ত নেন। ৯০ দিন পার হলে নিবন্ধক ১০ কার্যদিবসের মধ্যে উপরের কর্তৃপক্ষের কাছে পাঠান (ইউপি রেকর্ডে ইউএনও, পৌরসভা/সিটি/ক্যান্টনমেন্টে জেলা প্রশাসক, দূতাবাসের রেকর্ডে রেজিস্ট্রার জেনারেল), তাঁরা ১৫ কার্যদিবসে আদেশ দেন, আর নিবন্ধক ৭ কার্যদিবসে তা কার্যকর করেন।</p>
+          </div>
+          <div className={card}>
+            <p className="text-white font-black text-[15px] mb-1">হলফনামা দিয়ে জন্মসনদ সংশোধন করা যায়?</p>
+            <p className="text-slate-300 text-[14px] leading-relaxed">না। হলফনামা একটি শপথপূর্বক ঘোষণা — নোটারি অর্ডিন্যান্স, ১৯৬১-এর ৮(১)(e) অনুযায়ী নোটারি হলফনামা গ্রহণ করতে পারেন, কিন্তু সরকারি রেজিস্টারে তথ্য বদলানোর ক্ষমতা তাঁর নেই। রেজিস্টার ও সনদ সংশোধনের বিধান জন্ম ও মৃত্যু নিবন্ধন আইনের ১৫ ধারায়, নিবন্ধকের কাছে। হলফনামা কাজে লাগে সেখানে, যেখানে কেউ দুই কাগজের তফাতের লিখিত ব্যাখ্যা চায়।</p>
+          </div>
+          <div className={card}>
+            <p className="text-white font-black text-[15px] mb-1">পিতার নাম সংশোধন করতে চাই, কিন্তু তাঁর জন্ম নিবন্ধন নেই — কী করব?</p>
+            <p className="text-slate-300 text-[14px] leading-relaxed">BDRIS-এর সংশোধন পেজ অনুযায়ী, পিতা/মাতার জন্ম নিবন্ধন নম্বর না থাকলে আপনার জন্মতারিখের উপর নির্ভর করে পথ ভাগ হয়। জন্মতারিখ ০১/০১/২০০১-এর পূর্বে হলে আপনার নিজের সংশোধন আবেদনেই তাঁদের নাম সংশোধন করা যায়, আর মৃত হলেও মৃত্যুর প্রমাণপত্র লাগে না। জন্মতারিখ ০১/০১/২০০১-এর পরে এবং পিতা/মাতা মৃত হলে নাম সংশোধন করা যায়, কিন্তু মৃত্যুর প্রমাণপত্র দাখিল করতে হয়।</p>
+          </div>
+          <div className={card}>
+            <p className="text-white font-black text-[15px] mb-1">পাসপোর্টের কাগজে জন্মসনদের সাথে তথ্য মিলছে না — পাসপোর্ট হবে না?</p>
+            <p className="text-slate-300 text-[14px] leading-relaxed">এটা বলা যায় না, আর কেউ বললে সেটা অনুমান। তবে সরকারি নির্দেশনায় স্পষ্ট — পাসপোর্টের ফরম জাতীয় পরিচয়পত্র অথবা অনলাইন জন্ম নিবন্ধন সনদ (BRC English Version) অনুযায়ীই পূরণ করতে হবে। আর এনরোলমেন্ট চেকলিস্টের ১৭ নম্বরে লেখা আছে, পূর্বের পাসপোর্ট এবং NID/BRC-তে তথ্য গড়মিল থাকলে নির্ধারিত ফরম্যাটে পূরণকৃত অঙ্গীকারনামা দিতে হবে। কোন কাগজ আগে ঠিক করা দরকার, তা নির্ভর করে গড়মিলটা কোথায়।</p>
+          </div>
+        </div>
+
+        <h2 className={h2c}>সূত্র (সবগুলো ০৫/১১/২০২৬-এ দেখা)</h2>
+        <div className={card}>
+          <ul className="text-slate-300 text-[13px] space-y-2 leading-relaxed">
+            <li><b className="text-white">জন্ম ও মৃত্যু নিবন্ধন আইন, ২০০৪</b> — ২, ৪, ১১, ১৫, ১৫ক, ১৮, ২০, ২১ ধারা: bdlaws.minlaw.gov.bd/act-print-921.html</li>
+            <li><b className="text-white">BDRIS — জন্ম নিবন্ধন তথ্য সংশোধন আবেদন</b> — জন্ম ও মৃত্যু নিবন্ধন তথ্য ব্যবস্থা, স্থানীয় সরকার বিভাগ: bdris.gov.bd/br/correction</li>
+            <li><b className="text-white">রেজিস্ট্রার জেনারেলের কার্যালয়, জন্ম ও মৃত্যু নিবন্ধন</b> — আইন, বিধিমালা, ফি ও সেবার তালিকা: orgbdr.gov.bd</li>
+            <li><b className="text-white">জন্ম ও মৃত্যু নিবন্ধন বিধিমালা, ২০১৮</b> ও জমনি ফরম-৮ (বিধি ১৭ দ্রষ্টব্য) — পৌরসভার নিজস্ব সাইটে প্রকাশিত ফর্ম: patuakhalimunicipality.gov.bd</li>
+            <li><b className="text-white">জন্ম ও মৃত্যু নিবন্ধন (সংশোধন) আইন, ২০২৬ — বিল</b> — রেজিস্ট্রার জেনারেলের কার্যালয়ে প্রকাশিত খসড়া, বিল হিসেবে</li>
+            <li><b className="text-white">ই-পাসপোর্ট আবেদনের নির্দেশনা</b> — NID/BRC ধরে ফরম পূরণ, বয়সভিত্তিক কাগজ: epassport.gov.bd/instructions/instructions</li>
+            <li><b className="text-white">পাসপোর্টের আবেদন জমা নেওয়ার চেকলিস্ট</b> — ১৭ ও ১৯ নম্বর (অঙ্গীকারনামা, অপ্রাপ্তবয়স্কদের তথ্য সংশোধন): epassport.gov.bd/landing/notices/160</li>
+            <li><b className="text-white">The Notaries Ordinance, 1961</b> — ৮ ধারা (নোটারির কাজ, হলফনামা গ্রহণ): bdlaws.minlaw.gov.bd/act-print-308.html</li>
+          </ul>
+          <p className="text-slate-400 text-[12px] mt-3 leading-relaxed">
+            টাকার অঙ্ক: পুরো লেখায় টাকার অঙ্ক শুধু কাগজ-অডিটের তিনটি প্যাকেজে — ৳৫০০ / ৳১,৫০০ / ৳৩,০০০। সরকারি ফি, নোটারি ফি বা অন্য কোনো অঙ্ক নেই — এসব "আলোচনা সাপেক্ষে", দপ্তরে যা দেখায় সেটাই চূড়ান্ত। ফোন নম্বরও নেই — যোগাযোগ সাইটের /contact পেজ দিয়ে।
+          </p>
+        </div>
+        <CTA go={go} text="নিজের কাগজটা যাচাই করুন" to="/visa-document-check" />
+      </>,
+    );
+  }
+
+  if (route === '/certified-translation') {
+    /* কনটেন্ট সোর্স: DOCS/visa-services/CONTENT/VisaChecker-BD-SEO-Certified-Translation-20261108-publish.md
+       — SEO title/meta description (server.ts-এ), বডির সব H2 ও অনুচ্ছেদ হুবহু,
+       §২-এর ৫টি FAQ (seoJsonLd.ts + পাতার প্রশ্ন-উত্তর), §৩-এর ইন্টারনাল লিংক,
+       §৫-এর ১০টি সোর্স। মার্কডাউন → JSX (টেবিল → কার্ড, **বোল্ড** → <b>,
+       `/রুট` → আসল <a href>)। [যাচাই বাকি] চিহ্ন তুলে বাক্যগুলো নরম ভাষায়।
+       দাম শুধু কাগজ-অডিটের তিনটি প্যাকেজে (৳৫০০ / ৳১,৫০০ / ৳৩,০০০)।
+       ফোন/হোয়াটসঅ্যাপ/ইমেইল নেই — যোগাযোগ /contact ফর্ম। */
+    return wrap(
+      'সার্টিফায়েড ইংরেজি অনুবাদ: কোন কাগজে লাগে, নোটারি কখন দরকার',
+      'পাঁচটি দপ্তরের প্রকাশিত শর্ত মিলিয়ে — "সার্টিফায়েড" মানে অনুবাদকের ঘোষণা, আর নোটারি আলাদা কাজ',
+      <>
+        <h2 className={h2c}>যে প্রশ্নটা নিয়ে আপনি এখানে এসেছেন</h2>
+
+        <p className={pc}>"হাতে বাংলা জন্মসনদ, NID, আর একটা হলফনামা। যে দপ্তরে জমা দিতে হবে, তারা ইংরেজি চাইছে। ভাই বলল নিজেই অনুবাদ করে নিচ্ছি, আরেকজন বলল নোটারির কাছে করাতে হবে, তৃতীয়জন বলল অনুবাদকের কাগজপত্র লাগবে। আসলে কী লাগবে?"</p>
+
+        <p className={pc}>এই লেখাটা ঠিক এই জায়গার জন্য। কারণ এখানে আসল প্রশ্ন একটাই নয়, তিনটা:</p>
+
+        <p className={pc}><b className="text-white">এক —</b> এই কাগজে অনুবাদ লাগবেই কি? অনেক সময় কাগজের ইংরেজি সংস্করণই সরকারি ভাবে ইস্যু হয়, বা যে দপ্তরে জমা দিচ্ছেন তারা অনুবাদ চায়ই না। আগে এটা জানা দরকার, পরে নয়।</p>
+
+        <p className={pc}><b className="text-white">দুই —</b> কোন ধরনের অনুবাদ চাওয়া হচ্ছে? "সার্টিফায়েড", "সত্যায়িত", "অনুমোদিত" — এই শব্দগুলো শুনতে একরকম, কিন্তু কোনোটার মানে অনুবাদকের সই, কোনোটার মানে নোটারির সিল, কোনোটার মানে পররাষ্ট্র মন্ত্রণালয়ের স্টিকার। ভুলটা ধরলে টাকা আর সময় দুটোই যায়।</p>
+
+        <p className={pc}><b className="text-white">তিন —</b> নোটারি লাগবে কি না? এই প্রশ্নটাই সবচেয়ে বেশি জিজ্ঞেস করা হয়, আর সবচেয়ে বেশি ভুল উত্তর দেওয়া হয় — কারণ উত্তরটা নির্ভর করে আপনি <b className="text-white">কোথায়</b> কাগজ জমা দিচ্ছেন তার উপর, নিজের ইচ্ছার উপর নয়।</p>
+
+        <p className={pc}>শুরুতে একটা কথা স্পষ্ট করে নিই, যাতে ভুল প্রত্যাশা না থাকে। <b className="text-white">VisaChecker BD-র অনুবাদ সেবা এখনো চালু হয়নি।</b> আমরা ভিসা দিই না, অনুবাদ করে দিই না, সত্যায়ন করিয়ে দিই না — আমরা আপনার হাতে থাকা কাগজগুলোর ঘরগুলো মিলিয়ে দেখি। তাই এই লেখাটি বিক্রির ব্রোশিওর নয়; এটি একটি ব্যাখ্যা — কোন নিয়ম কোথায় লেখা আছে, আর সেটা পড়ে আপনি কোন সিদ্ধান্ত নেবেন।</p>
+
+        <p className={pc}>আর একটা কথা: নিয়মটা সব দপ্তরে এক নয়। এই লেখায় চারটি বড় দপ্তরের (যুক্তরাষ্ট্র, যুক্তরাজ্য, কানাডা, অস্ট্রেলিয়া) আর একটি দূতাবাসের (ঢাকায় ইতালি) প্রকাশিত শর্ত দেখা হয়েছে। যেখানে শর্ত আলাদা, সেখানে আলাদা করেই বলা আছে। যেখানে আমরা কোনো অফিসিয়াল লেখা পাইনি, সেখানে অনুমান করিনি — দপ্তরভেদে শর্ত ভিন্ন হতে পারে, তাই লিখিত শর্তই দেখার কথা বলা হয়েছে।</p>
+
+        <h2 className={h2c}>এক নজরে: কোন কাগজে সাধারণত অনুবাদ লাগে</h2>
+
+        <p className={pc}>নিচের তালিকাটা কোনো দপ্তরের চেকলিস্ট নয় — এটা বাংলাদেশি আবেদনকারীদের ফাইলে যে কাগজগুলো <b className="text-white">সবচেয়ে বেশি</b> আসে, তার তালিকা। প্রতিটির শেষে যে প্রশ্নটা লেখা, সেটাই সবচেয়ে দরকারি: আপনার কাছে থাকা কাগজটার ইংরেজি সংস্করণ আগেই আছে কি না।</p>
+
+        <div className="space-y-2 mb-3">
+          <div className={card}>
+            <p className="text-white font-black text-[14px]">জন্মসনদ</p>
+            <p className="text-slate-300 text-[13px] mt-1 leading-relaxed"><b className="text-amber-400">কেন চাওয়া হয়:</b> বয়স ও পরিচয়ের প্রমাণ; স্পনসরের সাথে সম্পর্কের প্রমাণ<br /><b className="text-amber-400">সাধারণত কে চায়:</b> দূতাবাস, ভিসা সেন্টার, বিশ্ববিদ্যালয়<br /><b className="text-amber-400">আগে যে প্রশ্নটা করুন:</b> সনদটা কি ইংরেজিতেও ইস্যু হয়? ইস্যুকারী অফিসে জিজ্ঞেস করুন</p>
+          </div>
+          <div className={card}>
+            <p className="text-white font-black text-[14px]">NID / স্মার্ট কার্ড</p>
+            <p className="text-slate-300 text-[13px] mt-1 leading-relaxed"><b className="text-amber-400">কেন চাওয়া হয়:</b> পরিচয় ও ঠিকানার প্রমাণ<br /><b className="text-amber-400">সাধারণত কে চায়:</b> ব্যাংক, দূতাবাস (কপি হলে)<br /><b className="text-amber-400">আগে যে প্রশ্নটা করুন:</b> কার্ডে ইংরেজি বানান কীভাবে ছাপা, সেটাই ভিত্তি ধরুন</p>
+          </div>
+          <div className={card}>
+            <p className="text-white font-black text-[14px]">বিবাহ সনদ / নিকাহনামা</p>
+            <p className="text-slate-300 text-[13px] mt-1 leading-relaxed"><b className="text-amber-400">কেন চাওয়া হয়:</b> বৈবাহিক অবস্থার প্রমাণ<br /><b className="text-amber-400">সাধারণত কে চায়:</b> দূতাবাস, ভিসা সেন্টার<br /><b className="text-amber-400">আগে যে প্রশ্নটা করুন:</b> কাজী বা নিকাহ রেজিস্ট্রারের ইংরেজি ফরম্যাট আছে কি?</p>
+          </div>
+          <div className={card}>
+            <p className="text-white font-black text-[14px]">তালাক সনদ, মৃত্যু সনদ</p>
+            <p className="text-slate-300 text-[13px] mt-1 leading-relaxed"><b className="text-amber-400">কেন চাওয়া হয়:</b> বৈবাহিক অবস্থা বা পারিবারিক অবস্থার প্রমাণ<br /><b className="text-amber-400">সাধারণত কে চায়:</b> দূতাবাস, ব্যাংক, আদালত-সংক্রান্ত কাজ<br /><b className="text-amber-400">আগে যে প্রশ্নটা করুন:</b> আদালতের কপি না রেজিস্ট্রি কপি — কোনটা চাওয়া হচ্ছে?</p>
+          </div>
+          <div className={card}>
+            <p className="text-white font-black text-[14px]">SSC/HSC/সমমানের সনদ ও ট্রান্সক্রিপ্ট</p>
+            <p className="text-slate-300 text-[13px] mt-1 leading-relaxed"><b className="text-amber-400">কেন চাওয়া হয়:</b> শিক্ষাগত যোগ্যতার প্রমাণ<br /><b className="text-amber-400">সাধারণত কে চায়:</b> বিশ্ববিদ্যালয়, দূতাবাস, মূল্যায়ন সংস্থা<br /><b className="text-amber-400">আগে যে প্রশ্নটা করুন:</b> বোর্ডের ইংরেজি সনদ/ট্রান্সক্রিপ্ট আলাদা পাওয়া যায় কি?</p>
+          </div>
+          <div className={card}>
+            <p className="text-white font-black text-[14px]">স্নাতক/স্নাতকোত্তর সনদ ও ট্রান্সক্রিপ্ট</p>
+            <p className="text-slate-300 text-[13px] mt-1 leading-relaxed"><b className="text-amber-400">কেন চাওয়া হয়:</b> একই<br /><b className="text-amber-400">সাধারণত কে চায়:</b> বিশ্ববিদ্যালয়, মূল্যায়ন সংস্থা<br /><b className="text-amber-400">আগে যে প্রশ্নটা করুন:</b> বিশ্ববিদ্যালয়ের ইংরেজি কপি আগে নিন — অনুবাদ তার চেয়ে দুর্বল</p>
+          </div>
+          <div className={card}>
+            <p className="text-white font-black text-[14px]">অভিজ্ঞতার সনদ</p>
+            <p className="text-slate-300 text-[13px] mt-1 leading-relaxed"><b className="text-amber-400">কেন চাওয়া হয়:</b> কাজের অভিজ্ঞতার প্রমাণ<br /><b className="text-amber-400">সাধারণত কে চায়:</b> দূতাবাস, নিয়োগকর্তা, BMET-সংক্রান্ত কাজ<br /><b className="text-amber-400">আগে যে প্রশ্নটা করুন:</b> কোম্পানির লেটারহেডে ইংরেজি ভার্সন হয় কি?</p>
+          </div>
+          <div className={card}>
+            <p className="text-white font-black text-[14px]">চারিত্রিক সনদ / PCC</p>
+            <p className="text-slate-300 text-[13px] mt-1 leading-relaxed"><b className="text-amber-400">কেন চাওয়া হয়:</b> চারিত্রিক যোগ্যতার প্রমাণ<br /><b className="text-amber-400">সাধারণত কে চায়:</b> দূতাবাস, নিয়োগকর্তা<br /><b className="text-amber-400">আগে যে প্রশ্নটা করুন:</b> সনদটা কোন ভাষায় ইস্যু হয়েছে?</p>
+          </div>
+          <div className={card}>
+            <p className="text-white font-black text-[14px]">হলফনামা</p>
+            <p className="text-slate-300 text-[13px] mt-1 leading-relaxed"><b className="text-amber-400">কেন চাওয়া হয়:</b> নাম-অমিল, সম্পত্তি, অভিভাবকত্ব — নানা ঘোষণা<br /><b className="text-amber-400">সাধারণত কে চায়:</b> দূতাবাস, ব্যাংক, আদালত<br /><b className="text-amber-400">আগে যে প্রশ্নটা করুন:</b> হলফনামাটা ইংরেজিতেই লেখানো যায় কি না — অনুবাদ করে নোটারি করানোর চেয়ে সোজা</p>
+          </div>
+          <div className={card}>
+            <p className="text-white font-black text-[14px]">পাওয়ার অব অ্যাটর্নি</p>
+            <p className="text-slate-300 text-[13px] mt-1 leading-relaxed"><b className="text-amber-400">কেন চাওয়া হয়:</b> দেশে সম্পত্তি বা মামলার কাজ<br /><b className="text-amber-400">সাধারণত কে চায়:</b> দূতাবাস, সাব-রেজিস্ট্রি অফিস<br /><b className="text-amber-400">আগে যে প্রশ্নটা করুন:</b> ইংরেজি দলিল হিসেবে তৈরি করা যায় কি?</p>
+          </div>
+          <div className={card}>
+            <p className="text-white font-black text-[14px]">ব্যাংক স্টেটমেন্ট</p>
+            <p className="text-slate-300 text-[13px] mt-1 leading-relaxed"><b className="text-amber-400">কেন চাওয়া হয়:</b> আর্থিক সামর্থ্যের প্রমাণ<br /><b className="text-amber-400">সাধারণত কে চায়:</b> দূতাবাস, ভিসা সেন্টার<br /><b className="text-amber-400">আগে যে প্রশ্নটা করুন:</b> ব্যাংক কি ইংরেজি স্টেটমেন্ট দেয়? প্রায়ই দেয়</p>
+          </div>
+          <div className={card}>
+            <p className="text-white font-black text-[14px]">চুক্তিপত্র, কোম্পানির কাগজ</p>
+            <p className="text-slate-300 text-[13px] mt-1 leading-relaxed"><b className="text-amber-400">কেন চাওয়া হয়:</b> বাণিজ্যিক সম্পর্কের প্রমাণ<br /><b className="text-amber-400">সাধারণত কে চায়:</b> দূতাবাস, চেম্বার, ব্যাংক<br /><b className="text-amber-400">আগে যে প্রশ্নটা করুন:</b> দুই ভাষার চুক্তি হলে অনুবাদ আলাদা লাগতে পারে</p>
+          </div>
+          <div className={card}>
+            <p className="text-white font-black text-[14px]">মেডিকেল রিপোর্ট</p>
+            <p className="text-slate-300 text-[13px] mt-1 leading-relaxed"><b className="text-amber-400">কেন চাওয়া হয়:</b> স্বাস্থ্য-সংক্রান্ত প্রমাণ<br /><b className="text-amber-400">সাধারণত কে চায়:</b> দূতাবাস, হাসপাতাল, বীমা<br /><b className="text-amber-400">আগে যে প্রশ্নটা করুন:</b> হাসপাতালের ইংরেজি রিপোর্ট চাওয়া যায় কি?</p>
+          </div>
+          <div className={card}>
+            <p className="text-white font-black text-[14px]">ভূমি/সম্পত্তির কাগজ</p>
+            <p className="text-slate-300 text-[13px] mt-1 leading-relaxed"><b className="text-amber-400">কেন চাওয়া হয়:</b> সম্পত্তির প্রমাণ বা উৎসের ব্যাখ্যা<br /><b className="text-amber-400">সাধারণত কে চায়:</b> ব্যাংক, দূতাবাস, আদালত<br /><b className="text-amber-400">আগে যে প্রশ্নটা করুন:</b> কোন দপ্তরের সত্যায়ন লাগবে, সেটা আগে জেনে নিন</p>
+          </div>
+        </div>
+
+        <p className={pc}>তালিকাটা পড়লে একটা প্যাটার্ন চোখে পড়বে: <b className="text-white">প্রায় প্রতিটি সারিতেই শেষ প্রশ্নটা "আগে জিজ্ঞেস করুন"।</b> কারণ অনুবাদ হলো সবচেয়ে সহজে বাড়তি খরচ হয়ে যাওয়া ধাপ। যে কাগজের ইংরেজি সংস্করণ ইস্যুকারী দপ্তর নিজেই দেয়, সেখানে অনুবাদ করানো মানে টাকা খরচ করে দুর্বল একটা কপি বানানো — কারণ মূল দপ্তরের ইংরেজি কপির গ্রহণযোগ্যতা সবসময় বেশি।</p>
+
+        <h2 className={h2c}>'সার্টিফায়েড' শব্দটার আসল মানে কী</h2>
+
+        <p className={pc}>এই শব্দটার কোনো একক আইনি সংজ্ঞা নেই, আর এটাই সবচেয়ে বড় বিভ্রান্তির কারণ। "সার্টিফায়েড" মানে যা <b className="text-white">যে দপ্তরে জমা দিচ্ছেন সে বলছে</b> — তাদের নিজের প্রকাশিত শর্ত অনুযায়ী। তাই একই শব্দ তিন জায়গায় তিন রকম অর্থ বহন করে।</p>
+
+        <p className={pc}><b className="text-white">যুক্তরাষ্ট্র (ইমিগ্র্যান্ট ভিসা, NVC):</b> পররাষ্ট্র দপ্তরের Civil Documents পেজে লেখা আছে —</p>
+
+        <div className={card}>
+          <p className="text-slate-200 italic text-[15px] leading-relaxed">"Please note that all documents not written in English, or in the official language of the country from which you are applying, must be accompanied by certified translations. The translation must include a statement signed by the translator stating that: The translation is accurate, and The translator is competent to translate."</p>
+        </div>
+
+        <p className={pc}>অর্থাৎ এখানে "সার্টিফায়েড অনুবাদ" মানে <b className="text-white">অনুবাদকের সই করা একটি ঘোষণা</b> — দুটো কথা থাকতে হবে: অনুবাদটি নির্ভুল, আর অনুবাদক অনুবাদ করার যোগ্য। এই দুই লাইনের বাইরে এই শর্তে কিছু নেই।</p>
+
+        <p className={pc}><b className="text-white">যুক্তরাজ্য (ভিজিট ভিসা, সহায়ক কাগজের গাইড):</b> GOV.UK-র প্রকাশিত গাইডে চারটি জিনিস চাওয়া হয়েছে —</p>
+
+        <div className={card}>
+          <p className="text-slate-200 italic text-[15px] leading-relaxed">"If you submit a document that is not in English or Welsh, it must be accompanied by a full translation that can be independently verified by the Home Office. Each translation must contain: confirmation from the translator that it is an accurate translation of the original document; the date of translation; the translator's full name and signature; the translator's contact details"</p>
+        </div>
+
+        <p className={pc}>লক্ষ্য করুন "can be independently verified" কথাটা — অর্থাৎ অনুবাদটা এমন হতে হবে যেন হোম অফিস নিজে যাচাই করতে পারে। এজন্যই অনুবাদকের <b className="text-white">যোগাযোগের তথ্য</b> চাওয়া হয়েছে। যে ঘোষণাপত্রে অনুবাদকের নাম আছে কিন্তু কোথায় পাওয়া যাবে তা নেই, সেটা এই শর্তের আক্ষরিক পাঠে পূর্ণ নয়।</p>
+
+        <p className={pc}><b className="text-white">আমেরিকার অভিবাসন দপ্তরে (USCIS) এটি বিধিতেই লেখা:</b> 8 CFR 103.2(b)(3) —</p>
+
+        <div className={card}>
+          <p className="text-slate-200 italic text-[15px] leading-relaxed">"Any document containing foreign language submitted to USCIS shall be accompanied by a full English language translation which the translator has certified as complete and accurate, and by the translator's certification that he or she is competent to translate from the foreign language into English."</p>
+        </div>
+
+        <p className={pc}>এখানে দুটো শব্দ আলাদা করে খেয়াল করার মতো: <b className="text-white">complete</b> (সম্পূর্ণ) আর <b className="text-white">accurate</b> (নির্ভুল)। আধা অনুবাদ — যেমন সনদের সামনের পাতা অনুবাদ করে পিছনের মার্জিন-নোট বাদ দেওয়া — "complete" শর্তে পড়ে না।</p>
+
+        <p className={pc}><b className="text-white">কানাডা (IRCC):</b> সরকারি হেল্প সেন্টারের উত্তরটা আরও স্পষ্ট —</p>
+
+        <div className={card}>
+          <p className="text-slate-200 italic text-[15px] leading-relaxed">"Unless we tell you otherwise, all supporting documents must be in English or French. If it is not in English or French, you must send it with: the English or French translation and an affidavit from the person who completed the translation and a certified photocopy of the original document"</p>
+        </div>
+
+        <p className={pc}>কানাডার শর্তে তিনটি জিনিস একসাথে: অনুবাদ, <b className="text-white">অনুবাদকের অ্যাফিডেভিট</b>, আর <b className="text-white">মূল কাগজের সত্যায়িত ফটোকপি</b>। অর্থাৎ কানাডার ক্ষেত্রে শুধু "অনুবাদকের সই" নয় — শপথনামাও চাওয়া হচ্ছে।</p>
+
+        <p className={pc}><b className="text-white">অস্ট্রেলিয়া (হোম অ্যাফেয়ার্স):</b> জনপ্রিয় প্রশ্নের পাতায় —</p>
+
+        <div className={card}>
+          <p className="text-slate-200 italic text-[15px] leading-relaxed">"All documents not in English must be translated into English. Translators in Australia must be accredited by the National Accreditation Authority for Translators and Interpreters. You must submit both the original document (non-English) and the translated document."</p>
+        </div>
+
+        <p className={pc}>এখানে নতুন একটা মাত্রা যোগ হয়: অস্ট্রেলিয়ার <b className="text-white">ভেতরে</b> অনুবাদ করালে অনুবাদককে NAATI-স্বীকৃত হতে হবে। আর মূল কাগজ আর অনুবাদ — দুটোই জমা দিতে হবে।</p>
+
+        <p className={pc}>এই পাঁচটা উদ্ধৃতি পাশাপাশি রাখলে দেখা যায়: "সার্টিফায়েড" শব্দটার ভেতরে আসলে <b className="text-white">অনুবাদকের একটি লেখা ঘোষণা</b> থাকছে সব জায়গায়। বাকি যা আলাদা — অ্যাফিডেভিট, সত্যায়িত ফটোকপি, NAATI-স্বীকৃতি — সেগুলো দপ্তরভেদে বাড়তি শর্ত।</p>
+
+        <h2 className={h2c}>অনুবাদকের ঘোষণাপত্রে কোন কোন জিনিস থাকতে হয়</h2>
+
+        <p className={pc}>উপরের উদ্ধৃতিগুলো মিলিয়ে একটা ব্যবহারিক তালিকা দাঁড় করানো যায়। কোনো একটি দপ্তরের তালিকা নয় — এটা সবগুলোর <b className="text-white">সাধারণ অংশ</b>, যাতে কোনোটাই বাদ না পড়ে:</p>
+
+        <p className={pc}><b className="text-white">এক · অনুবাদটি নির্ভুল ও সম্পূর্ণ — এই কথাটা লেখা থাকতে হবে।</b> যুক্তরাষ্ট্রের শর্তে "accurate", USCIS-এ "complete and accurate", যুক্তরাজ্যে "an accurate translation of the original document"। শুধু "অনূদিত হয়েছে" লেখা যথেষ্ট নয়; নির্ভুলতার কথা স্পষ্ট লিখতে হয়।</p>
+
+        <p className={pc}><b className="text-white">দুই · অনুবাদকের যোগ্যতার ঘোষণা।</b> যুক্তরাষ্ট্র ও USCIS-এ সরাসরি "the translator is competent to translate" চাওয়া হয়েছে।</p>
+
+        <p className={pc}><b className="text-white">তিন · অনুবাদকের পূর্ণ নাম ও সই।</b> যুক্তরাজ্যের তালিকায় "the translator's full name and signature"।</p>
+
+        <p className={pc}><b className="text-white">চার · অনুবাদের তারিখ।</b> যুক্তরাজ্যের তালিকায় "the date of translation"। তারিখ ছাড়া কাগজের বয়স বোঝা যায় না, আর অনেক দপ্তরে কাগজের বয়স নিয়ে আলাদা শর্ত থাকে।</p>
+
+        <p className={pc}><b className="text-white">পাঁচ · অনুবাদকের যোগাযোগের তথ্য।</b> যুক্তরাজ্যে "the translator's contact details"; অস্ট্রেলিয়ার ফরমগুলোতে অনুবাদকের নাম, ঠিকানা, ফোন ও ভাষায় অভিজ্ঞতার কথা চাওয়া হয় — যাতে দপ্তর চাইলে যাচাই করতে পারে।</p>
+
+        <p className={pc}>এখানে একটা কথা সৎভাবে বলে রাখা দরকার: <b className="text-white">এই পাঁচটির কোনোটিই "নোটারির সিল" নয়।</b> নোটারি একটা আলাদা কাজ — সেটা পরের অংশে।</p>
+
+        <h2 className={h2c}>তিনটি স্তর আলাদা করুন: নির্ভুলতা, ঘোষণা, সত্যায়ন</h2>
+
+        <p className={pc}>বেশিরভাগ মানুষ এখানেই গুলিয়ে ফেলেন, আর সেই গুলিয়ে ফেলার দাম পড়ে টাকায়। কাগজের যাত্রাটা আসলে তিনটি আলাদা স্তরে চলে:</p>
+
+        <p className={pc}><b className="text-white">স্তর এক — অনুবাদ।</b> কাগজের বাংলা লেখাটা ইংরেজিতে রূপান্তর। এটা ভাষার কাজ। এর গুণ মাপা হয় একটাই মাপকাঠিতে: মূল কাগজের প্রতিটি তথ্য — নাম, তারিখ, নম্বর, সিল, মার্জিন-নোট — অনুবাদে আছে কি না, আর অর্থ বদলে যায়নি কি না।</p>
+
+        <p className={pc}><b className="text-white">স্তর দুই — ঘোষণা (certification)।</b> অনুবাদক কাগজে লিখে দিচ্ছেন: এই অনুবাদ নির্ভুল, আমি এটি করতে যোগ্য, আজকের তারিখ, আমার নাম-সই-যোগাযোগ। এটাই বিদেশি দপ্তরগুলোর ভাষায় "certified translation"-এর মূল অংশ। এটা একটা <b className="text-white">বিবৃতি</b>, কোনো সরকারি অফিসের সিল নয়।</p>
+
+        <p className={pc}><b className="text-white">স্তর তিন — সত্যায়ন (authentication)।</b> কোনো ক্ষমতাপ্রাপ্ত ব্যক্তি বা দপ্তর কাগজের গায়ে নিজের সিল দিয়ে বলছেন: এই কাগজ/সই আমি যাচাই করেছি। বাংলাদেশে এটা দুই রকম — নোটারি পাবলিকের সিল, আর পররাষ্ট্র মন্ত্রণালয়ের অ্যাপোস্টাইল। বিদেশে আরেক রকমও আছে — দূতাবাসের লিগ্যালাইজেশন, যদিও বাংলাদেশের ক্ষেত্রে ইতালির মতো দেশগুলো এখন অ্যাপোস্টাইলেই চলছে।</p>
+
+        <p className={pc}>তিনটি স্তর আলাদা হওয়ার ব্যবহারিক অর্থ হলো: <b className="text-white">দপ্তর যখন "certified translation" চায়, তারা সাধারণত স্তর দুই চাইছে — স্তর তিন নয়।</b> কিন্তু বাংলাদেশে কাগজটাকে আরও উপরে নিতে হলে (অ্যাপোস্টাইল) স্তর তিন লাগবে, আর সেখানে নোটারি প্রথম ধাপ। এই দুটো আলাদা জিনিস, আর এই লেখার বাকি অংশটা মূলত এই পার্থক্যের ব্যাখ্যা।</p>
+
+        <h2 className={h2c}>বাংলাদেশের আইনে নোটারি অনুবাদ নিয়ে কী লেখা আছে</h2>
+
+        <p className={pc}>এখানে একটা জিনিস অনেকে জানেন না, আর জানলে অনেক বিভ্রান্তি কমে যেত। বাংলাদেশের <b className="text-white">The Notaries Ordinance, 1961</b>-এর ৮ ধারায় একজন নোটারির ক্ষমতার তালিকা আছে। সেই তালিকার (h) উপ-ধারায় হুবহু লেখা:</p>
+
+        <div className={card}>
+          <p className="text-slate-200 italic text-[15px] leading-relaxed">"translate, and verify the translation of, any document from one language into another;"</p>
+        </div>
+
+        <p className={pc}>অর্থাৎ বাংলাদেশের আইনে নোটারি পাবলিক <b className="text-white">নিজে অনুবাদ করতে পারেন, আর অনুবাদের সত্যতাও যাচাই করতে পারেন</b> — এটা তাঁর আইনি ক্ষমতার মধ্যেই আছে। একই ধারার (a) উপ-ধারায় আছে —</p>
+
+        <div className={card}>
+          <p className="text-slate-200 italic text-[15px] leading-relaxed">"verify, authenticate, certify or attest the execution of any instrument;"</p>
+        </div>
+
+        <p className={pc}>আর ৮ ধারার শেষ উপ-ধারায় একটা শর্ত আছে যা প্রায় সবাই এড়িয়ে যায়:</p>
+
+        <div className={card}>
+          <p className="text-slate-200 italic text-[15px] leading-relaxed">"No act specified in sub-section (1) shall be deemed to be a notarial act except when it is done by a notary under his signature and official seal."</p>
+        </div>
+
+        <p className={pc}>মানে — সিল আর সই ছাড়া ওই কাজটা "নোটারিয়াল অ্যাক্ট" হিসেবে গণ্য হয় না। কাগজে শুধু একটা স্ট্যাম্পের ছাপ থাকলে আর নোটারির সই না থাকলে, সেই কাগজ নোটারি-সত্যায়িত নয়।</p>
+
+        <p className={pc}>আর ৯ ধারায় আছে —</p>
+
+        <div className={card}>
+          <p className="text-slate-200 italic text-[15px] leading-relaxed">"no person shall practise as a notary or do any notarial act under the official seal of a notary unless he holds a certificate of practice in force issued to him under section 5"</p>
+        </div>
+
+        <p className={pc}>এর মানে বাজারচলতি ভাষায়: যিনি "নোটারি" নামে সিল দিচ্ছেন, তাঁর নামে একটি বৈধ <b className="text-white">সার্টিফিকেট অব প্র্যাকটিস</b> থাকতে হবে। এটা জিজ্ঞেস করা দোষের কিছু নয় — এটা আপনার কাগজের ভরসার ভিত্তি।</p>
+
+        <p className={pc}>এই তিনটি ধারা একসাথে পড়লে একটা পরিষ্কার ছবি আসে: <b className="text-white">নোটারি অনুবাদ করার ক্ষমতা রাখেন, আর নোটারির কাজ বৈধ হতে হলে সই ও সিল দুটোই লাগে।</b> কিন্তু এখান থেকে যে উপসংহারটা অনেকে টানেন — "তাহলে সব অনুবাদ নোটারি করাতে হবে" — সেটা এই ধারা থেকে আসে না। আইন বলছে নোটারি <b className="text-white">করতে পারেন</b>, দপ্তর বলছে নোটারি <b className="text-white">লাগবে</b> — এই দুইটা আলাদা কথা। আর দপ্তর ঠিক করে, আইন মাত্র একটা ক্ষমতা দেয়।</p>
+
+        <h2 className={h2c}>তাহলে নোটারির কথা কোথা থেকে এল</h2>
+
+        <p className={pc}>দ্বিতীয় প্রশ্নটা স্বাভাবিক: যদি বিদেশি দপ্তরের শর্তে নোটারির উল্লেখ নেই, তাহলে এত মানুষ নোটারির কাছে যায় কেন?</p>
+
+        <p className={pc}>উত্তরটা দুই ভাগে।</p>
+
+        <p className={pc}><b className="text-white">এক — অ্যাপোস্টাইলের চেইন।</b> বাংলাদেশে কোনো কাগজে পররাষ্ট্র মন্ত্রণালয়ের অ্যাপোস্টাইল লাগলে, কাগজটাকে আগে তার নিজের চেইন দিয়ে যেতে হয়। পররাষ্ট্র মন্ত্রণালয়ের <b className="text-white">Chain of Legalization</b> তালিকায় ৩২ ধরনের কাগজের জন্য তিনটি ঘর লেখা আছে: প্রথম যাচাইকারী কর্তৃপক্ষ, নিয়ন্ত্রণকারী মন্ত্রণালয়, আর শেষে MOFA। সেই তালিকার ১৬ নম্বর সারিতে হুবহু লেখা:</p>
+
+        <div className={card}>
+          <p className="text-slate-200 italic text-[15px] leading-relaxed">"16. | Translated documents (all except Arabic) | Notary | Law Ministry | MOFA"</p>
+        </div>
+
+        <p className={pc}>১৭ নম্বর সারিতে আরবি অনুবাদের জন্য: "Notary + Islamic foundation"। তালিকার নিচে আলাদা করে লেখা: "* All documents require MOFA attestation"।</p>
+
+        <p className={pc}>অর্থাৎ — <b className="text-white">যে অনূদিত কাগজে অ্যাপোস্টাইল লাগবে, তার প্রথম ধাপই নোটারি।</b> নোটারি এখানে অনুবাদকে "সার্টিফায়েড" বানাচ্ছেন না; তিনি চেইনের প্রথম সিলটা দিচ্ছেন।</p>
+
+        <p className={pc}><b className="text-white">দুই — বাজারের অভ্যাস।</b> অনেক দপ্তর, ব্যাংক বা এজেন্সি অভ্যাসবশত "নোটারি করা" কাগজ চায়, কারণ সিল দেখতে ভালো লাগে। এটা নিয়ম নয়, অভ্যাস। আর অভ্যাসের ভিত্তিতে টাকা খরচ করার আগে একটা প্রশ্ন করার অধিকার আপনার আছে: "কোন নিয়মে?" — লিখিত শর্তে যদি নোটারির কথা না থাকে, তাহলে সেটা দপ্তরের নিজের চাওয়া, সেটাও জানার অধিকার আছে।</p>
+
+        <h2 className={h2c}>নোটারি কখন সত্যিই দরকার — চারটি অবস্থা</h2>
+
+        <p className={pc}>এখন সবচেয়ে ব্যবহারিক অংশ। নিচের চারটি অবস্থার বাইরে নোটারি সাধারণত <b className="text-white">অতিরিক্ত</b>:</p>
+
+        <p className={pc}><b className="text-white">এক · কাগজে অ্যাপোস্টাইল লাগবে।</b> পররাষ্ট্র মন্ত্রণালয়ের তালিকা অনুযায়ী অনূদিত কাগজের চেইন শুরু হয় নোটারি দিয়ে, তারপর আইন মন্ত্রণালয়, তারপর MOFA। এটা সবচেয়ে স্পষ্ট দরকার — এখানে নোটারি বাদ দিলে চেইন এগোবে না। অ্যাপোস্টাইলের ধাপগুলো কীভাবে চলে, সেটা <Lnk go={go} to="/e-apostille-kivabe-korben">/e-apostille-kivabe-korben</Lnk>-এ ধরে ধরে লেখা আছে।</p>
+
+        <p className={pc}><b className="text-white">দুই · যে দপ্তর শপথনামা (affidavit) চায়।</b> কানাডার শর্তে "an affidavit from the person who completed the translation" লেখা আছে। অ্যাফিডেভিট মানে শপথনামা — অর্থাৎ এটি কেবল লিখে দিলেই হয় না, শপথ করানোর ক্ষমতা আছে এমন একজনের সামনে দিতে হয়। বাংলাদেশে শপথ নেওয়ানোর ক্ষমতা আছে এমন কারও সামনে সেটা সম্পন্ন হবে; কানাডার বাইরে থেকে জমা দিলে ঠিক কে সেই শপথ নেবেন, সেটা নির্ভর করে স্থানীয় নিয়ম ও IRCC-র নির্দেশনার উপর — দপ্তরভেদে শর্ত ভিন্ন হতে পারে, তাই লিখিত জেনে নেওয়াই ভালো।</p>
+
+        <p className={pc}><b className="text-white">তিন · যে দপ্তর নিজেই "নোটারাইজড ট্রান্সলেশন" লিখে চায়।</b> কিছু দপ্তর (বিশেষত কিছু দূতাবাস ও ব্যাংক) নিজের চেকলিস্টে সরাসরি নোটারি-সত্যায়িত অনুবাদ লেখে। এটা তাদের অধিকার। কিন্তু সেটা তাদের <b className="text-white">নিজের</b> চেকলিস্টে লেখা থাকতে হবে — অন্যের মুখে শুনে নয়। চেকলিস্টটা চেয়ে নিন, বা তাদের ওয়েবসাইটে শব্দটা খুঁজুন।</p>
+
+        <p className={pc}><b className="text-white">চার · কাগজটা নিজেই একটি দলিল, যার কার্যকারিতা সিলের উপর নির্ভর করে।</b> পাওয়ার অব অ্যাটর্নি, হলফনামা, চুক্তিপত্র — এ ধরনের দলিলের ক্ষেত্রে নোটারি প্রায়ই দলিলের অংশ হিসেবেই লাগে, অনুবাদ আলাদা করে। এখানে নোটারি অনুবাদের জন্য নয়, দলিলের জন্য।</p>
+
+        <p className={pc}>এই চারটির বাইরে — অর্থাৎ শুধু "দপ্তর ইংরেজি অনুবাদ চাইছে" — নোটারি সাধারণত লাগে না।</p>
+
+        <h2 className={h2c}>নোটারি কখন অতিরিক্ত — এবং এটা কীভাবে বুঝবেন</h2>
+
+        <p className={pc}>এই অংশটা লিখতে গিয়ে একটা সতর্কতা দরকার: "নোটারি কখনোই লাগে না" — এমন কথা বলা ভুল হবে, কারণ উপরের চারটি অবস্থা সত্যিই আছে। কিন্তু উল্টো দিকটাও সত্যি: <b className="text-white">যে দপ্তরের শর্তে নোটারির নাম নেই, সেখানে নোটারি টাকা আর সময় দুটোই নষ্ট।</b></p>
+
+        <p className={pc}>প্রমাণ হিসেবে দুটো জায়গা দেখা যায়।</p>
+
+        <p className={pc}><b className="text-white">যুক্তরাষ্ট্রের ইমিগ্র্যান্ট ভিসার Civil Documents পেজে</b> অনুবাদের শর্ত হিসেবে চাওয়া হয়েছে শুধু অনুবাদকের সই করা ঘোষণা (উদ্ধৃতি উপরে) — ওই শর্তের তালিকায় নোটারির কোনো দাবি নেই।</p>
+
+        <p className={pc}><b className="text-white">যুক্তরাজ্যের ভিজিট ভিসার গাইডে</b> আরও সরাসরি একটা লাইন আছে। গাইডের ১৩ নম্বর অংশের শিরোনাম "Documents you should not use as evidence" — অর্থাৎ যে কাগজগুলো প্রমাণ হিসেবে ব্যবহার করা উচিত নয়। সেই তালিকায় "notarial certificates" লেখা আছে।</p>
+
+        <p className={pc}>এই লাইনটা পড়ে দুটো ভুল করা যায়, তাই স্পষ্ট করে বলি। এক — এটা <b className="text-white">ভিজিট ভিসার</b> গাইড, সব ভিসার জন্য নয়। দুই — এটা বলছে না যে নোটারি করা কাগজ জাল বা অগ্রহণযোগ্য; এটা বলছে যে একটি নোটারিয়াল সার্টিফিকেট <b className="text-white">মূল কাগজের বিকল্প নয়</b> — অর্থাৎ সিল থাকলেই কাগজটা ভালো প্রমাণ হয়ে যায় না, প্রমাণ হলো মূল কাগজটা নিজে। যুক্তরাজ্যেরই অনুবাদ-শর্তে নোটারির কোনো দাবি নেই — চাওয়া হয়েছে অনুবাদকের ঘোষণা।</p>
+
+        <p className={pc}><b className="text-white">অস্ট্রেলিয়ার</b> শর্তে নোটারি নেই; আছে NAATI-স্বীকৃতি (অস্ট্রেলিয়ার ভেতরে) আর মূল কাগজসহ অনুবাদ জমা দেওয়া।</p>
+
+        <p className={pc}>এই তিনটি মিলিয়ে ব্যবহারিক নিয়মটা দাঁড়ায়: <b className="text-white">আপনার দপ্তরের চেকলিস্টে "notarised" বা "notary" শব্দটা খুঁজুন। না থাকলে জিজ্ঞেস করুন — লিখিতভাবে।</b> যদি উত্তর আসে "লাগবে না", তাহলে টাকাটা বাঁচল। যদি আসে "লাগবে", তাহলে জিজ্ঞেস করুন কোন নিয়মে — কারণ উত্তরটা লিখিত থাকলে সেটাই আপনার সুরক্ষা।</p>
+
+        <h2 className={h2c}>অনূদিত কাগজে অ্যাপোস্টাইল: চেইনটা হুবহু</h2>
+
+        <p className={pc}>যদি আপনার ফাইলে অনূদিত কাগজে অ্যাপোস্টাইল লাগে, তাহলে ক্রমটা নিয়ে কোনো অনুমান দরকার নেই — পররাষ্ট্র মন্ত্রণালয়ের তালিকাই বলে দিচ্ছে। ১৬ নম্বর সারি মিলিয়ে চেইনটা দাঁড়ায়:</p>
+
+        <p className={pc}><b className="text-white">ধাপ এক — নোটারি।</b> অনূদিত কাগজ নোটারি পাবলিকের কাছে যাবে; তিনি সই ও সিল দিয়ে সত্যায়ন করবেন (অর্ডিন্যান্সের ৮(২) ধারা অনুযায়ী সই আর সিল — দুটোই লাগে)।</p>
+
+        <p className={pc}><b className="text-white">ধাপ দুই — আইন মন্ত্রণালয়।</b> তালিকার দ্বিতীয় ঘরে "Law Ministry"। অর্থাৎ নোটারির সিলটা আইন মন্ত্রণালয়ে যাচাই হবে।</p>
+
+        <p className={pc}><b className="text-white">ধাপ তিন — পররাষ্ট্র মন্ত্রণালয় (MOFA)।</b> তালিকার তৃতীয় ঘর MOFA; এখানেই অ্যাপোস্টাইল ইস্যু হয়। আরবি থেকে অনুবাদ হলে ১৭ নম্বর সারি অনুযায়ী ইসলামিক ফাউন্ডেশনও চেইনে যুক্ত হবে।</p>
+
+        <p className={pc}>এখানে কয়েকটা ব্যবহারিক কথা।</p>
+
+        <p className={pc}><b className="text-white">এক — ক্রম উল্টালে কাগজ ফিরে আসবে।</b> আইন মন্ত্রণালয়ের সিল ছাড়া MOFA অ্যাপোস্টাইল দেবে না; নোটারির সিল ছাড়া আইন মন্ত্রণালয় এগোবে না। তাই "দপ্তরে গিয়ে সরাসরি অ্যাপোস্টাইল করিয়ে আনব" — এই ভাবনা কাজ করবে না।</p>
+
+        <p className={pc}><b className="text-white">দুই — অ্যাপোস্টাইল মানে "সব দেশে চলবে" নয়।</b> MOFA-র নিজের e-Apostille পেজেই লেখা আছে — সিস্টেম কার্যকর হলেও কিছু দেশ আপত্তি তুলেছে, যার মধ্যে ফ্রান্স, জার্মানি ও নেদারল্যান্ডসের নাম আছে; আর বাংলাদেশ বিস্তৃত আন্তর্জাতিক গ্রহণযোগ্যতার জন্য কাজ চালিয়ে যাচ্ছে, বিশেষত বিবাহ সনদের ক্ষেত্রে। তাই অন্য দেশে কাগজ নিলে সেই দেশের দূতাবাসের নিয়ম আগে দেখে নিন।</p>
+
+        <p className={pc}><b className="text-white">তিন — সময়।</b> একই পেজে প্রক্রিয়ার সময় হিসেবে "Process completed within five days" লেখা আছে, আর অ্যাপোস্টাইল সার্টিফিকেটে একটি ইউনিক QR কোড থাকে। QR স্ক্যান করে যাচাইয়ের পথটা MOFA-র Verification Guide-এ লেখা — QR স্ক্যান করলে বোঝা যায় কাগজটা MOFA সত্যায়ন করেছে কি না, আর সেই QR দিয়ে কোন কোন কাগজ সত্যায়িত হয়েছে।</p>
+
+        <h2 className={h2c}>দেশভেদে শর্ত আলাদা: পাঁচ দপ্তরের তুলনা</h2>
+
+        <p className={pc}>নিচের তালিকাটা এই লেখার সারমর্ম। প্রতিটি ঘর অফিসিয়াল সোর্স থেকে।</p>
+
+        <div className="space-y-2 mb-3">
+          <div className={card}>
+            <p className="text-white font-black text-[14px]">যুক্তরাষ্ট্র — NVC (ইমিগ্র্যান্ট ভিসা)</p>
+            <p className="text-slate-300 text-[13px] mt-1 leading-relaxed"><b className="text-amber-400">মূল শর্ত:</b> অনুবাদকের সই করা ঘোষণা: অনুবাদ নির্ভুল, অনুবাদক যোগ্য<br /><b className="text-amber-400">নোটারি চায়?</b> শর্তে নেই<br /><b className="text-amber-400">মূল কাগজ লাগে?</b> হ্যাঁ, কাগজের কপি</p>
+          </div>
+          <div className={card}>
+            <p className="text-white font-black text-[14px]">যুক্তরাষ্ট্র — USCIS</p>
+            <p className="text-slate-300 text-[13px] mt-1 leading-relaxed"><b className="text-amber-400">মূল শর্ত:</b> অনুবাদকের সার্টিফিকেশন: সম্পূর্ণ ও নির্ভুল, এবং অনুবাদ করার যোগ্যতা<br /><b className="text-amber-400">নোটারি চায়?</b> শর্তে নেই<br /><b className="text-amber-400">মূল কাগজ লাগে?</b> হ্যাঁ</p>
+          </div>
+          <div className={card}>
+            <p className="text-white font-black text-[14px]">যুক্তরাজ্য (ভিজিট ভিসা গাইড)</p>
+            <p className="text-slate-300 text-[13px] mt-1 leading-relaxed"><b className="text-amber-400">মূল শর্ত:</b> পূর্ণ অনুবাদ, হোম অফিস নিজে যাচাই করতে পারে; অনুবাদকের নাম, সই, তারিখ, যোগাযোগ<br /><b className="text-amber-400">নোটারি চায়?</b> শর্তে নেই (বরং "notarial certificates" অগ্রহণযোগ্য প্রমাণের তালিকায়)<br /><b className="text-amber-400">মূল কাগজ লাগে?</b> হ্যাঁ, মূল বা ডিজিটাল ছবি</p>
+          </div>
+          <div className={card}>
+            <p className="text-white font-black text-[14px]">কানাডা — IRCC</p>
+            <p className="text-slate-300 text-[13px] mt-1 leading-relaxed"><b className="text-amber-400">মূল শর্ত:</b> অনুবাদ + অনুবাদকের অ্যাফিডেভিট + মূল কাগজের সত্যায়িত ফটোকপি<br /><b className="text-amber-400">নোটারি চায়?</b> অ্যাফিডেভিটের কারণে শপথ করানোর ধাপ আসে<br /><b className="text-amber-400">মূল কাগজ লাগে?</b> হ্যাঁ, সত্যায়িত ফটোকপি</p>
+          </div>
+          <div className={card}>
+            <p className="text-white font-black text-[14px]">অস্ট্রেলিয়া — হোম অ্যাফেয়ার্স</p>
+            <p className="text-slate-300 text-[13px] mt-1 leading-relaxed"><b className="text-amber-400">মূল শর্ত:</b> ইংরেজি অনুবাদ; অস্ট্রেলিয়ার ভেতরে NAATI-স্বীকৃত অনুবাদক; মূল + অনুবাদ দুটোই<br /><b className="text-amber-400">নোটারি চায়?</b> শর্তে নেই<br /><b className="text-amber-400">মূল কাগজ লাগে?</b> হ্যাঁ, দুটোই</p>
+          </div>
+          <div className={card}>
+            <p className="text-white font-black text-[14px]">ঢাকায় ইতালি দূতাবাস</p>
+            <p className="text-slate-300 text-[13px] mt-1 leading-relaxed"><b className="text-amber-400">মূল শর্ত:</b> "Official Authorized Translators" তালিকা; ২০২৫ সালের জুন থেকে কাগজে অ্যাপোস্টাইল<br /><b className="text-amber-400">নোটারি চায়?</b> নিজের চেইন অনুযায়ী (নোটারি → আইন মন্ত্রণালয় → MOFA)<br /><b className="text-amber-400">মূল কাগজ লাগে?</b> প্রযোজ্য</p>
+          </div>
+        </div>
+
+        <p className={pc}>তালিকার সবচেয়ে গুরুত্বপূর্ণ সারি হলো যুক্তরাজ্যের — কারণ সেখানে "নোটারি" শব্দটা একটা <b className="text-white">সতর্কতামূলক তালিকায়</b> আছে, শর্তের তালিকায় নয়। আর সবচেয়ে জটিল সারি হলো কানাডার — কারণ একমাত্র সেখানেই শপথনামার কথা সরাসরি আসছে।</p>
+
+        <h2 className={h2c}>ইতালির বেলায় বাড়তি একটা ধাপ: দূতাবাসের নিজের অনুবাদকের তালিকা</h2>
+
+        <p className={pc}>ইতালি যাওয়ার ফাইলে অনুবাদ নিয়ে একটা আলাদা প্রশ্ন থাকে, কারণ ঢাকার ইতালি দূতাবাস নিজের ওয়েবসাইটে <b className="text-white">"Official Authorized Translators"</b> নামে একটি তালিকা প্রকাশ করে রেখেছে। সেখানে প্রতিষ্ঠান ও ব্যক্তির নাম দেওয়া আছে — অর্থাৎ এই দূতাবাসের কাছে জমা দেওয়ার ক্ষেত্রে "কে অনুবাদ করছে" প্রশ্নটার একটি প্রকাশিত উত্তর আছে।</p>
+
+        <p className={pc}>একই পেজে দুইটা আরও তথ্য আছে যা এই আলোচনার সাথে সরাসরি যুক্ত।</p>
+
+        <p className={pc}><b className="text-white">এক — অ্যাপোস্টাইল।</b> দূতাবাসের পেজে হুবহু লেখা:</p>
+
+        <div className={card}>
+          <p className="text-slate-200 italic text-[15px] leading-relaxed">"From June 2025, public documents of Bangladesh do not need to be legalized at the Consular Office of the Embassy of Italy in Dhaka, but they need to receive the apostille from the Ministry of Foreign Affairs of Bangladesh through the MyGov web portal."</p>
+        </div>
+
+        <p className={pc}>সহজ বাংলায়: ২০২৫ সালের জুন থেকে বাংলাদেশের পাবলিক ডকুমেন্টে ঢাকার ইতালি দূতাবাসে লিগ্যালাইজেশন করাতে হয় না; পররাষ্ট্র মন্ত্রণালয়ের অ্যাপোস্টাইল নিতে হয়, MyGov-এর মাধ্যমে। আর একই পেজে লেখা আছে লিগ্যালাইজেশন-সংক্রান্ত সব কাজ VFS-এর মাধ্যমে জমা দিতে হয়।</p>
+
+        <p className={pc}><b className="text-white">দুই — নকলের পরিণতি।</b> একই পেজে কর্তৃপক্ষ স্পষ্ট করে দিয়েছে — কাগজ, সই বা সিল নকল করা একটি অপরাধ, যা আইনে বিচারযোগ্য। যারা "সিল মিলিয়ে দেব" বলে, তাদের প্রশ্নের উত্তর ওই এক লাইনেই আছে।</p>
+
+        <p className={pc}>তাহলে ইতালির ক্ষেত্রে অনুবাদের সিদ্ধান্তটা দুই ধাপে: <b className="text-white">কে অনুবাদ করবে</b> (দূতাবাসের প্রকাশিত তালিকা দেখে), আর <b className="text-white">কাগজটাকে কোথায় নিতে হবে</b> (লিগ্যালাইজেশন নয়, অ্যাপোস্টাইল)। ইতালি যাওয়ার ফাইলে কোন কাগজে কী সত্যায়ন লাগে, তার আলাদা লেখা আছে <Lnk go={go} to="/country/italy">/country/italy</Lnk>-তে।</p>
+
+        <h2 className={h2c}>"নিজে অনুবাদ করলে চলবে?" — এই প্রশ্নের সৎ উত্তর</h2>
+
+        <p className={pc}>এই প্রশ্নটা সবচেয়ে বেশি আসে, আর সবচেয়ে বেশি ভুল উত্তর দেওয়া হয়। তাই উত্তরটা তিন ভাগে।</p>
+
+        <p className={pc}><b className="text-white">প্রথম — শর্তটা কী চাইছে, সেটা দেখুন।</b> উপরের সব দপ্তরে শর্তটা একই ধরনের: একজন মানুষ ঘোষণা দিচ্ছেন যে অনুবাদটা নির্ভুল, আর তিনি এটি করতে যোগ্য। শর্তটা "কে অনুবাদ করল" নিয়ে নয়, "কে ঘোষণা দিল" নিয়ে — অন্তত এই পাঁচটি দপ্তরের প্রকাশিত পাঠে।</p>
+
+        <p className={pc}><b className="text-white">দ্বিতীয় — কিন্তু বাস্তবে একটা সীমা আছে।</b> কোনো কোনো দপ্তরে আবেদনকারী নিজে বা পরিবারের সদস্য অনুবাদ করলে সেটা গ্রহণ করা হয় না — এই ধরনের কথা বাণিজ্যিক অনুবাদ-সাইটগুলোতে বহুল প্রচলিত, কিন্তু আমরা কোনো অফিসিয়াল পেজে সেটা হুবহু পড়তে পারিনি। কানাডার IRCC-র নির্দেশনায় আলাদা গাইডে এমন শর্ত থাকতে পারে, কিন্তু আমাদের পড়া হেল্প সেন্টারের উত্তরে সেটা নেই। তাই এই জায়গায় আমরা নিয়ম বানাচ্ছি না — দপ্তরভেদে শর্ত ভিন্ন হতে পারে।</p>
+
+        <p className={pc}><b className="text-white">তৃতীয় — ব্যবহারিক ঝুঁকিটা অন্য জায়গায়।</b> ধরুন আপনি নিজে অনুবাদ করলেন আর ঘোষণাপত্রে সই দিলেন। তাহলে কাগজটা আপনার নিজের ঘোষণার উপর দাঁড়িয়ে আছে। পরে যদি দেখা যায় একটা সংখ্যা বা নামে ভুল আছে, তখন "অনুবাদক ভুল করেছেন" — এই কথাটা আর বলা যাবে না, কারণ অনুবাদক আপনি। বাইরের একজন অনুবাদকের ক্ষেত্রে এই তর্কটা অন্তত খোলা থাকে।</p>
+
+        <p className={pc}>তাই ব্যবহারিক পরামর্শটা সরল: <b className="text-white">যে দপ্তরে জমা দেবেন, তার শর্তটা লিখিতভাবে পড়ুন, আর নিজে/পরিবারের কেউ অনুবাদ করলে সেটা তাদের গ্রহণযোগ্য কি না — লিখে জিজ্ঞেস করুন।</b> মুখে পাওয়া উত্তর পরে কাজে লাগে না, লিখিতটা লাগে।</p>
+
+        <h2 className={h2c}>মেশিন অনুবাদ দিয়ে করলে কী হয়</h2>
+
+        <p className={pc}>এই প্রশ্নটাও প্রায়ই আসে, আর উত্তরটা শর্তের ভাষা থেকেই আসে।</p>
+
+        <p className={pc}>"certified translation"-এর কাঠামোতে একজন <b className="text-white">ঘোষণাদানকারী ব্যক্তি</b> থাকেন — যিনি বলছেন অনুবাদটা নির্ভুল, আর তিনি এটি করতে যোগ্য। একটা মেশিন আউটপুট নিজে কোনো ঘোষণা দিতে পারে না। যুক্তরাজ্যের শর্তে অনুবাদকের <b className="text-white">যোগাযোগের তথ্য</b> চাওয়া হয়েছে, কারণ হোম অফিস চাইলে স্বাধীনভাবে যাচাই করবে — মেশিন আউটপুটে সেই তথ্য থাকে না।</p>
+
+        <p className={pc}>তাহলে বাজারে যা হয়: কেউ মেশিনের আউটপুট নিয়ে নিজের সই দিয়ে ঘোষণাপত্র লেখেন। এটা তখন <b className="text-white">তাঁর</b> ঘোষণা হয়ে যায় — অর্থাৎ তিনি দায় নিচ্ছেন এমন একটা অনুবাদের, যা তিনি নিজে পড়ে যাচাই করেছেন কি না, সেটা কাগজ দেখে বোঝা যায় না। যেখানে নাম, তারিখ, রেজিস্ট্রি নম্বর আর মার্জিন-নোট অনুবাদ করতে হয় — সেখানে মেশিন অনুবাদ প্রায়ই ভুল করে, আর সেই ভুলটা অনুবাদকের দায় হয়ে দাঁড়ায়।</p>
+
+        <p className={pc}>ব্যবহারিক নিয়ম: মেশিন অনুবাদকে <b className="text-white">খসড়া</b> হিসেবে ব্যবহার করা যায়, চূড়ান্ত কাগজ হিসেবে নয়। আর চূড়ান্ত কাগজে যে-ই সই দিচ্ছেন, তাঁর কাছে মূল আর অনুবাদ পাশাপাশি রেখে মিলিয়ে দেখতে চাওয়ার অধিকার আপনার আছে।</p>
+
+        <h2 className={h2c}>অনুবাদে ভুল হলে আসলে কী হয়</h2>
+
+        <p className={pc}>এখানে ভয় দেখানোর দরকার নেই, আবার ঢেকে রাখারও নয়। তিনটি জিনিস ঘটে, আর তিনটিই সোর্সে লেখা আছে বা সোর্স থেকে সরাসরি আসে।</p>
+
+        <p className={pc}><b className="text-white">এক — ফাইল আটকে যায়, সময় যায়।</b> যুক্তরাষ্ট্রের Civil Documents পেজে হুবহু লেখা: "Failure to obtain all required documents will delay your case." অর্থাৎ কাগজে ঘাটতি থাকলে কেস দেরি হয়। ভিসার সিদ্ধান্ত আমাদের হাতে নেই, কিন্তু দেরিটা সময়সূচিতে ধরা পড়ে — টিকিট, ভর্তির তারিখ, চাকরির শুরুর তারিখ, সব।</p>
+
+        <p className={pc}><b className="text-white">দুই — অতিরিক্ত কাগজ চাওয়া হয়।</b> দপ্তর চাইলে চেকলিস্টের বাইরের কাগজও চাইতে পারে — এটা অনেক দপ্তরের প্রকাশিত গাইডে থাকে। অনুবাদে অমিল থাকলে সবচেয়ে সাধারণ প্রতিক্রিয়া হলো: সংশোধিত অনুবাদ, অথবা মূল কাগজের সত্যায়িত কপি, অথবা দুটোই।</p>
+
+        <p className={pc}><b className="text-white">তিন — সিদ্ধান্তটা অসম্পূর্ণ প্রমাণের উপর হয়ে যায়।</b> এটাই সবচেয়ে বাজে পরিণতি, কারণ এখানে কেউ আপনাকে "ভুল" বলেনি — শুধু আপনার দেওয়া প্রমাণটা দুর্বল থেকে গেল। আর দুর্বল প্রমাণের ফল কী হবে, সেটা কোনো ওয়েবসাইট বলতে পারে না। আমরা বলব না।</p>
+
+        <p className={pc}>একটা কথা মনে রাখা দরকার: <b className="text-white">অনুবাদে ভুল মানে প্রায়ই "ভুল ভাষা" নয়, "ভিন্ন তথ্য"।</b> নামের বানান বদলে যাওয়া, জন্মতারিখ একদিন সরে যাওয়া, টাকার অঙ্কে শূন্য কম-বেশি হওয়া, পিতার নামের ক্রম উল্টে যাওয়া — এগুলো ভাষার ভুল নয়, তথ্যের ভুল। আর তথ্যের ভুলই ফাইলে সবচেয়ে বেশি সমস্যা করে।</p>
+
+        <p className={pc}>ফাইল যদি ইতিমধ্যেই আটকে যায় — রিজেক্ট হয় বা অতিরিক্ত কাগজ চাওয়া হয় — তাহলে কী করবেন, সেটা <Lnk go={go} to="/visa-reject-hole-ki-korben">/visa-reject-hole-ki-korben</Lnk>-এ ধরে ধরে লেখা আছে।</p>
+
+        <h2 className={h2c}>নামের বানান: সবচেয়ে বেশি যে ভুলটা হয়</h2>
+
+        <p className={pc}>বাংলা নামের ইংরেজি বানান নিয়ে বাংলাদেশে কোনো একক প্রামাণ্য নিয়ম নেই। ফলে একই মানুষের নাম চার কাগজে চার রকম হয় — আর অনুবাদ সেই চার রকমকে ইংরেজিতেও চার রকম করে দেয়। এখানেই সবচেয়ে বেশি ফাইল আটকায়।</p>
+
+        <p className={pc}>যে জিনিসগুলো সবচেয়ে বেশি ভুল হয়:</p>
+
+        <p className={pc}><b className="text-white">"মোঃ" নিয়ে তিন রকম।</b> Md., Mohammad, Muhammad, Mohammed, Mohd. — সবই প্রচলিত। অনুবাদক যদি একটা লেখেন আর পাসপোর্টে আরেকটা থাকে, কাগজ দুই রকম বানান বহন করবে।</p>
+
+        <p className={pc}><b className="text-white">পিতার নামের ক্রম।</b> আমাদের কাগজপত্রে কখনো নাম, কখনো পদবি আগে আসে; ইংরেজিতে রূপান্তরের সময় ক্রম বদলে যায়। ফলাফল: একটি কাগজে "Rahim Uddin", আরেকটায় "Uddin Rahim"।</p>
+
+        <p className={pc}><b className="text-white">নামের অংশ বাদ পড়া।</b> তিন অংশের নামের মাঝের অংশ বা "বিন"/"বিনতে" ধরনের সংযোগ বাদ পড়া খুব সাধারণ।</p>
+
+        <p className={pc}><b className="text-white">নামের বানান "সংশোধন"।</b> অনুবাদক অনেক সময় "ঠিক" বানান লিখতে গিয়ে মূল কাগজের বানান বদলে দেন। এটা ভুল — অনুবাদকের কাজ মূল কাগজ যা বলছে সেটাই ইংরেজিতে বলা, নিজের পছন্দমতো সংশোধন নয়। মূল কাগজে বানান ভুল থাকলে সেটা সংশোধনের আলাদা পথ আছে, অনুবাদ দিয়ে সেটা ঢাকা যায় না।</p>
+
+        <p className={pc}>ব্যবহারিক নিয়মটা সরল: <b className="text-white">একটা কাগজকে ভিত্তি ধরুন — সাধারণত পাসপোর্ট — আর বাকি সব কাগজের বানান সেটার সাথে মিলিয়ে নিন।</b> মিলছে না যেখানে, সেখানে অনুবাদকের উপর ছেড়ে দেবেন না; আগে ঠিক করুন কোনটা আপনার আসল বানান। নাম-অমিল নিজে থেকে ঠিক হয় না, কাগজ বানিয়ে বা অনুবাদে "মিলিয়ে" দেওয়া যায় না।</p>
+
+        <h2 className={h2c}>তারিখ, সংখ্যা আর ঠিকানা: যে ভুলগুলো চোখে পড়ে না</h2>
+
+        <p className={pc}>নামের পরেই যেখানে ভুল হয় — তারিখ আর সংখ্যা। কারণ এখানে দুইটা আলাদা জিনিস একসাথে ঘটে: <b className="text-white">লিপি বদলায়</b> (বাংলা অঙ্ক → ইংরেজি অঙ্ক), আর <b className="text-white">ফরম্যাট বদলায়</b>।</p>
+
+        <p className={pc}><b className="text-white">তারিখের ক্রম।</b> বাংলাদেশে দিন/মাস/বছর প্রচলিত; যুক্তরাষ্ট্রে মাস/দিন/বছর। অনুবাদে ফরম্যাট বদলালে 03/04/1998 আর 04/03/1998 — দুটোই "ঠিক" দেখায়, কিন্তু একদিনের ফারাক হয়ে যায়। জন্মতারিখ একদিন সরলে সেটা ফাইলে ধরা পড়ে, আর ব্যাখ্যা চাইতে হয়।</p>
+
+        <p className={pc}><b className="text-white">বাংলা অঙ্ক।</b> NID বা জন্মসনদে তারিখ বাংলা অঙ্কে থাকলে অনুবাদে সেটা ইংরেজি অঙ্কে যাবে — আর সেখানে একটা অঙ্ক বদলে গেলে (৩ বনাম ৮, ৬ বনাম ৯) চোখে পড়ে না, কিন্তু তথ্য বদলে যায়।</p>
+
+        <p className={pc}><b className="text-white">রেজিস্ট্রি ও সনদ নম্বর।</b> জন্মসনের রেজিস্ট্রেশন নম্বর, NID নম্বর, পাসপোর্ট নম্বর — এগুলো হুবহু একই থাকতে হবে। সংখ্যায় ড্যাশ, স্পেস বা অগ্রণী শূন্য যোগ-বিয়োগ হলে দপ্তর মিলাতে পারে না।</p>
+
+        <p className={pc}><b className="text-white">ঠিকানা।</b> গ্রাম/ডাকঘর/উপজেলা/জেলা — এই ক্রমটা ইংরেজিতে লেখার সময় অনেকে বদলে ফেলেন, আবার "Post Office" বনাম "PO" ধরনের সংক্ষেপণ নিজের মতো করেন। ঠিকানার বানান পাসপোর্ট বা NID-তে যা আছে, সেটাই ধরে রাখা ভালো।</p>
+
+        <p className={pc}><b className="text-white">একটা ব্যবহারিক পরামর্শ:</b> অনুবাদ হাতে পাওয়ার পর একটা কাজ করুন — মূল কাগজ আর অনুবাদ পাশাপাশি রেখে শুধু <b className="text-white">সংখ্যাগুলো</b> মিলিয়ে দেখুন। নাম-তারিখ-নম্বর — তিনটে লাইনে চোখ বুলিয়ে গেলেই বেশিরভাগ ভুল ধরা পড়ে, আর তাতে সময় লাগে পাঁচ মিনিট।</p>
+
+        <h2 className={h2c}>সিল, সই আর হাতে লেখা নোট: কাগজের গায়ে যা অনূদিত হতে হয়</h2>
+
+        <p className={pc}>এখানেই "complete" শব্দটার মানে বোঝা যায়। USCIS-এর শর্তে "complete and accurate" চাওয়া হয়েছে; যুক্তরাজ্যে "full translation"। কিন্তু বাস্তবে বাংলাদেশি কাগজের অনেক তথ্য থাকে সিল, স্ট্যাম্প আর হাতে লেখা নোটে — আর সেগুলোই সবচেয়ে বেশি বাদ পড়ে।</p>
+
+        <p className={pc}>যে জিনিসগুলো অনুবাদে থাকা দরকার:</p>
+
+        <ul className="text-slate-300 text-[15px] space-y-2 mb-3">
+          <li className="flex gap-2"><CheckCircle2 className="w-4 h-4 text-emerald-400 mt-0.5 shrink-0" /> <span><b className="text-white">প্রতিটি সিল ও স্ট্যাম্পের লেখা।</b> সিল যদি শুধু ছাপ হয় আর লেখা পড়া না যায়, সেটাও উল্লেখ করা দরকার — "illegible seal" ধরনের নোট দিয়ে, নিজের মতো অনুমান করে নয়।</span></li>
+          <li className="flex gap-2"><CheckCircle2 className="w-4 h-4 text-emerald-400 mt-0.5 shrink-0" /> <span><b className="text-white">হাতে লেখা মার্জিন-নোট।</b> সংশোধনী, দাগ নম্বর, "সংশোধিত" ধরনের লেখা — এসব বাদ পড়লে কাগজের একাংশ অনূদিতই হয় না।</span></li>
+          <li className="flex gap-2"><CheckCircle2 className="w-4 h-4 text-emerald-400 mt-0.5 shrink-0" /> <span><b className="text-white">কাগজের পেছনের অংশ।</b> রিভার্স সাইডে সত্যায়নের সিল বা নোট থাকলে সেটাও অনুবাদে যেতে হবে।</span></li>
+          <li className="flex gap-2"><CheckCircle2 className="w-4 h-4 text-emerald-400 mt-0.5 shrink-0" /> <span><b className="text-white">পৃষ্ঠা সংখ্যা।</b> কাগজ একাধিক পৃষ্ঠার হলে "Page 1 of 3" ধরনের উল্লেখ থাকা ভালো — এতে বোঝা যায় অনুবাদ সম্পূর্ণ।</span></li>
+          <li className="flex gap-2"><CheckCircle2 className="w-4 h-4 text-emerald-400 mt-0.5 shrink-0" /> <span><b className="text-white">মূল কাগজের কপি।</b> কানাডায় "certified photocopy of the original document" চাওয়া হয়েছে; অস্ট্রেলিয়ায় "both the original document (non-English) and the translated document"। অর্থাৎ অনেক দপ্তরে অনুবাদ একা জমা দিলে চলে না — মূলটাও লাগে।</span></li>
+        </ul>
+
+        <p className={pc}>একটা ছোট কথা, কিন্তু বড় পার্থক্য করে: <b className="text-white">অনুবাদকের কাগজে মূল কাগজের সাথে মিলিয়ে পড়ার সুবিধা থাকা দরকার।</b> যদি অনুবাদে অনুচ্ছেদের ক্রম মূল কাগজের সাথে না মেলে, বা সনদের সংখ্যাগুলো কোথায় ছিল তা বোঝা না যায়, তাহলে যাচাইকারীর কাজ কঠিন হয় — আর কঠিন হলে কাগজ ফেরত আসার সম্ভাবনা বাড়ে।</p>
+
+        <h2 className={h2c}>প্রতিষ্ঠানের নামের ইংরেজি বানান কোথা থেকে নেবেন</h2>
+
+        <p className={pc}>শিক্ষা সনদ, ট্রান্সক্রিপ্ট বা অভিজ্ঞতার সনদে প্রতিষ্ঠানের নাম থাকে। এখানে অনুবাদককে অনুমান করতে দেবেন না।</p>
+
+        <p className={pc}><b className="text-white">প্রথম পছন্দ — প্রতিষ্ঠানের নিজের ইংরেজি নাম।</b> শিক্ষা বোর্ড, বিশ্ববিদ্যালয়, কলেজ, কোম্পানি — সবগুলোর একটি অফিসিয়াল ইংরেজি নাম থাকে, যা তাদের নিজের ওয়েবসাইট, সিল বা লেটারহেডে লেখা থাকে। অনুবাদে সেটাই ব্যবহার হওয়া উচিত, অনুবাদকের নিজের অনুবাদ নয়।</p>
+
+        <p className={pc}><b className="text-white">দ্বিতীয় — সনদে যা ছাপা আছে।</b> অনেক বাংলাদেশি সনদে ইংরেজি লেখাও ছাপা থাকে (বিশেষত ট্রান্সক্রিপ্টে)। সেখানে যা আছে সেটাই ধরে রাখা ভালো, নতুন করে বানানোর চেয়ে।</p>
+
+        <p className={pc}><b className="text-white">তৃতীয় — সংক্ষেপণ।</b> "Board of Intermediate and Secondary Education, Dhaka" — পুরো নাম না লিখে "BISE Dhaka" লিখলে অনেক দপ্তর চিনতে পারে না। পুরো নাম লিখুন, দরকার হলে বন্ধনীতে সংক্ষেপণ।</p>
+
+        <p className={pc}>এই জায়গায় একটা ছোট সতর্কতা: প্রতিষ্ঠানের নাম যদি অনুবাদে ভিন্ন হয়, কিন্তু সেটা আসলে একই প্রতিষ্ঠান, তাহলে ব্যাখ্যা দরকার হতে পারে — কিন্তু ব্যাখ্যাটা কাগজে লিখে দিলেই সমস্যা মেটে না। সবচেয়ে ভালো পথ হলো নামটা সঠিক সূত্র থেকে নেওয়া, প্রথম থেকেই।</p>
+
+        <h2 className={h2c}>কোন কাগজে অনুবাদ লাগে না — যে তালিকাটা টাকা বাঁচায়</h2>
+
+        <p className={pc}>এই অংশে সাবধানতা দরকার, কারণ "লাগে না" বলা সহজ, কিন্তু ভুল বলা ব্যয়বহুল। তাই তালিকাটা নিয়ম হিসেবে নয়, <b className="text-white">প্রশ্ন হিসেবে</b> দিচ্ছি — প্রতিটার উত্তর আপনার দপ্তরই দেবে, কিন্তু প্রশ্নটা আগে করতে হবে।</p>
+
+        <p className={pc}><b className="text-white">যে কাগজে ইংরেজি সংস্করণই সরকারি ভাবে ইস্যু হয়</b> — সেখানে অনুবাদ সাধারণত দরকার হয় না, কারণ মূল দপ্তরের ইংরেজি কপির গ্রহণযোগ্যতা অনুবাদের চেয়ে বেশি। জন্মসনদ, শিক্ষা সনদ/ট্রান্সক্রিপ্ট, ব্যাংক স্টেটমেন্ট — এগুলোর জন্য ইস্যুকারী দপ্তরে ইংরেজি চাওয়া যায় কি না, সেটা আগে জিজ্ঞেস করুন — দপ্তরভেদে শর্ত ভিন্ন হতে পারে।</p>
+
+        <p className={pc}><b className="text-white">যে কাগজ নিজেই ইংরেজিতে তৈরি</b> — ভিসা আবেদন ফরম, IELTS/ভাষা সনদ, UNIVERSITALY ধরনের রিসিপ্ট, বিমান টিকিট, বীমার কাগজ, ইন্টারন্যাশনাল ব্যাংকের স্টেটমেন্ট — এসব ইংরেজিতেই আসে, তাই অনুবাদের প্রশ্ন ওঠে না।</p>
+
+        <p className={pc}><b className="text-white">যে কাগজে দপ্তর সত্যায়ন চায় কিন্তু অনুবাদ চায় না</b> — এটাই সবচেয়ে বেশি ভুল বোঝাবুঝির জায়গা। সত্যায়ন (অ্যাপোস্টাইল) আর অনুবাদ দুটো আলাদা শর্ত। একটা চাওয়া মানে অন্যটাও চাওয়া — না।</p>
+
+        <p className={pc}><b className="text-white">যেখানে পুরো কাগজের দরকার নেই</b> — কিছু দপ্তর শুধু একটি তথ্য চায় (যেমন জন্মতারিখ), আর সেটা পাসপোর্টেই আছে। তখন পুরো জন্মসনদ অনুবাদ করানোর দরকারই পড়ে না।</p>
+
+        <p className={pc}>শেষ কথা: এই চারটি প্রশ্নের উত্তর <b className="text-white">আপনার দপ্তরের চেকলিস্টেই</b> থাকে, ইন্টারনেটে নয়। তাই সবচেয়ে সস্তা ধাপটা সবচেয়ে আগে করুন — চেকলিস্টটা নামিয়ে পড়ুন, আর যে শব্দটা খুঁজছেন সেটা খুঁজুন: "translation"।</p>
+
+        <h2 className={h2c}>ক্রম: কোনটা আগে অনুবাদ, কোনটা পরে সত্যায়ন</h2>
+
+        <p className={pc}>কাগজ বানানোর ক্রম ভুল করলে সবচেয়ে বেশি সময় নষ্ট হয়, কারণ একটা ধাপ শেষ না হলে পরের ধাপে যাওয়া যায় না। যে ক্রমটা উপরের সোর্সগুলো থেকে দাঁড়ায়:</p>
+
+        <p className={pc}><b className="text-white">ধাপ এক — দপ্তরের লিখিত শর্ত।</b> জমা দেওয়ার আগে চেকলিস্টটা হাতে নিন। এখানে তিনটে প্রশ্নের উত্তর খুঁজুন: অনুবাদ লাগে কি, নোটারি লাগে কি, অ্যাপোস্টাইল লাগে কি। তিনটের উত্তর আলাদা, আর তিনটেই চেকলিস্টে আলাদা জায়গায় থাকতে পারে।</p>
+
+        <p className={pc}><b className="text-white">ধাপ দুই — নাম আর তথ্য আগে ঠিক করুন।</b> অনুবাদের আগে পাসপোর্ট, NID, জন্মসনদ — কয়টা কাগজে নাম/তারিখ একই আছে, সেটা মিলিয়ে নিন। অনুবাদ সেই অমিলকে ইংরেজিতেও বহন করবে; অনুবাদ করে তারপর ঠিক করতে গেলে দুবার খরচ।</p>
+
+        <p className={pc}><b className="text-white">ধাপ তিন — মূল কাগজের সঠিক সংস্করণ।</b> অনেক কাগজের একাধিক সংস্করণ থাকে — রেজিস্ট্রি কপি, আদালতের সত্যায়িত কপি, ডুপ্লিকেট। কোনটা চাওয়া হচ্ছে, সেটা আগে ঠিক করুন। ভুল সংস্করণ অনুবাদ করালে টাকা দুবার যাবে।</p>
+
+        <p className={pc}><b className="text-white">ধাপ চার — অনুবাদ আর ঘোষণাপত্র।</b> অনুবাদ শেষে ঘোষণাপত্রে পাঁচটি জিনিস দেখুন: নির্ভুলতার ঘোষণা, অনুবাদকের যোগ্যতা, পূর্ণ নাম ও সই, তারিখ, যোগাযোগের তথ্য।</p>
+
+        <p className={pc}><b className="text-white">ধাপ পাঁচ — নোটারি, যদি লাগে।</b> দপ্তর চাইলে বা অ্যাপোস্টাইল লাগলে। অ্যাপোস্টাইলের ক্ষেত্রে ক্রম: নোটারি → আইন মন্ত্রণালয় → পররাষ্ট্র মন্ত্রণালয়।</p>
+
+        <p className={pc}><b className="text-white">ধাপ ছয় — অ্যাপোস্টাইল (লাগলে)।</b> MyGov-এর মাধ্যমে, MOFA-র e-Apostille সিস্টেমে। হাতে পাওয়ার পর QR স্ক্যান করে যাচাই করে নিন।</p>
+
+        <p className={pc}><b className="text-white">ধাপ সাত — মূল কাগজসহ ফাইল।</b> অনেক দপ্তরে অনুবাদ একা যথেষ্ট নয়; মূল কাগজ বা তার সত্যায়িত কপি সাথে দিতে হয়।</p>
+
+        <p className={pc}>এই ক্রমটা আমাদের ব্যাখ্যা — কোনো একটি দপ্তরের চেকলিস্ট "ধাপ" বলে কিছু দেয় না। কিন্তু প্রতিটি ধাপের ভেতরের নিয়ম অফিসিয়াল; সোর্স নিচে।</p>
+
+        <h2 className={h2c}>ফাইল জমা দেওয়ার আগে নয় ধাপের চেকলিস্ট</h2>
+
+        <p className={pc}>প্রিন্ট করে পাশে রাখার মতো একটা তালিকা:</p>
+
+        <p className={pc}><b className="text-white">১.</b> দপ্তরের চেকলিস্টে "translation" শব্দটা খুঁজে বের করেছি, আর সেটা কোন কাগজের জন্য লেখা, দেখেছি।<br /><b className="text-white">২.</b> চেকলিস্টে "notary"/"notarised" শব্দটা আছে কি না দেখেছি। না থাকলে লিখিতভাবে জিজ্ঞেস করেছি।<br /><b className="text-white">৩.</b> কাগজে অ্যাপোস্টাইল লাগবে কি না, সেটা আলাদা করে জেনেছি (এটা অনুবাদের শর্ত নয়, আলাদা শর্ত)।<br /><b className="text-white">৪.</b> সব কাগজে নামের বানান এক কি না — পাসপোর্টকে ভিত্তি ধরে মিলিয়েছি।<br /><b className="text-white">৫.</b> জন্মতারিখ, রেজিস্ট্রি নম্বর, NID নম্বর — সংখ্যাগুলো মূল আর অনুবাদে হুবহু এক কি না, লাইনে লাইনে মিলিয়েছি।<br /><b className="text-white">৬.</b> অনুবাদে সিল, স্ট্যাম্প, হাতে লেখা নোট — সব আছে কি না দেখেছি, পেছনের পৃষ্ঠাসহ।<br /><b className="text-white">৭.</b> ঘোষণাপত্রে পাঁচটি জিনিস আছে: নির্ভুলতা, যোগ্যতা, নাম-সই, তারিখ, যোগাযোগ।<br /><b className="text-white">৮.</b> অনুবাদের সাথে মূল কাগজ (বা সত্যায়িত কপি) দিয়েছি কি না দেখেছি।<br /><b className="text-white">৯.</b> ফাইলের বাকি কাগজগুলোর সাথে অনুবাদটার ভাষা, নাম আর তারিখ মিলছে কি না — শেষবার চোখ বুলিয়েছি।</p>
+
+        <p className={pc}>এই নয়টা ধাপের একটাও ভিসা পাওয়ার অঙ্গীকার নয়। এগুলো শুধু এইটুকু বলে: কাগজটা নিজের ভেতরে মিলছে। বাকি সিদ্ধান্ত দপ্তরের।</p>
+
+        <h2 className={h2c}>জাল সিল আর ভুয়া অনুবাদ: কীভাবে চেনা যায়</h2>
+
+        <p className={pc}>এই অংশটা লেখার একটাই নিয়ম: <b className="text-white">জাল কাগজ কীভাবে বানাতে হয়, সেটা এখানে নেই — আছে কীভাবে চিনতে হয়।</b></p>
+
+        <p className={pc}><b className="text-white">সিল দেখে থামবেন না।</b> অর্ডিন্যান্সের ৮(২) ধারায় লেখা আছে — সই আর সিল ছাড়া কোনো কাজ নোটারিয়াল অ্যাক্ট হিসেবে গণ্য হয় না। ব্যবহারিকভাবে এর উল্টোটাও কাজে লাগে: শুধু সিল আছে কিন্তু নোটারির সই নেই — এমন কাগজ নোটারি-সত্যায়িত নয়। আর ৯ ধারা অনুযায়ী বৈধভাবে নোটারি কাজ করতে <b className="text-white">সার্টিফিকেট অব প্র্যাকটিস</b> লাগে; সেটা আছে কি না জিজ্ঞেস করা আপনার অধিকার।</p>
+
+        <p className={pc}><b className="text-white">অ্যাপোস্টাইল হলে QR স্ক্যান করুন।</b> MOFA-র Verification Guide অনুযায়ী e-অ্যাপোস্টাইল সার্টিফিকেটে একটি ইউনিক QR কোড থাকে; স্ক্যান করে বোঝা যায় কাগজটা MOFA সত্যায়ন করেছে কি না, আর সেই QR দিয়ে কোন কোন কাগজ সত্যায়িত হয়েছে। অনলাইনে অ্যাপ্লিকেশন নম্বর দিয়েও যাচাই করা যায়। দুই মিনিটের কাজ, আর পুরো ফাইলের ভরসা এর উপরেই।</p>
+
+        <p className={pc}><b className="text-white">অনুবাদকের যোগাযোগের তথ্য যাচাই করুন।</b> যুক্তরাজ্যের শর্তে অনুবাদকের যোগাযোগের তথ্য চাওয়া হয়েছে যাতে অনুবাদটা স্বাধীনভাবে যাচাই করা যায়। তাই নাম-সই আছে কিন্তু কোথায় খুঁজে পাবেন কিছু নেই — এমন ঘোষণাপত্র দুর্বল।</p>
+
+        <p className={pc}><b className="text-white">নকলের পরিণতি আইনি।</b> ঢাকার ইতালি দূতাবাসের পেজে স্পষ্ট লেখা — কাগজ, সই বা সিল নকল করা অপরাধ, যা আইনে বিচারযোগ্য। এটা কোনো "ঝুঁকি" নয়, এটা আইন। যে কেউ "ভেতরে চেনা আছে, সিল মিলিয়ে দেব" বলে — তার কথার উত্তর এই এক লাইনেই।</p>
+
+        <p className={pc}>দালাল চেনার লক্ষণ আর টাকা দেওয়ার আগে কী যাচাই করবেন, সেটা <Lnk go={go} to="/dalal-chenar-upay">/dalal-chenar-upay</Lnk>-এ আছে। আর এজেন্সি বৈধ কি না, সেটা দেখার পথ <Lnk go={go} to="/agency-verify">/agency-verify</Lnk>-তে।</p>
+
+        <h2 className={h2c}>সাতটি ভুল, এক জায়গায়</h2>
+
+        <p className={pc}><b className="text-white">এক — "সব কাগজ নোটারি করাতে হবে।"</b> শর্তে নোটারি নেই এমন দপ্তরও আছে; আর নোটারি আছে বলেও অনুবাদ ঠিক হয়ে যায় না। আগে চেকলিস্ট, তারপর সিদ্ধান্ত।</p>
+
+        <p className={pc}><b className="text-white">দুই — "সার্টিফায়েড মানে নোটারির সিল।"</b> শর্তগুলো যা চায় তা অনুবাদকের লেখা ঘোষণা — নির্ভুলতা, যোগ্যতা, নাম-সই, তারিখ, যোগাযোগ। সিল আলাদা জিনিস।</p>
+
+        <p className={pc}><b className="text-white">তিন — "নিজে অনুবাদ করে সই দিলেই হবে।"</b> হতে পারে, নাও পারে — দপ্তরভেদে ভিন্ন। অনুমান নয়, লিখিত শর্ত দেখুন।</p>
+
+        <p className={pc}><b className="text-white">চার — "গুগলে অনুবাদ করে প্রিন্ট দিলেই চলে।"</b> ঘোষণাপত্রে যে-ই সই দিচ্ছেন, তিনি অনুবাদের নির্ভুলতার দায় নিচ্ছেন। মেশিন আউটপুট নিজে কোনো ঘোষণা দিতে পারে না।</p>
+
+        <p className={pc}><b className="text-white">পাঁচ — "নামের বানান ঠিক করে দিলাম, এখন মিলে গেছে।"</b> অনুবাদকের কাজ মূল কাগজ যা বলছে সেটাই ইংরেজিতে বলা। নিজের পছন্দে "সংশোধন" করলে কাগজ আর মূলের সাথে মিলবে না।</p>
+
+        <p className={pc}><b className="text-white">ছয় — "অনুবাদ করালাম, এখন অ্যাপোস্টাইল লাগবে না।"</b> দুইটা আলাদা শর্ত। দপ্তর অ্যাপোস্টাইল চাইলে অনুবাদ সেটার বিকল্প নয়; আর অ্যাপোস্টাইল চাইলে অনূদিত কাগজের চেইন শুরু হয় নোটারি দিয়ে।</p>
+
+        <p className={pc}><b className="text-white">সাত — "এজেন্সি সব করে দেবে, আমি শুধু সই করব।"</b> এজেন্সি সহায়তা করতে পারে, কিন্তু কাগজ আপনার নামে, আর যাচাইয়ের ভার আপনার। এজেন্সি বৈধ কি না, সেটা দেখার পথ আছে — <Lnk go={go} to="/agency-verify">/agency-verify</Lnk>; আর সরকারি অনুমোদিত এজেন্সির তালিকা <Lnk go={go} to="/government-licence-directory">/government-licence-directory</Lnk>-এ।</p>
+
+        <h2 className={h2c}>কাগজ অডিট: অনুবাদ ঠিক, কিন্তু ফাইল মিলছে না</h2>
+
+        <p className={pc}>একটা কথা শুনতে সহজ, কিন্তু বাস্তবে সবচেয়ে বেশি ফাইল আটকায়: <b className="text-white">অনুবাদ ঠিক থাকা আর ফাইল ঠিক থাকা এক জিনিস নয়।</b></p>
+
+        <p className={pc}>অনুবাদ ঠিক থাকতে পারে, ঘোষণাপত্রে পাঁচটি জিনিসও থাকতে পারে — তারপরও ফাইল জমা দেওয়ার সময় দেখা যায় পাসপোর্টে নাম "মোঃ রফিকুল ইসলাম", সনদে "রফিকুল ইসলাম"; জন্মতারিখ এক কাগজে বাংলা অঙ্কে, আরেকটায় ইংরেজি অঙ্কে একদিন সরে গেছে; ব্যাংক স্টেটমেন্টের ঠিকানা পাসপোর্টের সাথে মিলছে না; স্পনসরের নামে দুটো ভিন্ন বানান। এই অমিলগুলো কোনো অনুবাদ ঠিক করতে পারে না, নোটারিও না — এগুলো <b className="text-white">মিলিয়ে দেখতে হয়</b>।</p>
+
+        <p className={pc}>আমরা ভিসা দিই না, অনুবাদও করি না, সত্যায়নও করিয়ে দিই না। আমরা যা করি — আপনার হাতে থাকা কাগজগুলোর ঘরগুলো মিলিয়ে দেখি, আর যেখানে অমিল, সেখানে লাল দাগ দিই। যে ফাইল অনুবাদ আর সত্যায়নের কাজ শেষ করে জমা দেওয়ার আগে দাঁড়িয়ে আছে, তার জন্য এটুকুই দরকারি।</p>
+
+        <p className={pc}><b className="text-white">কাগজ অডিট — তিনটি প্যাকেজ:</b></p>
+
+        <div className="space-y-2 mb-3">
+          <div className={card}>
+            <p className="text-white font-black text-[14px]">রেগুলার</p>
+            <p className="text-slate-300 text-[13px] mt-1 leading-relaxed"><b className="text-amber-400">দাম:</b> ৳৫০০<br /><b className="text-amber-400">কী পাবেন:</b> কাগজের ঘরগুলো মিলিয়ে দেখা, যেখানে অমিল সেখানে লাল দাগ</p>
+          </div>
+          <div className={card}>
+            <p className="text-white font-black text-[14px]">এক্সপ্রেস</p>
+            <p className="text-slate-300 text-[13px] mt-1 leading-relaxed"><b className="text-amber-400">দাম:</b> ৳১,৫০০<br /><b className="text-amber-400">কী পাবেন:</b> অডিট + কী কী ঠিক করতে হবে তার ধাপে ধাপে তালিকা</p>
+          </div>
+          <div className={card}>
+            <p className="text-white font-black text-[14px]">এক্সপ্রেস রাশ</p>
+            <p className="text-slate-300 text-[13px] mt-1 leading-relaxed"><b className="text-amber-400">দাম:</b> ৳৩,০০০<br /><b className="text-amber-400">কী পাবেন:</b> অডিট + সংক্ষিপ্ত সময়ে ফলাফল, ফাইল জমা দেওয়ার আগে শেষ চেক</p>
+          </div>
+        </div>
+
+        <p className={pc}>প্যাকেজের বিস্তারিত <Lnk go={go} to="/packages">/packages</Lnk>-এ, কাগজ পাঠানোর পদ্ধতি <Lnk go={go} to="/visa-document-check">/visa-document-check</Lnk>-এ। কথা বলতে চাইলে <Lnk go={go} to="/contact">/contact</Lnk> — সেখানে কোনো ফোন নম্বর ছাপা নেই, ফর্মেই লিখে দিতে পারবেন।</p>
+
+        <p className={pc}>নোটারি আর সত্যায়নের প্রস্তুতি নিয়ে আলাদা লেখা আছে <Lnk go={go} to="/notary-fee">/notary-fee</Lnk>-তে। আর অ্যাপোস্টাইলের ধাপে ধাপে গাইড <Lnk go={go} to="/e-apostille-kivabe-korben">/e-apostille-kivabe-korben</Lnk>-এ।</p>
+
+        <h2 className={h2c}>সাধারণ প্রশ্ন</h2>
+        <div className="space-y-3">
+          <div className={card}>
+            <p className="text-white font-black text-[15px] mb-1">সার্টিফায়েড অনুবাদ মানেই কি নোটারি সত্যায়ন?</p>
+            <p className="text-slate-300 text-[14px] leading-relaxed">না। যুক্তরাষ্ট্রের পররাষ্ট্র দপ্তরের ইমিগ্র্যান্ট ভিসার শর্তে চাওয়া হয়েছে অনুবাদকের সই করা একটি ঘোষণা — অনুবাদটি নির্ভুল এবং অনুবাদক এটি করতে যোগ্য। যুক্তরাজ্যের গাইডে চারটি জিনিস: নির্ভুলতার ঘোষণা, অনুবাদের তারিখ, অনুবাদকের পূর্ণ নাম ও সই, যোগাযোগের তথ্য। কানাডার IRCC চায় অনুবাদ, অনুবাদকের অ্যাফিডেভিট আর মূল কাগজের সত্যায়িত ফটোকপি। নোটারি আলাদা কাজ — সেটা লাগে যখন দপ্তর নিজে চায়, বা কাগজে বাংলাদেশের পররাষ্ট্র মন্ত্রণালয়ের অ্যাপোস্টাইল লাগে (সেখানে অনূদিত কাগজের চেইন নোটারি দিয়ে শুরু, তারপর আইন মন্ত্রণালয়, তারপর MOFA)।</p>
+          </div>
+          <div className={card}>
+            <p className="text-white font-black text-[15px] mb-1">নিজে বা পরিবারের কেউ অনুবাদ করলে চলবে?</p>
+            <p className="text-slate-300 text-[14px] leading-relaxed">শর্তটা বেশিরভাগ দপ্তরে "কে অনুবাদ করল" নিয়ে নয়, "কে ঘোষণা দিল" নিয়ে — অর্থাৎ অনুবাদকের সই করা নির্ভুলতার ঘোষণা। কিন্তু কোনো কোনো দপ্তরে আবেদনকারী বা পরিবারের সদস্যের অনুবাদ গ্রহণ করা হয় না বলে বাণিজ্যিক সাইটগুলোতে লেখা থাকে; আমরা কোনো অফিসিয়াল পেজে সেটা হুবহু পড়তে পারিনি, তাই নিয়ম হিসেবে বলছি না। ব্যবহারিক পথ: যে দপ্তরে জমা দেবেন তার শর্ত লিখিতভাবে পড়ুন, আর নিজে অনুবাদ করলে সেটা গ্রহণযোগ্য কি না — লিখে জিজ্ঞেস করুন।</p>
+          </div>
+          <div className={card}>
+            <p className="text-white font-black text-[15px] mb-1">গুগল ট্রান্সলেটে অনুবাদ করে জমা দিলে কী হয়?</p>
+            <p className="text-slate-300 text-[14px] leading-relaxed">সার্টিফায়েড অনুবাদের কাঠামোতে একজন ঘোষণাদানকারী ব্যক্তি থাকেন, যিনি অনুবাদের নির্ভুলতার দায় নেন — মেশিন আউটপুট নিজে সেই ঘোষণা দিতে পারে না। যুক্তরাজ্যের শর্তে অনুবাদকের যোগাযোগের তথ্যও চাওয়া হয়েছে, কারণ হোম অফিস চাইলে অনুবাদটা স্বাধীনভাবে যাচাই করবে। নাম, তারিখ, রেজিস্ট্রি নম্বর আর সিলের লেখা অনুবাদে ভুল হলে সেটা ভাষার ভুল নয়, তথ্যের ভুল — আর ফাইলে সমস্যা তথ্যের ভুলেই হয়। মেশিন অনুবাদ খসড়া হিসেবে কাজে লাগতে পারে, চূড়ান্ত কাগজ হিসেবে নয়।</p>
+          </div>
+          <div className={card}>
+            <p className="text-white font-black text-[15px] mb-1">আগে অনুবাদ, না আগে নোটারি?</p>
+            <p className="text-slate-300 text-[14px] leading-relaxed">ক্রমটা নির্ভর করে কাগজটা কোথায় যাবে তার উপর। যদি শুধু সার্টিফায়েড অনুবাদ লাগে — তাহলে অনুবাদ, তার সাথে অনুবাদকের ঘোষণাপত্র; নোটারি এই ধাপে নেই। যদি কাগজে বাংলাদেশের পররাষ্ট্র মন্ত্রণালয়ের অ্যাপোস্টাইল লাগে — তাহলে পররাষ্ট্র মন্ত্রণালয়ের Chain of Legalization তালিকা অনুযায়ী ক্রম: অনুবাদ → নোটারি সত্যায়ন → আইন মন্ত্রণালয় → MOFA। আরবি থেকে অনূদিত কাগজের ক্ষেত্রে ওই তালিকায় নোটারির সাথে ইসলামিক ফাউন্ডেশনও আছে। ক্রম উল্টালে কাগজ ফিরে আসবে।</p>
+          </div>
+          <div className={card}>
+            <p className="text-white font-black text-[15px] mb-1">অনুবাদের দাম কত, কত দিন লাগে?</p>
+            <p className="text-slate-300 text-[14px] leading-relaxed">এই লেখায় অনুবাদের কোনো অঙ্ক নেই, কারণ সেটা নির্ভর করে কাগজের ধরন, পৃষ্ঠা সংখ্যা, ভাষা, আর কত দপ্তরে যেতে হবে তার উপর — তাই দাম আলোচনা সাপেক্ষে। আর সময়ের ক্ষেত্রেও কোনো প্রতিশ্রুতি দেওয়া যায় না, কারণ অনুবাদের পরে নোটারি, আইন মন্ত্রণালয় বা অ্যাপোস্টাইল লাগলে সময় যোগ হয়; MOFA-র নিজের পেজে e-অ্যাপোস্টাইলের প্রক্রিয়ার সময় "within five days" লেখা আছে, কিন্তু সেটা শুধু ওই ধাপটার কথা। ঠিক কী লাগবে আর কত সময় লাগবে — কাগজ দেখে বলাই ঠিক পথ, তাই কাগজ পাঠিয়ে অডিট করানোই সবচেয়ে সাশ্রয়ী প্রথম ধাপ।</p>
+          </div>
+        </div>
+
+        <h2 className={h2c}>সূত্র (সব লিংক ০৮/১১/২০২৬-এ খোলা হয়েছে)</h2>
+        <div className={card}>
+          <ul className="text-slate-300 text-[13px] space-y-2 leading-relaxed">
+            <li><b className="text-white">The Notaries Ordinance, 1961 — ৮ ও ৯ ধারা</b> — অনুবাদ ও অনুবাদ যাচাইয়ের ক্ষমতা (৮(১)(h)), সই ও অফিসিয়াল সিল (৮(২)), সার্টিফিকেট অব প্র্যাকটিস (৯): bdlaws.minlaw.gov.bd/act-308</li>
+            <li><b className="text-white">পররাষ্ট্র মন্ত্রণালয় — e-Apostille: Chain of Legalization</b> — সারি ১৬ (Translated documents → Notary → Law Ministry → MOFA), সারি ১৭ (Arabic + Islamic foundation): mofa-servicedirectory.apostille.mygov.bd/chain-of-legalization</li>
+            <li><b className="text-white">পররাষ্ট্র মন্ত্রণালয় — e-Apostille: About</b> — ২৯/০৭/২০২৪ যোগদান, "Process completed within five days", QR কোড, কিছু দেশের আপত্তি (ফ্রান্স, জার্মানি, নেদারল্যান্ডস)</li>
+            <li><b className="text-white">পররাষ্ট্র মন্ত্রণালয় — e-Apostille: Verification Guide</b> — QR স্ক্যান, অনলাইন চেক</li>
+            <li><b className="text-white">U.S. Department of State — Civil Documents (ইমিগ্র্যান্ট ভিসা)</b> — "must be accompanied by certified translations… The translation is accurate, and The translator is competent to translate"</li>
+            <li><b className="text-white">eCFR — 8 CFR 103.2(b)(3) (Translations)</b> — "complete and accurate… competent to translate"</li>
+            <li><b className="text-white">GOV.UK — Visiting the UK: guide to supporting documents</b> — four items for translations; ১৩ নম্বর অংশে "Documents you should not use as evidence" তালিকায় "notarial certificates"</li>
+            <li><b className="text-white">IRCC (Canada) Help Centre — What language should my supporting documents be in?</b> — translation + affidavit of translator + certified photocopy of the original</li>
+            <li><b className="text-white">Australian Government, Department of Home Affairs — Popular questions</b> — NAATI accreditation, original + translated document</li>
+            <li><b className="text-white">Ambasciata d'Italia Dhaka — Consular Services &amp; Visas</b> — ২০২৫ সালের জুন থেকে অ্যাপোস্টাইল, VFS-এর মাধ্যমে জমা, "Official Authorized Translators", নকলের শাস্তি</li>
+          </ul>
+          <p className="text-slate-400 text-[12px] mt-3 leading-relaxed">
+            টাকার অঙ্ক: পুরো লেখায় টাকার অঙ্ক শুধু কাগজ-অডিটের তিনটি প্যাকেজে — ৳৫০০ / ৳১,৫০০ / ৳৩,০০০। অনুবাদ, নোটারি, e-অ্যাপোস্টাইল বা দপ্তরের কোনো ফি-র অঙ্ক নেই — সবই "দাম আলোচনা সাপেক্ষে"। ফোন নম্বরও নেই — যোগাযোগ সাইটের /contact পেজ দিয়ে।
+          </p>
+        </div>
+        <CTA go={go} text="নিজের ফাইলের কাগজ যাচাই করুন" to="/visa-document-check" />
+      </>,
+    );
+  }
+
+  if (route === '/bmet-registration-manpower-clearance') {
+    /* কনটেন্ট সোর্স: DOCS/visa-services/CONTENT/VisaChecker-BD-SEO-BMET-Registration-Manpower-Clearance-20261119-publish.md
+       — SEO title/meta description (server.ts-এ), বডির সব H2 ও অনুচ্ছেদ হুবহু,
+       §২-এর ৫টি FAQ (seoJsonLd.ts + পাতার প্রশ্ন-উত্তর), §৩-এর ইন্টারনাল লিংক,
+       §৪-এর সরকারি সোর্স। মার্কডাউন → JSX (টেবিল → কার্ড, **বোল্ড** → <b>,
+       `/রুট` → আসল <a href>)। [যাচাই বাকি] চিহ্ন তুলে বাক্যগুলো নরম ভাষায়।
+       দাম শুধু কাগজ-অডিটের তিনটি প্যাকেজে (৳৫০০ / ৳১,৫০০ / ৳৩,০০০)।
+       BMET/পোর্টালের কোনো ফি-র অঙ্ক নেই। ফোন/ইমেইলও নেই — যোগাযোগ /contact ফর্ম। */
+    return wrap(
+      'BMET রেজিস্ট্রেশন ও ম্যানপাওয়ার ক্লিয়ারেন্স কার্ড: স্ট্যাটাস চেক থেকে কার্ড হাতে',
+      'নিবন্ধন, ছাড়পত্র, ইসি কার্ড — চারটা আলাদা জিনিসকে আলাদা করে চেনা, আর নিজে যাচাই করার পথ',
+      <>
+        <h2 className={h2c}>যে প্রশ্নটা নিয়ে আপনি এখানে এসেছেন</h2>
+
+        <p className={pc}>"এজেন্সি বলছে আমার ম্যানপাওয়ার হয়ে গেছে, কার্ড দুই দিনে দিবে। টাকা দিয়ে ফেলেছি। এখন কার্ড কোথা থেকে নামাব? সত্যিই হয়েছে কি না, নিজে দেখব কীভাবে?"</p>
+
+        <p className={pc}>প্রশ্নটা সাধারণ, উত্তরও সহজ দেখায় — অথচ মানুষ এখানেই আটকায়, কারণ প্রশ্নটা ভুল জিনিসের নাম ধরে করা হচ্ছে। "ম্যানপাওয়ার" শব্দটা বাংলাদেশের বিদেশগামী কর্মীর মুখে একটা মিশ্র অর্থ নিয়ে বাঁচে। কেউ এটা বলতে বোঝায় বিএমইটিতে নাম তোলা; কেউ বোঝায় ছাড়পত্র পাওয়া; কেউ বোঝায় প্লাস্টিকের কার্ডটা হাতে আসা; আবার কেউ বোঝায় এজেন্সি টাকা নেওয়ার ছুতো।</p>
+
+        <p className={pc}>এই লেখায় একটাই কাজ করব: <b className="text-white">এই চারটাকে আলাদা করে দেখানো।</b> কোনটা কার দপ্তরে হয়, কোনটার পর কোনটা আসে, আর কোনটা আপনি নিজে দেখে যাচাই করতে পারেন।</p>
+
+        <p className={pc}>শুরুতেই কয়েকটা কথা স্পষ্ট করে নিই।</p>
+
+        <p className={pc}><b className="text-white">এক —</b> আমরা BMET রেজিস্ট্রেশন করি না, ছাড়পত্র এনে দিই না, কার্ড নামিয়ে দিই না, ভিসার ব্যবস্থা করি না। আমরা আপনার হাতে থাকা কাগজগুলোর ঘরগুলো মিলিয়ে দেখি — এই পর্যন্ত।</p>
+
+        <p className={pc}><b className="text-white">দুই —</b> যা পাবেন তা হলো <b className="text-white">পথ</b>: কোন পোর্টালে কোন ঘর, আর কোন প্রশ্নটা সেখানে বসে আপনি নিজেই করতে পারবেন।</p>
+
+        <p className={pc}><b className="text-white">তিন —</b> সরকারি সব তথ্য বদলায়। যা পড়ছেন, সেটা ১৯/১১/২০২৬ তারিখে দেখা অবস্থা; আপনার কাজের দিন নিজের চোখে আবার দেখে নেবেন।</p>
+
+        <p className={pc}><b className="text-white">চার —</b> যেখানে সরকারি পেজে কিছু পাইনি, সেখানে অনুমান বসাইনি — দপ্তরভেদে শর্ত ভিন্ন হতে পারে, তাই লিখিত সূত্রই দেখার কথা বলা হয়েছে।</p>
+
+        <p className={pc}>আর একটা সীমা আগেই বলে রাখি: বিএমইটির সাইট (<code className="text-amber-300">bmet.gov.bd</code>) আর ওভারসিজ এমপ্লয়মেন্ট প্লাটফর্ম (<code className="text-amber-300">oep.gov.bd</code>) — দুটোই বাংলাদেশের ভেতরের নেটওয়ার্ক থেকে সবচেয়ে ভালো খোলে। আমাদের সার্ভার থেকে বিএমইটির সাইট সরাসরি খোলেনি, তাই একটি টেক্সট-প্রক্সির মাধ্যমে পেজগুলো পড়া হয়েছে। এটা লুকিয়ে না রেখে বললাম — আপনার কাজ হলো নিজে পেজটা খুলে মিলিয়ে দেখা।</p>
+
+        <h2 className={h2c}>এক নজরে: চারটা নাম, একটা চেইন</h2>
+
+        <p className={pc}>আগে একটা ছবি মাথায় গেঁথে নিন। সরকারি প্লাটফর্মে যে ক্রমটা নিজেরাই দেখানো হয়েছে, সেটা হুবহু এই রকম:</p>
+
+        <div className="space-y-2 mb-3">
+          <div className={card}>
+            <p className="text-white font-black text-[14px]">ধাপ ১ · BMET-এ নিবন্ধন (NID যাচাই করে)</p>
+            <p className="text-slate-300 text-[13px] mt-1 leading-relaxed"><b className="text-amber-400">কার হাতে:</b> আপনি (আবেদনকারী)<br /><b className="text-amber-400">আপনার কাছে এর মানে:</b> বিদেশে কাজের ফাইলে আপনার নাম ওঠা</p>
+          </div>
+          <div className={card}>
+            <p className="text-white font-black text-[14px]">ধাপ ২ · পাসপোর্ট</p>
+            <p className="text-slate-300 text-[13px] mt-1 leading-relaxed"><b className="text-amber-400">কার হাতে:</b> আপনি<br /><b className="text-amber-400">আপনার কাছে এর মানে:</b> নিবন্ধনের সাথে পাসপোর্টের তথ্য মিলতে হবে</p>
+          </div>
+          <div className={card}>
+            <p className="text-white font-black text-[14px]">ধাপ ৩ · পিডিও (প্রি-ডিপার্চার ওরিয়েন্টেশন)</p>
+            <p className="text-slate-300 text-[13px] mt-1 leading-relaxed"><b className="text-amber-400">কার হাতে:</b> আপনি, প্রশিক্ষণ কেন্দ্রের মাধ্যমে<br /><b className="text-amber-400">আপনার কাছে এর মানে:</b> যাওয়ার আগে নির্দেশনা ও সনদ</p>
+          </div>
+          <div className={card}>
+            <p className="text-white font-black text-[14px]">ধাপ ৪ · মেডিকেল</p>
+            <p className="text-slate-300 text-[13px] mt-1 leading-relaxed"><b className="text-amber-400">কার হাতে:</b> অনুমোদিত মেডিকেল সেন্টার<br /><b className="text-amber-400">আপনার কাছে এর মানে:</b> স্বাস্থ্য-সংক্রান্ত কাগজ</p>
+          </div>
+          <div className={card}>
+            <p className="text-white font-black text-[14px]">ধাপ ৫ · ভিসা</p>
+            <p className="text-slate-300 text-[13px] mt-1 leading-relaxed"><b className="text-amber-400">কার হাতে:</b> দূতাবাস/এমব্যাসি<br /><b className="text-amber-400">আপনার কাছে এর মানে:</b> গন্তব্য দেশের অনুমতি</p>
+          </div>
+          <div className={card}>
+            <p className="text-white font-black text-[14px]">ধাপ ৬ · বহির্গমন ছাড়পত্রের আবেদন</p>
+            <p className="text-slate-300 text-[13px] mt-1 leading-relaxed"><b className="text-amber-400">কার হাতে:</b> এজেন্সি বা আপনি (নির্ভর করে ফাইলের ধরনে)<br /><b className="text-amber-400">আপনার কাছে এর মানে:</b> লোকমুখের "ম্যানপাওয়ার"</p>
+          </div>
+          <div className={card}>
+            <p className="text-white font-black text-[14px]">ধাপ ৭ · ইসি কার্ড (ছাড়পত্র কার্ড)</p>
+            <p className="text-slate-300 text-[13px] mt-1 leading-relaxed"><b className="text-amber-400">কার হাতে:</b> প্লাটফর্ম থেকে নামানো<br /><b className="text-amber-400">আপনার কাছে এর মানে:</b> বিমানবন্দরে দেখানোর কার্ড</p>
+          </div>
+          <div className={card}>
+            <p className="text-white font-black text-[14px]">ধাপ ৮ · বিমানবন্দর — কার্ড ও টিকিট নিয়ে</p>
+            <p className="text-slate-300 text-[13px] mt-1 leading-relaxed"><b className="text-amber-400">কার হাতে:</b> আপনি<br /><b className="text-amber-400">আপনার কাছে এর মানে:</b> যাত্রা</p>
+          </div>
+        </div>
+
+        <p className={pc}>এই ক্রমটা আমরা বানাইনি। ওভারসিজ এমপ্লয়মেন্ট প্লাটফর্মের হোমপেজে "The Journey of an Aspirant Migrant" অংশে ধাপে ধাপে এই ঘরগুলোই দেখানো।</p>
+
+        <p className={pc}>খেয়াল করুন: <b className="text-white">আপনি যে "ম্যানপাওয়ার" খুঁজছেন, সেটা ৬ নম্বর ধাপ — ছাড়পত্র।</b> প্লাস্টিকের কার্ডটা ৭। একটা আসার আগে আরেকটা আসে — এই পার্থক্যটাই বাকি লেখার ভিত্তি।</p>
+
+        <h2 className={h2c}>BMET আসলে কী, আর আপনার ফাইলে তার ভূমিকা কী</h2>
+
+        <p className={pc}>BMET মানে জনশক্তি কর্মসংস্থান ও প্রশিক্ষণ ব্যুরো (Bureau of Manpower, Employment and Training) — প্রবাসী কল্যাণ ও বৈদেশিক কর্মসংস্থান মন্ত্রণালয়ের অধীন একটি সরকারি দপ্তর। নাম মনে রাখার দরকার নেই; তিনটি কাজ মনে রাখলে যথেষ্ট।</p>
+
+        <p className={pc}><b className="text-white">হিসাব রাখে।</b> বিদেশে কাজে যাওয়া প্রতিটি কর্মীর একটা সরকারি রেকর্ড থাকে — কোথায় যাচ্ছেন, কোন এজেন্সি পাঠাচ্ছে, কোন কোম্পানিতে চাকরি। এই রেকর্ডই পরে কাজে আসে, যখন দূতাবাস, বিমানবন্দর বা বিদেশে শ্রম উইং কিছু জিজ্ঞেস করে।</p>
+
+        <p className={pc}><b className="text-white">অনুমতি দেয়।</b> রিক্রুটিং এজেন্সিকে লোক পাঠানোর লাইসেন্স দেয় BMET, আর সেই লাইসেন্সের একটা প্রকাশ্য তালিকা আছে — এটাই আপনার সবচেয়ে বড় হাতিয়ার।</p>
+
+        <p className={pc}><b className="text-white">ছাড়পত্র দেয়।</b> বিদেশে যাওয়ার আগে "বহির্গমন ছাড়পত্র" — যেটা ছাড়া বৈধ পথে কর্মী হিসেবে যাত্রা সম্পূর্ণ হয় না।</p>
+
+        <p className={pc}>আরেকটা কথা: <b className="text-white">আপনার ফাইলে BMET একটা সিল নয়, একটা ক্রম।</b> নিবন্ধন না থাকলে ছাড়পত্রের ঘরই খোলে না — প্লাটফর্ম নিবন্ধন নম্বর, পাসপোর্ট আর NID মিলিয়ে তারপর এগোতে দেয়। তাই "আগে টাকা, পরে কাগজ" ধরনের কথাবার্তা বিপজ্জনক: ক্রম উল্টালে টাকা খরচ হয়, কাজ হয় না।</p>
+
+        <h2 className={h2c}>"ম্যানপাওয়ার ক্লিয়ারেন্স" শব্দটা আসলে কোন ধাপ</h2>
+
+        <p className={pc}>এবার সেই শব্দটা। বাংলাদেশে "ম্যানপাওয়ার" শব্দটা এত বছরে এত জায়গায় ঘুরেছে যে এর একটাই মানে দাঁড় করানো কঠিন। কিন্তু সরকারি সাইটে গেলে দেখা যায়, আজ <b className="text-white">যে শব্দগুলো লেখা থাকে সেগুলো হলো:</b></p>
+
+        <ul className="text-slate-300 text-[15px] space-y-2 mb-3">
+          <li className="flex gap-2"><CheckCircle2 className="w-4 h-4 text-emerald-400 mt-0.5 shrink-0" /> <span><b className="text-white">নিবন্ধন</b> — বিএমইটিতে নাম তোলা (ওভারসিজ এমপ্লয়মেন্ট প্লাটফর্মে, NID যাচাই করে)</span></li>
+          <li className="flex gap-2"><CheckCircle2 className="w-4 h-4 text-emerald-400 mt-0.5 shrink-0" /> <span><b className="text-white">বহির্গমন ছাড়পত্র</b> — বিদেশে যাওয়ার ছাড়পত্র (ইংরেজিতে emigration clearance)</span></li>
+          <li className="flex gap-2"><CheckCircle2 className="w-4 h-4 text-emerald-400 mt-0.5 shrink-0" /> <span><b className="text-white">ইসি কার্ড / Employee Card</b> — ছাড়পত্রের কার্ড, যা বিমানবন্দরে দেখাতে হয়</span></li>
+          <li className="flex gap-2"><CheckCircle2 className="w-4 h-4 text-emerald-400 mt-0.5 shrink-0" /> <span><b className="text-white">বিএমইটি স্মার্ট কার্ড</b> — ছাড়পত্রের কার্ড থেকে আলাদা একটি পরিচয়পত্র, যার জন্য কর্মীর নিজের পোর্টাল থেকে আলাদা আবেদন করতে হয়</span></li>
+        </ul>
+
+        <p className={pc}>লক্ষ্য করুন, "ম্যানপাওয়ার ক্লিয়ারেন্স" শব্দটা সরকারি সাইটের কোনো শিরোনামে নেই। লোকমুখে এটাই টিকে আছে, আর সমস্যাটা এখানেই: <b className="text-white">যে মানুষ "ম্যানপাওয়ার হয়েছে কি" জিজ্ঞেস করে, সে আসলে তিনটার যেকোনো একটা জানতে চাইছে</b> — নাম উঠেছে কি, ছাড়পত্র হয়েছে কি, নাকি কার্ড নামানো যাবে। তিনটার উত্তর তিন জায়গায়, আর একটার উত্তর দিয়ে আরেকটা ধরে নেওয়া যায় না।</p>
+
+        <p className={pc}>তাই পরের বার কেউ "ম্যানপাওয়ার হয়ে গেছে" বললে ভেতরে ভেতরে একটা প্রশ্ন করুন: <b className="text-white">"কোন কাগজটা হয়েছে, আর সেটা কোথায় দেখব?"</b> এই এক প্রশ্নেই বেশিরভাগ ভুল বোঝাবুঝি ধরা পড়ে।</p>
+
+        <h2 className={h2c}>কাদের জন্য এই চেইন, আর কাদের জন্য নয়</h2>
+
+        <p className={pc}>ওভারসিজ এমপ্লয়মেন্ট প্লাটফর্মের বর্ণনা পুরোটাই <b className="text-white">বিদেশে কর্মসংস্থান</b> নিয়ে — "aspirant migrant", অর্থাৎ যে মানুষ কাজের জন্য যেতে চায়। যাত্রাপথের প্রতিটি ঘরও কর্মসংস্থান-কেন্দ্রিক: নিয়োগকর্তা চাহিদা দেন, দূতাবাস ভিসা যাচাই করেন, এজেন্সি কর্মী বাছেন, তারপর ছাড়পত্র।</p>
+
+        <p className={pc}>অর্থাৎ <b className="text-white">ছাত্র ভিসায় পড়তে যাওয়া, পর্যটক হিসেবে ঘোরা, চিকিৎসার জন্য যাওয়া — এই ফাইলে সাধারণত এই চেইন থাকে না।</b> এগুলো ভিন্ন দপ্তরের ভিন্ন কাগজের কাজ।</p>
+
+        <p className={pc}>তবে একটা সীমা সৎভাবে বলি: আইনের ভাষায় কোন শ্রেণির জন্য কোন ধাপ কতটা বাধ্যতামূলক, তা আমরা নির্ভরযোগ্যভাবে পড়তে পারিনি — মন্ত্রণালয়ের আইন-পাতার PDF পুরোনো ফন্ট-এনকোডিং-এ, স্বয়ংক্রিয়ভাবে পড়া যায় না। আর দপ্তরভেদে শর্ত ভিন্ন হতে পারে। তাই "সব ক্ষেত্রেই বাধ্যতামূলক" ধরনের বাক্য এখানে নেই। আছে এটুকু: <b className="text-white">কর্মী হিসেবে বিদেশে যাওয়ার ফাইলে এই চেইনটাই সরকারি প্লাটফর্মে দেখানো পথ।</b></p>
+
+        <p className={pc}>আপনি ছাত্র বা ভিজিট ভিসায় যাচ্ছেন আর কেউ "ম্যানপাওয়ার ক্লিয়ারেন্স" বেচতে চাইলে প্রথম প্রশ্নটা হওয়া উচিত: "আমার এই ভিসায় এই কাগজ কোন আইনে লাগে?" — উত্তরটা লিখিতভাবে চাইলে ভুল বোঝাবুঝির জায়গা কমে।</p>
+
+        <h2 className={h2c}>নিবন্ধনের আগে হাতে যা থাকতে হবে</h2>
+
+        <p className={pc}>নিবন্ধনের পোর্টালে ঢোকার আগে কাগজগুলো টেবিলে সাজিয়ে বসুন। এখানে যে তালিকাটা দিচ্ছি, সেটা কোনো দপ্তরের চেকলিস্ট নয় — এটা পোর্টালের নিজের ঘরগুলো আর সেই ঘরগুলো ভরতে যে তথ্য লাগে, তার ব্যবহারিক তালিকা। উদ্দেশ্য একটাই: <b className="text-white">আপনি যেন অর্ধেক পথে আটকে না যান।</b></p>
+
+        <div className="space-y-2 mb-3">
+          <div className={card}>
+            <p className="text-white font-black text-[14px]">পাসপোর্ট (চালু)</p>
+            <p className="text-slate-300 text-[13px] mt-1 leading-relaxed"><b className="text-amber-400">কেন দরকার:</b> নিবন্ধনের মূল পরিচয়, আর পরে ছাড়পত্রে হুবহু এটাই বসে<br /><b className="text-amber-400">যে ভুলটা সবচেয়ে বেশি হয়:</b> মেয়াদ শেষের দিকে থাকা পাসপোর্টে নিবন্ধন করে পরে নতুন পাসপোর্ট নেওয়া</p>
+          </div>
+          <div className={card}>
+            <p className="text-white font-black text-[14px]">NID / স্মার্ট কার্ড</p>
+            <p className="text-slate-300 text-[13px] mt-1 leading-relaxed"><b className="text-amber-400">কেন দরকার:</b> নিবন্ধনের সময় NID যাচাই হয়<br /><b className="text-amber-400">যে ভুলটা সবচেয়ে বেশি হয়:</b> NID-র নামের বানান আর পাসপোর্টের বানান আলাদা</p>
+          </div>
+          <div className={card}>
+            <p className="text-white font-black text-[14px]">জন্মতারিখ — NID অনুযায়ী</p>
+            <p className="text-slate-300 text-[13px] mt-1 leading-relaxed"><b className="text-amber-400">কেন দরকার:</b> পোর্টালে জন্মতারিখ "এনআইডি কার্ড অনুযায়ী" চাওয়া হয়<br /><b className="text-amber-400">যে ভুলটা সবচেয়ে বেশি হয়:</b> সার্টিফিকেটের জন্মতারিখ বসিয়ে দেওয়া, NID-র সাথে না মিললে আটকায়</p>
+          </div>
+          <div className={card}>
+            <p className="text-white font-black text-[14px]">মোবাইল নম্বর (নিজের)</p>
+            <p className="text-slate-300 text-[13px] mt-1 leading-relaxed"><b className="text-amber-400">কেন দরকার:</b> লগইনে ওটিপি আসে<br /><b className="text-amber-400">যে ভুলটা সবচেয়ে বেশি হয়:</b> এজেন্সির নম্বর দিয়ে নিবন্ধন — পরে নিজে ঢুকতেই পারেন না</p>
+          </div>
+          <div className={card}>
+            <p className="text-white font-black text-[14px]">ইমেইল</p>
+            <p className="text-slate-300 text-[13px] mt-1 leading-relaxed"><b className="text-amber-400">কেন দরকার:</b> ওটিপি ও নোটিফিকেশনের বিকল্প পথ<br /><b className="text-amber-400">যে ভুলটা সবচেয়ে বেশি হয়:</b> পুরোনো/ভুল ইমেইল</p>
+          </div>
+          <div className={card}>
+            <p className="text-white font-black text-[14px]">শিক্ষা ও দক্ষতার তথ্য</p>
+            <p className="text-slate-300 text-[13px] mt-1 leading-relaxed"><b className="text-amber-400">কেন দরকার:</b> পোর্টালে আলাদা অংশ<br /><b className="text-amber-400">যে ভুলটা সবচেয়ে বেশি হয়:</b> ফাঁকা রাখলে পরে চাকরি মেলানো কঠিন</p>
+          </div>
+          <div className={card}>
+            <p className="text-white font-black text-[14px]">অভিজ্ঞতার তথ্য</p>
+            <p className="text-slate-300 text-[13px] mt-1 leading-relaxed"><b className="text-amber-400">কেন দরকার:</b> একইভাবে আলাদা অংশ<br /><b className="text-amber-400">যে ভুলটা সবচেয়ে বেশি হয়:</b> আগের কোম্পানির নাম ভুল বানানে</p>
+          </div>
+          <div className={card}>
+            <p className="text-white font-black text-[14px]">নিজের ছবি</p>
+            <p className="text-slate-300 text-[13px] mt-1 leading-relaxed"><b className="text-amber-400">কেন দরকার:</b> প্রোফাইলে ও কার্ডে লাগে<br /><b className="text-amber-400">যে ভুলটা সবচেয়ে বেশি হয়:</b> পুরোনো ছবি, বা অন্য কারও ছবি</p>
+          </div>
+        </div>
+
+        <p className={pc}>তালিকাটা পড়ে একটা কথা মাথায় রাখুন: <b className="text-white">নিবন্ধনে সবচেয়ে বেশি আটকায় কাগজের অভাব নয়, তথ্যের অমিলে।</b> পাসপোর্টে "মোঃ" আছে, NID-তে নেই; একটায় জন্মতারিখ ১৯৯৭, আরেকটায় ১৯৯৮; বাবার নামের বানান দুই কাগজে দুই রকম। পোর্টাল এসব নিজে ঠিক করে না — সে মিলিয়ে দেখে, আর না মিললে পরের ঘরে ঢুকতে দেয় না।</p>
+
+        <p className={pc}>এজন্য সবচেয়ে সস্তা ও দ্রুত কাজটা হলো: <b className="text-white">নিবন্ধনের আগেই চার-পাঁচটা কাগজ পাশাপাশি রেখে নাম, জন্মতারিখ, পিতা-মাতার নাম, ঠিকানা — এই চার ঘর মিলিয়ে নেওয়া।</b> যেটা মিলছে না, সেটা নিবন্ধনের আগেই সংশোধনের পথে যান, পরে নয় — কারণ নিবন্ধন হয়ে যাওয়ার পর প্রতিটি সংশোধন মানে শুরু থেকে একটা নতুন আবেদন।</p>
+
+        <h2 className={h2c}>অনলাইন নিবন্ধনের ধাপ: পোর্টালে ঢোকা থেকে নাম ওঠা পর্যন্ত</h2>
+
+        <p className={pc}>নিবন্ধনের কাজটা হয় ওভারসিজ এমপ্লয়মেন্ট প্লাটফর্মের কর্মী-পোর্টালে — <code className="text-amber-300">employee.oep.gov.bd</code>। বিএমইটির সাইটের মেনুতেও "বিদেশ গমনেচ্ছু কর্মীদের নিবন্ধন" লিংকটা ঠিক এখানেই নিয়ে যায়।</p>
+
+        <p className={pc}>ধাপগুলো এই রকম:</p>
+
+        <p className={pc}><b className="text-white">এক — লগইন।</b> পোর্টালে লগইনের জন্য চাওয়া হয় <b className="text-white">পাসপোর্ট নম্বর</b> আর <b className="text-white">জন্মতারিখ (এনআইডি কার্ড অনুযায়ী)</b>। তারপর ওটিপি পাঠানো হয় আপনার মোবাইল বা ইমেইলে, আর সেই ওটিপি বসিয়ে ভেতরে ঢুকতে হয়। পোর্টালের নিজের লেখা অনুযায়ী ওটিপি পাঠানোর পর সীমিত সময়ের জন্য কাজ করে, তাই বসে থাকবেন না — হাতে ওটিপি নিয়ে তাড়াতাড়ি লিখুন।</p>
+
+        <p className={pc}><b className="text-white">দুই — অ্যাকাউন্ট তৈরি/নিবন্ধন।</b> ভেতরে ঢুকে নিবন্ধনের ঘরে তথ্য ভরতে হয়; সাথে একটা ইনভয়েসও যুক্ত, অর্থাৎ পেমেন্ট ধাপও আছে। <b className="text-white">ফি কত, সেটা এখানে লেখা নেই</b> — আবেদনের সময় পোর্টালে যা দেখাবে সেটাই চূড়ান্ত। পেমেন্ট পেজের ব্রেকডাউনের স্ক্রিনশট রেখে দিন; পরে কেউ ভিন্ন অঙ্ক বললে প্রমাণ থাকবে।</p>
+
+        <p className={pc}><b className="text-white">তিন — NID যাচাই।</b> পোর্টালে আলাদা করে NID যাচাইয়ের ঘর আছে। এখানেই সবচেয়ে বেশি সময় যায়, কারণ NID-র তথ্য আর আপনার দেওয়া তথ্য হুবহু মিলতে হয়।</p>
+
+        <p className={pc}><b className="text-white">চার — প্রোফাইল পূরণ।</b> ব্যক্তিগত তথ্য, শিক্ষা ও দক্ষতা, অভিজ্ঞতা — পোর্টালে এগুলো আলাদা অংশ। ফাঁকা রেখে দিলে চাকরি মেলানোর সময় আবার ফিরে আসতে হবে।</p>
+
+        <p className={pc}><b className="text-white">পাঁচ — প্রি-রেজিস্ট্রেশন।</b> পোর্টালে "pre-registered" ধরনের একটা ঘরও আছে — অর্থাৎ কেউ আগে থেকে আপনার তথ্য তুলে রেখেছে কি না, সেটা দেখার পথ। এটা গুরুত্বপূর্ণ: <b className="text-white">এজেন্সি যদি বলে "আপনার নিবন্ধন আমরা করে দিয়েছি", তাহলে সেটা আপনার নিজের অ্যাকাউন্টে দেখা উচিত।</b></p>
+
+        <p className={pc}><b className="text-white">ছয় —</b> সব শেষ হলে আপনার কাছে থাকবে একটা নিবন্ধন নম্বর। <b className="text-white">এই নম্বরটাই পরে বারবার লাগবে</b> — ছাড়পত্রের আবেদনে, কার্ড নামানোর পেজে, স্ট্যাটাস দেখার সময়। লিখে রাখুন, শুধু ফোনে না। আর নিবন্ধন নিজের নামে, নিজের মোবাইলে করুন — এজেন্সি সহায়তা করতে পারে, অ্যাকাউন্টটা আপনার হওয়া উচিত।</p>
+
+        <h2 className={h2c}>NID যাচাই আটকে গেলে: সবচেয়ে সাধারণ পাঁচটা কারণ</h2>
+
+        <p className={pc}>NID যাচাইয়ে আটকে যাওয়া মানে ফাইল থেমে যাওয়া নয় — একটা নির্দিষ্ট অমিল আছে, সেটা খুঁজে বের করলেই পথ খোলে। যে পাঁচটা কারণ সবচেয়ে বেশি আসে:</p>
+
+        <p className={pc}><b className="text-white">এক — NID-তে নামের বানান পাসপোর্টের সাথে মিলছে না।</b> যেমন NID-তে "মোছাম্মৎ", পাসপোর্টে "মোসাম্মৎ"; বা NID-তে "আব্দুল", পাসপোর্টে "আবদুল"। এক অক্ষরের তফাতেও যাচাই আটকায়, কারণ সিস্টেম হুবহু মেলায়।</p>
+
+        <p className={pc}><b className="text-white">দুই — জন্মতারিখ দুই কাগজে আলাদা।</b> NID-তে এক তারিখ, জন্মনিবন্ধনে আরেক তারিখ, পাসপোর্টে তৃতীয়টা। এখানে প্রশ্নটা হলো কোনটা "সঠিক" নয়, বরং <b className="text-white">কোনটা সংশোধনের পথে সহজে আনা যায়</b>।</p>
+
+        <p className={pc}><b className="text-white">তিন — NID-র তথ্য হালনাগাদ হয়নি।</b> বিয়ের পরে নাম বদল, ঠিকানা বদল, বা পুরোনো ভোটার তথ্যে ভুল বানান — যেগুলো NID-তে এখনো ঠিক হয়নি। এই অবস্থায় পোর্টাল আপনার নতুন নাম চিনবে না।</p>
+
+        <p className={pc}><b className="text-white">চার — স্মার্ট কার্ড আর ডেটাবেসে তফাত।</b> কার্ডে যা ছাপা, আর জাতীয় ডেটাবেসে যা আছে — দুটো আলাদা হলে কার্ড দেখিয়ে যাচাই করালে মিলবে না।</p>
+
+        <p className={pc}><b className="text-white">পাঁচ — ভুল NID নম্বর।</b> নিজের নয় এমন নম্বর, বা পরিবারের কারও নম্বর বসানো। এটা সহজ ভুল, কিন্তু ফলাফল একই — আটকে যাওয়া।</p>
+
+        <p className={pc}>এই পাঁচটার কোনটাই "ভাগ্য" নয়, সবই মিলিয়ে দেখার কাজ। আর মিলিয়ে দেখার জন্য দরকার — <b className="text-white">NID, পাসপোর্ট, জন্মসনদ, শিক্ষা সনদ — একসাথে পাশাপাশি রাখা</b>। এই কাজটাই আমাদের কাগজ অডিটের প্রথম ধাপ; কেউ যদি বলে "শুধু একটা কাগজ ঠিক করলেই সব হয়ে যাবে", সেটা সাধারণত অর্ধসত্য।</p>
+
+        <h2 className={h2c}>নাম, জন্মতারিখ আর পিতার নাম: যে অমিলগুলো পরে বড় হয়</h2>
+
+        <p className={pc}>নিবন্ধনের সময় মানুষ ভাবে অমিলটা এখনকার সমস্যা। আসলে এটা এখন শুরু — পরের প্রতিটি ধাপে (ভিসার আবেদন, ছাড়পত্র, চাকরিতে যোগ দেওয়া, ব্যাংক অ্যাকাউন্ট) কাগজের তথ্য আবার মিলিয়ে দেখা হয়।</p>
+
+        <p className={pc}><b className="text-white">নামের বানান।</b> সবচেয়ে সাধারণ, আর সবচেয়ে দ্রুত ঠিক করা যায় — যদি সময় থাকে। ব্যবহারিক নিয়ম: <b className="text-white">পাসপোর্টকে ভিত্তি ধরুন</b>, কারণ বিদেশের দপ্তর প্রথমে পাসপোর্ট দেখে; বাকি কাগজ সেই বানানের দিকে আনুন, আর যেখানে সংশোধন সম্ভব নয় সেখানে ঘোষণাপত্রের পথ দেখুন।</p>
+
+        <p className={pc}><b className="text-white">জন্মতারিখ।</b> একদিনের তফাতও সমস্যা, আর সংশোধনের সবচেয়ে ধীর কাজ। নিবন্ধনের আগেই ঠিক করুন কোন তারিখটা সব কাগজে বসবে।</p>
+
+        <p className={pc}><b className="text-white">পিতা-মাতার নাম।</b> অনেকে ভাবেন এটা "বাড়তি তথ্য" — অথচ পোর্টাল, ভিসার ফর্ম আর ছাড়পত্রের আবেদন, তিন জায়গাতেই এটি চাওয়া হয়, আর তিন জায়গাতেই একই বানান দরকার।</p>
+
+        <p className={pc}>একটা কাগজে চারটি কলাম আঁকুন — নাম, জন্মতারিখ, পিতা, মাতা — আর প্রতিটি কাগজের তথ্য ওই কলামে বসান। যে ঘরে তফাত, সেটাই আপনার কাজের তালিকা। এক পাতা কাগজের এই কাজটাই আপনাকে রক্ষা করে, কারণ অমিলটা তখন আপনার নিজের চোখে দেখা।</p>
+
+        <h2 className={h2c}>পিডিও ও প্রশিক্ষণ: কোন ধাপ, আর কোনটা ছাড়া এগোনো যায়</h2>
+
+        <p className={pc}>প্লাটফর্মের যাত্রাপথে নিবন্ধন আর পাসপোর্টের পরেই আছে পিডিও — প্রি-ডিপার্চার ওরিয়েন্টেশন। এর মানে যাওয়ার আগে একটা নির্দেশনা কার্যক্রম, যা প্রশিক্ষণ কেন্দ্রের মাধ্যমে হয়; পোর্টালে এর জন্য আলাদা "Enrollment Card" (নিবন্ধন কার্ড) আর "PDO Certificate" (সনদ) নামানোর পেজ আছে।</p>
+
+        <p className={pc}>দুটো জিনিস আলাদা করে বুঝুন:</p>
+
+        <p className={pc}><b className="text-white">পিডিও Enrollment Card</b> — প্রশিক্ষণ/ওরিয়েন্টেশনে আপনার নিবন্ধন প্রমাণ করে। পোর্টালে এই কার্ড নামানোর পেজ আছে, যেখানে <b className="text-white">পাসপোর্ট নম্বর</b> আর ক্যাপচা দিতে হয়।</p>
+
+        <p className={pc}><b className="text-white">PDO Certificate</b> — ওরিয়েন্টেশন শেষ হওয়ার সনদ। এই সনদটাই পরের ধাপে দেখাতে হয়।</p>
+
+        <p className={pc}>আরেকটা দরকারি জিনিস: পোর্টালে <b className="text-white">"পিডিও যাচাই"</b> নামে একটা ঘর আছে, যেখানে পাসপোর্ট নম্বর দিয়ে পিডিও-র অবস্থা দেখা যায় — একাধিক পাসপোর্ট নম্বর একসাথে দিতে চাইলে কমা দিয়ে আলাদা করতে হয় (পোর্টালের নিজের নির্দেশনা)। অর্থাৎ প্রশ্নটা "হয়েছে কি" — তার উত্তর আপনি নিজেই নিতে পারেন, কারও মুখে শোনার দরকার নেই।</p>
+
+        <p className={pc}>কোন দেশের জন্য প্রশিক্ষণ বা ওরিয়েন্টেশন কতটা শর্ত, সেটা গন্তব্য ও চাকরির ধরন অনুযায়ী আলাদা হয় — এই লেখায় সেই ম্যাপিং নেই, কারণ আমরা সেটা সরকারি পেজে ধাপে ধাপে পাইনি; গন্তব্যভেদে নিয়ম ভিন্ন হতে পারে, তাই জমা দেওয়ার আগে সংশ্লিষ্ট দপ্তরে লিখে জেনে নেওয়াই ভালো।</p>
+
+        <h2 className={h2c}>মেডিকেল: কে দেয়, আর রিপোর্ট কোথায় যায়</h2>
+
+        <p className={pc}>মেডিকেল হলো সেই ধাপ, যেখানে সবচেয়ে বেশি ভুয়া কাগজ ঘোরে। কারণটা সহজ: কর্মী নিজে মেডিকেল সেন্টার বেছে নেয় না, এজেন্সি বলে দেয় কোথায় যেতে হবে। আর সেখান থেকেই শুরু হয় "আমার রিপোর্ট ঠিক আছে তো?" — এই উদ্বেগ।</p>
+
+        <p className={pc}>তিনটা কথা মনে রাখুন, কোনো অঙ্ক ছাড়া:</p>
+
+        <p className={pc}><b className="text-white">এক —</b> মেডিকেল হয় অনুমোদিত সেন্টারে। প্লাটফর্মের বর্ণনায় এটাই ধাপ, আর কর্মীর হাতে রিপোর্ট আসে সেখান থেকেই। যে সেন্টার অনুমোদিত কি না, সেটা সরকারি তালিকায় মিলিয়ে দেখা যায় — মুখে বলা নামে নয়।</p>
+
+        <p className={pc}><b className="text-white">দুই —</b> রিপোর্টের মেয়াদ আর শর্ত গন্তব্য-ভেদে আলাদা। এই লেখায় কোনো মেয়াদ নেই, কারণ আমরা সেটা সরকারি পেজে হুবহু পাইনি। কেউ "ছয় মাস", "তিন মাস" বলে দিলে জিজ্ঞেস করুন — কোন দপ্তরের কোন নির্দেশনায় লেখা।</p>
+
+        <p className={pc}><b className="text-white">তিন —</b> নিজের রিপোর্ট নিজে দেখুন, আর কপি রাখুন। এজেন্সি বলছে "সব ঠিক", আপনার হাতে কাগজ নেই — এই অবস্থাটাই সবচেয়ে ঝুঁকিপূর্ণ।</p>
+
+        <p className={pc}>মেডিকেলের ফলাফল নিয়ে আমরা মন্তব্য করি না — "ফিট হবেন কি না" সেটা চিকিৎসকের প্রশ্ন।</p>
+
+        <h2 className={h2c}>ছাড়পত্রের আবেদন কে করে: এজেন্সি, নাকি আপনি</h2>
+
+        <p className={pc}>উত্তরটা নির্ভর করে ফাইলের ধরনে। প্লাটফর্মে দুই ধরনের পথ দেখা যায়।</p>
+
+        <p className={pc}><b className="text-white">এজেন্সির পথ।</b> রিক্রুটিং এজেন্সির নিজের পোর্টাল (<code className="text-amber-300">raims.oep.gov.bd</code>) আছে, যেখানে এজেন্সি লগইন করে। বিএমইটির সাইটের মেনুতেও "বহির্গমন ছাড়পত্র সংক্রান্ত" লিংকটা ওই এজেন্সি লগইনে নিয়ে যায়। স্বাভাবিক নিয়োগে আবেদনটা তাই এজেন্সির হাত দিয়েই যায়।</p>
+
+        <p className={pc}><b className="text-white">কর্মীর নিজের পথ।</b> কর্মী-পোর্টালেও ছাড়পত্রের ঘর আছে — "ইসি আবেদনসমূহ", নতুন আবেদন, রেফারেন্স নম্বর, পেমেন্টের অবস্থা। প্লাটফর্মে নিকটজনের মাধ্যমে আবেদনের ঘরও দেখা যায়।</p>
+
+        <p className={pc}>ব্যবহারিক উত্তর: <b className="text-white">আবেদন যে-ই করুক, আপনার দায়িত্ব হলো আবেদনটা দেখতে পাওয়া।</b> পোর্টালে আবেদনের সাথে একটা রেফারেন্স নম্বর তৈরি হয়, আর একটা পেমেন্টের অবস্থা থাকে। এই দুটো আপনার হাতে থাকলে আপনি জানেন ফাইলটা কোথায় দাঁড়িয়ে। না থাকলে আপনি অন্যের মুখের বর্ণনার উপর নির্ভর করছেন — আর সেখানেই "দুই দিনে কার্ড" ধরনের কথা জন্ম নেয়।</p>
+
+        <p className={pc}>পোর্টালে কার্ডের আগে পেমেন্টের শর্ত স্পষ্ট লেখা থাকে। অর্থাৎ <b className="text-white">পেমেন্ট আর কার্ড দুটো আলাদা অবস্থা</b> — একটা হয়ে গেলে অন্যটা হয়ে গেছে ধরে নেওয়া যায় না। পেমেন্টের রসিদ আর আবেদনের রেফারেন্স — দুটোই সংরক্ষণ করুন।</p>
+
+        <h2 className={h2c}>স্ট্যাটাস চেক: কোথায়, কী দিয়ে, কতটা দেখা যায়</h2>
+
+        <p className={pc}>"আমার ফাইল কোথায় আছে" — উত্তরটা তিন স্তরে পাওয়া যায়।</p>
+
+        <p className={pc}><b className="text-white">স্তর এক — কার্ড নামানোর পাবলিক পেজ।</b> ওভারসিজ এমপ্লয়মেন্ট প্লাটফর্মের "Employee Card" পেজ (<code className="text-amber-300">oep.gov.bd/employee-card</code>)। এখানে চাওয়া হয় <b className="text-white">BMET নম্বর</b> আর একটা ক্যাপচা, তারপর সার্চ। কার্ড তৈরি হয়ে গেলে এখান থেকেই নামানো যায়। অর্থাৎ "কার্ড কোথা থেকে নামাব" — এর সবচেয়ে সংক্ষিপ্ত উত্তর এই পেজটা।</p>
+
+        <p className={pc}><b className="text-white">স্তর দুই — নিজের কর্মী-অ্যাকাউন্ট।</b> <code className="text-amber-300">employee.oep.gov.bd</code>-তে নিজের পাসপোর্ট ও জন্মতারিখ দিয়ে ওটিপি-লগইন করে ভেতরে গেলে দেখা যায় — আবেদনের অবস্থা, পেমেন্টের অবস্থা, ইস্যু করা কার্ডের তালিকা, পিডিও-র অবস্থা। এটাই সবচেয়ে পূর্ণ ছবি, কারণ এখানে আপনার নিজের ফাইলটা দেখা যায়, শুধু কার্ডটা নয়।</p>
+
+        <p className={pc}><b className="text-white">স্তর তিন — যাচাইয়ের ঘরগুলো।</b> পোর্টালে আলাদা করে <b className="text-white">"ছাড়পত্র যাচাই"</b> আর <b className="text-white">"পিডিও যাচাই"</b> আছে — দুটোই পাসপোর্ট নম্বর দিয়ে। এই দুটো সেই প্রশ্নের উত্তর দেয়, যেটা এজেন্সিকে জিজ্ঞেস না করেও আপনি নিজে পেতে পারেন।</p>
+
+        <p className={pc}>আরেকটা জায়গা: প্লাটফর্মে <b className="text-white">দেশ অনুযায়ী ছাড়পত্রের প্রতিবেদন</b> আছে (<code className="text-amber-300">oep.gov.bd/reports/country-clearance</code>) — তারিখ আর দেশ বেছে দেখা যায়। এর সংখ্যা সমষ্টিগত, আপনার নিজের ফাইল নয়। <b className="text-white">নিজের স্ট্যাটাস এই পেজে নয়।</b></p>
+
+        <h2 className={h2c}>কার্ড ডাউনলোড: পেজে কী লাগে, আর না পেলে কী করবেন</h2>
+
+        <p className={pc}>কার্ড নামানোর পথ সংক্ষিপ্ত। প্লাটফর্মের পাবলিক পেজে (<code className="text-amber-300">oep.gov.bd/employee-card</code>) যা চাওয়া হয়:</p>
+
+        <p className={pc}><b className="text-white">এক — BMET নম্বর।</b> আপনার নিবন্ধন/কর্মী নম্বর। পাসপোর্ট নম্বর নয় — এই ঘরটা আলাদা, আর এখানেই অনেকে ভুল করে পাসপোর্ট নম্বর বসিয়ে "পাওয়া যাচ্ছে না" বলে হাল ছেড়ে দেন।</p>
+
+        <p className={pc}><b className="text-white">দুই — ক্যাপচা।</b> পেজে একটা ক্যাপচা থাকে, সেটা হুবহু লিখতে হয়। ছোট হাতের-বড় হাতের অক্ষর মিলিয়ে লিখুন।</p>
+
+        <p className={pc}><b className="text-white">তিন — সার্চ।</b> সার্চ চাপলে কার্ড তৈরি হয়ে থাকলে ডাউনলোডের সুযোগ আসে; না থাকলে "পাওয়া যায়নি" ধরনের বার্তা আসে।</p>
+
+        <p className={pc}>এখন মনে রাখুন পোর্টালের একটা স্পষ্ট শর্ত: <b className="text-white">কার্ড পাওয়ার আগে পেমেন্ট সম্পূর্ণ হতে হয়।</b> পোর্টালে "Please pay first to get BMET card" ধরনের বার্তা দেখা যায় — অর্থাৎ পেমেন্ট বাকি থাকলে কার্ড তৈরি হয় না, আর তখন সার্চে কিছু না পাওয়াটা স্বাভাবিক।</p>
+
+        <p className={pc}>তাই "কার্ড আসছে না" — এই অভিযোগের পাঁচটা সম্ভাব্য কারণ, ক্রম অনুযায়ী:</p>
+
+        <p className={pc}><b className="text-white">১. নম্বর ভুল ঘরে।</b> BMET নম্বরের জায়গায় পাসপোর্ট নম্বর।<br /><b className="text-white">২. পেমেন্ট বাকি বা আটকে আছে।</b> পোর্টালে পেমেন্টের অবস্থা "বাকি/প্রক্রিয়াধীন" থাকলে কার্ড ইস্যু হয় না।<br /><b className="text-white">৩. আবেদন এখনো অনুমোদনের অপেক্ষায়।</b> ছাড়পত্র অনুমোদন না হলে কার্ড তৈরি হয় না।<br /><b className="text-white">৪. নিবন্ধনের তথ্য অসম্পূর্ণ।</b> ছবি, NID যাচাই বা প্রোফাইলের কোনো অংশ বাকি থাকলে ফাইল এগোয় না।<br /><b className="text-white">৫. ভিন্ন সিস্টেমে পুরোনো রেকর্ড।</b> পুরোনো কার্ডের রেকর্ড আর নতুন প্লাটফর্মের রেকর্ড এক জায়গায় না থাকতে পারে — এ ক্ষেত্রে পুরোনো ছাড়পত্রের আলাদা ঘর প্লাটফর্মে আছে।</p>
+
+        <p className={pc}>প্রথম চারটা আপনি নিজেই যাচাই করতে পারেন। পঞ্চমটায় দপ্তরে জিজ্ঞেস করা ছাড়া উপায় নেই — আর জিজ্ঞেস করার সময় নম্বর আর তারিখ হাতে রাখুন, তাহলে উত্তরটা কাজে লাগবে।</p>
+
+        <h2 className={h2c}>কার্ডে যা থাকে, যা থাকে না — আর স্মার্ট কার্ড আলাদা কেন</h2>
+
+        <p className={pc}>অনেকে একটা কার্ড হাতে পেয়ে ভাবেন কাজ শেষ। কার্ডটা কী প্রমাণ করে, আর কী করে না — এটা জানা জরুরি, কারণ ভুল প্রত্যাশা থেকেই বাড়তি খরচ আসে।</p>
+
+        <p className={pc}><b className="text-white">কার্ড যা করে:</b> এটা দেখায় যে আপনার বহির্গমন ছাড়পত্র হয়েছে — অর্থাৎ সরকারি হিসাবে আপনার যাত্রাটা অনুমোদিত, এবং আপনি কোন এজেন্সির মাধ্যমে কোন দেশে যাচ্ছেন সেই তথ্যও এতে থাকে। বিমানবন্দরে দেখানোর জন্যই এই কার্ড।</p>
+
+        <p className={pc}><b className="text-white">কার্ড যা করে না:</b> এটা ভিসা নয়। ভিসা দেয় গন্তব্য দেশের দূতাবাস, আর সেটা আলাদা কাগজ। কার্ড থাকলেও ভিসা না থাকলে যাত্রা হয় না; ভিসা থাকলেও ছাড়পত্র না থাকলে বৈধ পথে যাত্রা সম্পূর্ণ হয় না। <b className="text-white">দুটো কাগজ, দুই দপ্তর, দুটোই লাগে।</b></p>
+
+        <p className={pc}><b className="text-white">আর স্মার্ট কার্ড?</b> পোর্টালে "বিএমইটি স্মার্ট কার্ড" নামে আলাদা একটা আবেদনের ঘর আছে — আলাদা ফর্ম, আলাদা ইনভয়েস। অর্থাৎ ছাড়পত্রের কার্ড আর স্মার্ট কার্ড এক জিনিস নয়; একটার জন্য আবেদন করলে অন্যটা হয় না। এজেন্সি যদি একটার কথা বলে আরেকটার দাবি করে, সেটা প্রশ্ন করার জায়গা।</p>
+
+        <h2 className={h2c}>"এজেন্সি বলছে হয়েছে" — নিজে যাচাইয়ের চারটা প্রশ্ন</h2>
+
+        <p className={pc}>এজেন্সি বলছে কাজ হয়ে গেছে। সত্যি কি না — চারটা প্রশ্ন দিয়ে নিজেই পরীক্ষা করুন, কোনো তর্ক ছাড়া।</p>
+
+        <p className={pc}><b className="text-white">প্রশ্ন এক — "আমার BMET নম্বরটা কত?"</b> এজেন্সি যদি নম্বরটা দিতে না পারে, বা বলে "ওটা লাগবে না" — এখানেই থামুন। নম্বর ছাড়া আপনি কার্ড নামাতে পারবেন না, স্ট্যাটাস দেখতে পারবেন না, কিছুই করতে পারবেন না। নম্বরটা আপনার, এটা চাওয়া আপনার অধিকার।</p>
+
+        <p className={pc}><b className="text-white">প্রশ্ন দুই — "পেমেন্টের রসিদটা দিন।"</b> পোর্টালে পেমেন্ট হয়, রসিদ থাকে। এজেন্সি টাকা নিয়েছে কিন্তু রসিদ নেই — মানে টাকাটা পোর্টালে যায়নি, বা এখনো যায়নি। এই ফাঁকেই সবচেয়ে বেশি সমস্যা হয়।</p>
+
+        <p className={pc}><b className="text-white">প্রশ্ন তিন — "আবেদনের রেফারেন্স নম্বরটা কত?"</b> ছাড়পত্রের আবেদনে একটা রেফারেন্স নম্বর তৈরি হয়। সেটা থাকলে আপনি নিজের অ্যাকাউন্টে বা যাচাইয়ের ঘরে অবস্থা দেখতে পারেন।</p>
+
+        <p className={pc}><b className="text-white">প্রশ্ন চার — "কোন এজেন্সির মাধ্যমে, আর তাদের লাইসেন্স নম্বর কত?"</b> এই প্রশ্নটা করলে অনেক কথা এমনিতেই পরিষ্কার হয়ে যায়। কারণ যে এজেন্সি বৈধ, সে লাইসেন্স নম্বর দিতে দ্বিধা করে না — আর যে দেয় না, তার কাছে টাকা দেওয়ার আগে ভাববার সময় এসেছে।</p>
+
+        <p className={pc}>এই চারটা প্রশ্নের উত্তর যদি এজেন্সি দিতে পারে, তাহলে আপনাকে আর কিছু প্রমাণ করতে হবে না — আপনি নিজেই দেখে নিতে পারবেন। আর যদি না পারে, তাহলে সমস্যাটা আপনার সন্দেহ নয়, তথ্যের অভাব — আর তথ্যের অভাব থাকলে টাকা দেওয়ার আগেই সেটা মিটিয়ে নেওয়া ভালো।</p>
+
+        <p className={pc}>এই চারটা প্রশ্নই আসলে আমাদের <Lnk go={go} to="/agency-verify">/agency-verify</Lnk> লেখার পুরো ভিত্তি — সেখানে এজেন্সির দাবি যাচাইয়ের নিয়মটা ধাপে ধাপে লেখা আছে।</p>
+
+        <h2 className={h2c}>এজেন্সির বৈধতা: সরকারি তালিকায় তিনটা ঘর</h2>
+
+        <p className={pc}>এজেন্সির কথা যাচাইয়ের সবচেয়ে সোজা পথ হলো সরকারি তালিকা। বিএমইটির নিজের সাইটের মেনুতেও "রিক্রুটিং এজেন্সির তালিকা" লিংকটা ওই প্লাটফর্মেই নিয়ে যায় (<code className="text-amber-300">raims.oep.gov.bd/agencies</code>) — অর্থাৎ এটাই সরকারি, লাইভ তালিকা।</p>
+
+        <p className={pc}>তালিকায় প্রতিটি সারিতে যা থাকে, তার মধ্যে আপনার জন্য সবচেয়ে জরুরি তিনটা:</p>
+
+        <p className={pc}><b className="text-white">এক — লাইসেন্স নম্বর (RL)।</b> এজেন্সির নিজের নামের পাশে যে নম্বরটা, সেটাই আসল পরিচয়। নাম বদলানো সহজ, নম্বর নয়। তাই কাগজে নাম দেখে নয়, নম্বর মিলিয়ে দেখুন।</p>
+
+        <p className={pc}><b className="text-white">দুই — অবস্থা।</b> লাইসেন্স "চালু" কি না। এজেন্সি দীর্ঘদিনের পুরোনো হতে পারে, কিন্তু লাইসেন্সের মেয়াদ শেষ বা স্থগিত হলে সে বৈধভাবে লোক পাঠাতে পারে না।</p>
+
+        <p className={pc}><b className="text-white">তিন — মেয়াদ।</b> কত তারিখ পর্যন্ত বৈধ। যাত্রার তারিখের পরে মেয়াদ থাকা দরকার, নইলে পথের মাঝে সমস্যা হতে পারে।</p>
+
+        <p className={pc}>আমাদের ফ্রি টুলে এই কাজটা এক জায়গায় করা যায় — <Lnk go={go} to="/licence-check">/licence-check</Lnk>-এ এজেন্সির নাম বা লাইসেন্স নম্বর দিলে সরকারি তালিকার সাথে মিলিয়ে দেখা যায়। তালিকাটা পুরোটা দেখতে চাইলে <Lnk go={go} to="/government-licence-directory">/government-licence-directory</Lnk>-এ আছে।</p>
+
+        <p className={pc}>একটা কথা স্পষ্ট করে বলি: <b className="text-white">তালিকায় নাম থাকা মানে এজেন্সি "ভালো" — এটা আমরা বলি না।</b> তালিকা বলে সে বৈধভাবে কাজ করার অনুমতি রাখে। সেবার গুণ, দামের ন্যায্যতা বা আচরণ — এসব তালিকা বলে না, আর আমরা কোনো এজেন্সির নাম নিয়ে রায়ও দিই না। আমাদের কাজ পদ্ধতি দেখানো, রায় দেওয়া নয়।</p>
+
+        <h2 className={h2c}>টাকার দাবি: কোন প্রশ্নটা বৈধ, কোনটা লাল সংকেত</h2>
+
+        <p className={pc}>বিদেশ যাওয়ার প্রক্রিয়ায় টাকা লাগে। কিন্তু <b className="text-white">কোন টাকা কার কাছে যাচ্ছে, আর তার বিনিময়ে কী কাগজ পাচ্ছেন</b> — এই দুইটা জানা থাকলে অনেক ঠকামো ঠেকানো যায়। এখানে কোনো অঙ্ক নেই, কারণ অঙ্ক বদলায়, আর চূড়ান্ত কথা পোর্টালে যা দেখাবে সেটাই।</p>
+
+        <p className={pc}><b className="text-white">বৈধ প্রশ্ন, যেগুলো করা উচিত:</b></p>
+
+        <ul className="text-slate-300 text-[15px] space-y-2 mb-3">
+          <li className="flex gap-2"><CheckCircle2 className="w-4 h-4 text-emerald-400 mt-0.5 shrink-0" /> সরকারি ফি কত, কোথায় জমা হচ্ছে, প্রতি ধাপে রসিদ দিচ্ছে কি না?</li>
+          <li className="flex gap-2"><CheckCircle2 className="w-4 h-4 text-emerald-400 mt-0.5 shrink-0" /> কোন খরচটা সরকারি, কোনটা এজেন্সির সার্ভিস চার্জ?</li>
+          <li className="flex gap-2"><CheckCircle2 className="w-4 h-4 text-emerald-400 mt-0.5 shrink-0" /> টাকা ফেরতের শর্ত কী, আর কোন অবস্থায় ফেরত হয়?</li>
+        </ul>
+
+        <p className={pc}><b className="text-white">লাল সংকেত, যেগুলো শুনলে থেমে যাওয়া ভালো:</b></p>
+
+        <ul className="text-slate-300 text-[15px] space-y-2 mb-3">
+          <li className="flex gap-2"><AlertTriangle className="w-4 h-4 text-amber-400 mt-0.5 shrink-0" /> <span><b className="text-white">"সরকারি লোক চেনা আছে, দ্রুত করে দিব।"</b> বৈধ প্রক্রিয়ার অংশ নয় — সরকারি ধাপের সময় নির্ধারিত হয় দপ্তরের কাজের ক্রমে।</span></li>
+          <li className="flex gap-2"><AlertTriangle className="w-4 h-4 text-amber-400 mt-0.5 shrink-0" /> <span><b className="text-white">"অন্য কারও নম্বরে নিবন্ধন করে দিচ্ছি।"</b> এতে আপনার নামে রেকর্ড থাকে না, আর পরে আপনি কিছুই প্রমাণ করতে পারবেন না।</span></li>
+          <li className="flex gap-2"><AlertTriangle className="w-4 h-4 text-amber-400 mt-0.5 shrink-0" /> <span><b className="text-white">"কাগজ পরে দিব, আগে টাকা।"</b> রসিদ ছাড়া টাকা দেওয়া মানে পরে দাবি করার প্রমাণ নেই।</span></li>
+          <li className="flex gap-2"><AlertTriangle className="w-4 h-4 text-amber-400 mt-0.5 shrink-0" /> <span><b className="text-white">"বাড়তি কাগজ লাগবে, সেটাও আমরা বানিয়ে দিব।"</b> কোন কাগজ "বানানো" যায় না। ভুয়া কাগজ ধরা পড়লে ফাইল আটকায়, আর দায়টা কর্মীর ঘাড়ে আসে।</span></li>
+        </ul>
+
+        <p className={pc}>কাগজ নিয়ে প্রতারণার ধরনগুলো আলাদা করে লেখা আছে <Lnk go={go} to="/dalal-chenar-upay">/dalal-chenar-upay</Lnk>-এ — যদি আপনার সামনে কেউ এই ধরনের প্রস্তাব নিয়ে আসে, ওই লেখাটা পড়লে চেনা সহজ হবে।</p>
+
+        <h2 className={h2c}>যে সাতটা ভুলে ফাইল আটকায়</h2>
+
+        <p className={pc}>অভিজ্ঞতায় দেখা যায়, ফাইল আটকায় দুর্ঘটনায় নয় — পুনরাবৃত্ত ভুলে। সাতটা জিনিস এক জায়গায় লিখে রাখলাম, যাতে নিজের ফাইল নিজে একবার মিলিয়ে নিতে পারেন।</p>
+
+        <p className={pc}><b className="text-white">এক — পাসপোর্ট আর NID-র তথ্য আলাদা।</b> সবচেয়ে সাধারণ, আর সবচেয়ে আগে ঠিক করা দরকার।</p>
+
+        <p className={pc}><b className="text-white">দুই — নিজের মোবাইল নম্বর ব্যবহার না করা।</b> এজেন্সির নম্বরে নিবন্ধন হলে ওটিপি এজেন্সির কাছে যায়, আপনি নিজের অ্যাকাউন্টে ঢুকতেই পারেন না।</p>
+
+        <p className={pc}><b className="text-white">তিন — পেমেন্ট আগে, কাগজ পরে।</b> রসিদ ছাড়া টাকা দিলে টাকাটা কোথায় গেল তার প্রমাণ থাকে না।</p>
+
+        <p className={pc}><b className="text-white">চার — ছাড়পত্র আর ভিসাকে গুলিয়ে ফেলা।</b> একটা দপ্তরের কাগজ আরেকটা দপ্তরের কাজ করে না।</p>
+
+        <p className={pc}><b className="text-white">পাঁচ — ছাড়পত্র আর স্মার্ট কার্ড এক ভাবা।</b> আলাদা আবেদন, আলাদা ইনভয়েস।</p>
+
+        <p className={pc}><b className="text-white">ছয় — এজেন্সির লাইসেন্স যাচাই না করা।</b> নাম দেখে বিশ্বাস করা, নম্বর মিলিয়ে না দেখা।</p>
+
+        <p className={pc}><b className="text-white">সাত — কাগজের কপি নিজের কাছে না রাখা।</b> সব কাগজ এজেন্সির কাছে, আপনার হাতে কিছু নেই — এই অবস্থায় পরে প্রশ্ন করলেও উত্তর দিতে হয় না।</p>
+
+        <p className={pc}>সাতটার মধ্যে ছয়টাই আপনার নিজের হাতে ঠিক করা যায়, অন্য কারও সহায়তা ছাড়াই। শুধু একটা কাজ করতে হয়: <b className="text-white">একটা খাতায় ধাপ, তারিখ, রসিদ নম্বর আর কার কাছে কী জমা দিয়েছেন — লিখে রাখা।</b> এই খাতাটাই পরে আপনার সবচেয়ে বড় প্রমাণ।</p>
+
+        <h2 className={h2c}>জাল কার্ড ও ভুয়া ছাড়পত্র: চেনার লক্ষণ</h2>
+
+        <p className={pc}>যেখানে টাকা আছে, সেখানে নকলও আছে। কাগজ হাতে পেলে পাঁচটা জিনিস নিজেই দেখতে পারেন।</p>
+
+        <p className={pc}><b className="text-white">তথ্যগত মিল।</b> কার্ডে যে নাম, পাসপোর্ট নম্বর, দেশ আর চাকরির ধরন — আসল কাগজের সাথে অক্ষর ধরে মিলছে কি না। নকল কাগজে প্রায়ই একটা ঘর ভুল থাকে।</p>
+
+        <p className={pc}><b className="text-white">প্লাটফর্মে মিলিয়ে দেখা।</b> সবচেয়ে বড় পরীক্ষা: কার্ডে যা লেখা, সেটা আপনার নম্বর দিয়ে সার্চ করলে আসে কি না। <b className="text-white">কাগজটা প্লাটফর্মে না থাকলে কাগজটা কাগজ নয়।</b></p>
+
+        <p className={pc}><b className="text-white">যিনি দিচ্ছেন, তার অবস্থান।</b> ছাড়পত্রের কার্ড আসে প্লাটফর্ম থেকে, হাতে হাতে নয়। কোনো ব্যক্তি বললে "আমি কার্ডটা এনে দিলাম" — জিজ্ঞেস করুন, কোন নম্বরে সেটা প্লাটফর্মে দেখা যাবে।</p>
+
+        <p className={pc}><b className="text-white">অসম্ভব প্রতিশ্রুতি।</b> "ভিসা ছাড়াই ছাড়পত্র", "কাগজপত্র ছাড়াই কার্ড" — প্রক্রিয়ার সাথে এসব মেলে না।</p>
+
+        <p className={pc}><b className="text-white">টাকার চাপ।</b> "আজ টাকা দিলে আজই কার্ড" — সময়ের চাপ তৈরি করা প্রতারণার সবচেয়ে সাধারণ কৌশল। বৈধ প্রক্রিয়ায় সময় লাগে, আর সেই সময় কারও হাতে ত্বরান্বিত হয় না।</p>
+
+        <p className={pc}>জাল কাগজ চেনার কথা লেখা যায়, বানানোর কথা নয় — সীমারেখাটা আমরা স্পষ্ট রাখি।</p>
+
+        <h2 className={h2c}>বিমানবন্দরে কার্ড ছাড়া গেলে কী হয়</h2>
+
+        <p className={pc}>এই প্রশ্নটা মানুষ তখন করে, যখন দেরি হয়ে গেছে — তাই আগেই জেনে রাখা ভালো।</p>
+
+        <p className={pc}>বিমানবন্দরে ইমিগ্রেশন ধাপে বিদেশগামী কর্মীর কাগজ যাচাই হয়। প্লাটফর্মের নিজের বর্ণনাতেও শেষ ধাপ হিসেবে লেখা আছে — "কার্ড ও টিকিট নিয়ে বিমানবন্দরে"। অর্থাৎ কার্ডটা ছাড়া কর্মী হিসেবে যাত্রার ধাপটা সম্পূর্ণ হয় না — আর তখন যাত্রা আটকে যাওয়ার ঝুঁকি থাকে, যার দাম টাকা, সময় আর চাকরি তিনটারই।</p>
+
+        <p className={pc}>তাই যাত্রার আগে তিনটা কাজ করুন:</p>
+
+        <p className={pc}><b className="text-white">এক — কার্ড ডাউনলোড করে প্রিন্ট করুন।</b> ফোনে থাকা যথেষ্ট নয়, কাগজের কপি রাখুন।</p>
+
+        <p className={pc}><b className="text-white">দুই — টিকিট আর ভিসার তারিখ মিলিয়ে দেখুন।</b> কার্ডে যে দেশ আর যে এজেন্সি, টিকিট ও ভিসায় সেটাই থাকা দরকার।</p>
+
+        <p className={pc}><b className="text-white">তিন — কপি দুই সেট।</b> একটা নিজের ব্যাগে, একটা বাড়িতে রেখে যান। বিদেশে সমস্যা হলে বাড়ির লোক যেন কাগজ দেখাতে পারে।</p>
+
+        <p className={pc}>আর যদি যাত্রার আগে দেখা যায় কার্ড নেই বা তথ্য ভুল — বিমানবন্দরে গিয়ে সমাধান করার চেষ্টা না করে আগেই দপ্তরে/প্লাটফর্মে বিষয়টা তোলা ভালো। শেষ মুহূর্তে সমাধানের চেষ্টা সবচেয়ে বেশি খরচ করে।</p>
+
+        <h2 className={h2c}>কাগজ অডিট: নিবন্ধন আটকায় যেখানে, সেটা আগেই ধরা</h2>
+
+        <p className={pc}>BMET রেজিস্ট্রেশন বা ছাড়পত্র আমাদের সেবা নয়। কিন্তু <b className="text-white">রেজিস্ট্রেশন আটকায় প্রায় সবসময়ই কাগজের অমিলে</b> — পাসপোর্ট আর NID-র বানান, জন্মতারিখের তফাত, সনদের নাম ও তারিখ। এই ঘরগুলো পোর্টালে ঢোকার আগেই মিলিয়ে দেখা যায়, আর সেটাই আমরা করি।</p>
+
+        <p className={pc}>আমরা ভিসা দিই না, ছাড়পত্র এনে দিই না, নিবন্ধন করি না। আমরা আপনার হাতে থাকা কাগজগুলোর ঘরগুলো মিলিয়ে দেখি, আর যেখানে অমিল, সেখানে লাল দাগ দিই। যিনি নিবন্ধনের ফর্ম খোলার আগে দাঁড়িয়ে আছেন, বা যিনি সন্দেহ করছেন এজেন্সি যা বলছে তা ঠিক কি না — দুজনের জন্যই এটুকুই দরকারি।</p>
+
+        <p className={pc}><b className="text-white">কাগজ অডিট — তিনটি প্যাকেজ:</b></p>
+
+        <div className="space-y-2 mb-3">
+          <div className={card}>
+            <p className="text-white font-black text-[14px]">রেগুলার</p>
+            <p className="text-slate-300 text-[13px] mt-1 leading-relaxed"><b className="text-amber-400">দাম:</b> ৳৫০০<br /><b className="text-amber-400">কী পাবেন:</b> কাগজের ঘরগুলো মিলিয়ে দেখা, যেখানে অমিল সেখানে লাল দাগ</p>
+          </div>
+          <div className={card}>
+            <p className="text-white font-black text-[14px]">এক্সপ্রেস</p>
+            <p className="text-slate-300 text-[13px] mt-1 leading-relaxed"><b className="text-amber-400">দাম:</b> ৳১,৫০০<br /><b className="text-amber-400">কী পাবেন:</b> অডিট + কী কী ঠিক করতে হবে তার ধাপে ধাপে তালিকা</p>
+          </div>
+          <div className={card}>
+            <p className="text-white font-black text-[14px]">এক্সপ্রেস রাশ</p>
+            <p className="text-slate-300 text-[13px] mt-1 leading-relaxed"><b className="text-amber-400">দাম:</b> ৳৩,০০০<br /><b className="text-amber-400">কী পাবেন:</b> অডিট + সংক্ষিপ্ত সময়ে ফলাফল, ফাইল জমা দেওয়ার আগে শেষ চেক</p>
+          </div>
+        </div>
+
+        <p className={pc}>প্যাকেজের বিস্তারিত <Lnk go={go} to="/packages">/packages</Lnk>-এ, কাগজ পাঠানোর পদ্ধতি <Lnk go={go} to="/visa-document-check">/visa-document-check</Lnk>-এ। কথা বলতে চাইলে <Lnk go={go} to="/contact">/contact</Lnk> — সেখানে কোনো ফোন নম্বর ছাপা নেই, ফর্মেই লিখে দিতে পারবেন।</p>
+
+        <p className={pc}>দেশভিত্তিক কাগজের তালিকা দেখতে চাইলে <Lnk go={go} to="/countries">/countries</Lnk>-এ যান — সৌদি আরবের জন্য <Lnk go={go} to="/country/saudi-arabia">/country/saudi-arabia</Lnk>, কাতারের জন্য <Lnk go={go} to="/country/qatar">/country/qatar</Lnk>, মালয়েশিয়ার জন্য <Lnk go={go} to="/country/malaysia">/country/malaysia</Lnk>, আমিরাতের জন্য <Lnk go={go} to="/country/uae">/country/uae</Lnk>। আর ভিসার ফাইল আটকে গেলে কী করবেন, সেটা <Lnk go={go} to="/visa-reject-hole-ki-korben">/visa-reject-hole-ki-korben</Lnk>-এ।</p>
+
+        <h2 className={h2c}>সাধারণ প্রশ্ন</h2>
+        <div className="space-y-3">
+          <div className={card}>
+            <p className="text-white font-black text-[15px] mb-1">ম্যানপাওয়ার ক্লিয়ারেন্স আর ইসি কার্ড কি একই জিনিস?</p>
+            <p className="text-slate-300 text-[14px] leading-relaxed">না। লোকমুখে "ম্যানপাওয়ার ক্লিয়ারেন্স" বলতে সাধারণত বহির্গমন ছাড়পত্র বোঝায় — বিদেশে যাওয়ার সরকারি অনুমতি। ইসি কার্ড হলো সেই ছাড়পত্রের কার্ড, যেটা প্লাটফর্ম থেকে নামিয়ে বিমানবন্দরে দেখাতে হয়। তার সাথে আলাদা আরেকটা জিনিস আছে — বিএমইটি স্মার্ট কার্ড, যার জন্য আলাদা আবেদন ও আলাদা ইনভয়েস। তিনটাই আলাদা, আর একটার অগ্রগতি দেখে আরেকটার অগ্রগতি ধরে নেওয়া যায় না।</p>
+          </div>
+          <div className={card}>
+            <p className="text-white font-black text-[15px] mb-1">কার্ড কোথা থেকে ডাউনলোড করব?</p>
+            <p className="text-slate-300 text-[14px] leading-relaxed">প্লাটফর্মের Employee Card পেজ থেকে — oep.gov.bd/employee-card। সেখানে BMET নম্বর আর ক্যাপচা দিয়ে সার্চ করতে হয়; ওই ঘরে পাসপোর্ট নম্বর নয়। কার্ড তৈরির আগে পেমেন্ট সম্পূর্ণ হতে হয়। পুরো ছবি দেখতে employee.oep.gov.bd-তে ওটিপি-লগইন করুন।</p>
+          </div>
+          <div className={card}>
+            <p className="text-white font-black text-[15px] mb-1">ছাত্র বা ভিজিট ভিসায় যাচ্ছি, আমাকেও BMET রেজিস্ট্রেশন করতে হবে?</p>
+            <p className="text-slate-300 text-[14px] leading-relaxed">সরকারি প্লাটফর্মটির পুরো বর্ণনা বিদেশে কর্মসংস্থান নিয়ে — নিয়োগকর্তা, চাকরির চাহিদা, এজেন্সি, ছাড়পত্র। ছাত্র, পর্যটক বা চিকিৎসার ফাইলে সাধারণত এই চেইন থাকে না। তবে আইনের ভাষায় কোন শ্রেণির জন্য কোন ধাপ কতটা বাধ্যতামূলক, সেটা আমরা নির্ভরযোগ্যভাবে পড়তে পারিনি — মন্ত্রণালয়ের আইন-পাতার PDF পুরোনো ফন্ট-এনকোডিং-এ, স্বয়ংক্রিয়ভাবে পড়া যায় না। তাই "সব ক্ষেত্রেই লাগে" বা "কখনো লাগে না" — দুটোর কোনোটাই আমরা দাবি করছি না। আপনি যদি ছাত্র/ভিজিট ভিসায় যান আর কেউ এই কাগজ বেচতে চায়, লিখিতভাবে জিজ্ঞেস করুন কোন আইনে লাগে।</p>
+          </div>
+          <div className={card}>
+            <p className="text-white font-black text-[15px] mb-1">এজেন্সি বলছে ম্যানপাওয়ার হয়ে গেছে, আমি নিজে কীভাবে যাচাই করব?</p>
+            <p className="text-slate-300 text-[14px] leading-relaxed">চারটা জিনিস চাইুন: আপনার BMET নম্বর, পেমেন্টের রসিদ, ছাড়পত্র আবেদনের রেফারেন্স নম্বর, আর এজেন্সির লাইসেন্স নম্বর। এই চারটা হাতে পেলে আপনি নিজেই প্লাটফর্মে সার্চ করে অবস্থা দেখতে পারেন — কারও মুখে শোনার দরকার নেই। প্লাটফর্মে "ছাড়পত্র যাচাই" আর "পিডিও যাচাই" — দুটো ঘরই পাসপোর্ট নম্বর দিয়ে কাজ করে। আর এজেন্সির লাইসেন্স মিলিয়ে দেখতে /licence-check-এ নাম বা লাইসেন্স নম্বর দিন; সরকারি তালিকা পুরোটা /government-licence-directory-এ আছে।</p>
+          </div>
+          <div className={card}>
+            <p className="text-white font-black text-[15px] mb-1">BMET-এর ফি কত, আর কোথায় জমা দিতে হয়?</p>
+            <p className="text-slate-300 text-[14px] leading-relaxed">এই লেখায় কোনো অঙ্ক নেই — ইচ্ছাকৃতভাবে। কারণ ফি নির্ধারিত হয় সংশ্লিষ্ট বিধি ও সময়সূচি অনুযায়ী, আর আবেদনের সময় পোর্টালে যে পরিমাণ ও ব্রেকডাউন দেখাবে সেটাই চূড়ান্ত। যেটা করতে পারেন: পোর্টালের পেমেন্ট পেজে যা দেখছেন তার স্ক্রিনশট বা প্রিন্ট রাখুন, প্রতি ধাপে রসিদ নিন, আর জিজ্ঞেস করুন কোনটা সরকারি ফি আর কোনটা এজেন্সির সার্ভিস চার্জ। কেউ যদি রসিদ ছাড়া টাকা চায় বা "সরকারি লোক চেনা আছে, দ্রুত করে দিব" বলে — সেটা বৈধ প্রক্রিয়ার অংশ নয়।</p>
+          </div>
+        </div>
+
+        <h2 className={h2c}>সূত্র (সরকারি পোর্টাল, ১৯/১১/২০২৬-এ দেখা)</h2>
+        <div className={card}>
+          <ul className="text-slate-300 text-[13px] space-y-2 leading-relaxed">
+            <li><b className="text-white">ওভারসিজ এমপ্লয়মেন্ট প্লাটফর্ম — হোম</b> — "The Journey of an Aspirant Migrant" (নিবন্ধন → পিডিও → মেডিকেল → ভিসা → ছাড়পত্র → ইসি কার্ড → বিমানবন্দর): oep.gov.bd</li>
+            <li><b className="text-white">Employee Card পেজ</b> — BMET নম্বর ও ক্যাপচা দিয়ে কার্ড ডাউনলোড, পেমেন্ট শর্ত: oep.gov.bd/employee-card</li>
+            <li><b className="text-white">দেশ অনুযায়ী ছাড়পত্রের প্রতিবেদন</b> — সমষ্টিগত সংখ্যা (নিজের ফাইল নয়): oep.gov.bd/reports/country-clearance</li>
+            <li><b className="text-white">কর্মীর নিজের পোর্টাল</b> — নিবন্ধন, NID যাচাই, পিডিও ও ছাড়পত্র যাচাই, কার্ড: employee.oep.gov.bd</li>
+            <li><b className="text-white">রিক্রুটিং এজেন্সির সরকারি তালিকা</b> — raims.oep.gov.bd/agencies</li>
+            <li><b className="text-white">বিএমইটি — ব্যুরোর নিজের সাইট</b> — মেনুতে নিবন্ধন ও ছাড়পত্রের লিংক: bmet.gov.bd</li>
+            <li><b className="text-white">প্রবাসী কল্যাণ ও বৈদেশিক কর্মসংস্থান মন্ত্রণালয়</b> — আইন-বিধির তালিকা: probashi.gov.bd</li>
+          </ul>
+          <p className="text-slate-400 text-[12px] mt-3 leading-relaxed">
+            নোট: bmet.org.bd এবং dfe.gov.bd — দুটোই ১৯/১১/২০২৬-এ DNS-এ অস্তিত্বহীন (NXDOMAIN)। তাই এই লেখায় bmet.org.bd কোথাও লেখা হয়নি; বিএমইটির ঠিকানা bmet.gov.bd। আর mole.gov.bd হলো শ্রম ও কর্মসংস্থান মন্ত্রণালয় — প্রবাসী কল্যাণ মন্ত্রণালয় নয়।
+          </p>
+          <p className="text-slate-400 text-[12px] mt-2 leading-relaxed">
+            টাকার অঙ্ক: পুরো লেখায় টাকার অঙ্ক শুধু কাগজ-অডিটের তিনটি প্যাকেজে — ৳৫০০ / ৳১,৫০০ / ৳৩,০০০। BMET নিবন্ধন ফি, প্রশিক্ষণ ফি, মেডিকেল ফি বা অন্য কোনো সরকারি অঙ্ক নেই — সবই "আলোচনা সাপেক্ষে", আর চূড়ান্ত কথা পোর্টালে যা দেখাবে সেটাই। ফোন নম্বরও নেই — যোগাযোগ সাইটের /contact পেজ দিয়ে।
+          </p>
+        </div>
+        <CTA go={go} text="নিজের কাগজ যাচাই করুন" to="/visa-document-check" />
+      </>,
+    );
+  }
+
+  if (route === '/experience-certificate') {
+    /* কনটেন্ট সোর্স: DOCS/visa-services/CONTENT/VisaChecker-BD-SEO-Experience-Certificate-20261120-publish.md
+       — SEO title/meta description (server.ts-এ), বডির সব H2 ও অনুচ্ছেদ হুবহু,
+       §২-এর ৫টি FAQ (seoJsonLd.ts + পাতার প্রশ্ন-উত্তর), §৩-এর ইন্টারনাল লিংক,
+       §৪-এর ৬টি সোর্স। মার্কডাউন → JSX (টেবিল → কার্ড, **বোল্ড** → <b>,
+       `/রুট` → আসল <a href>)। [যাচাই বাকি] চিহ্ন তুলে বাক্যগুলো নরম ভাষায়।
+       দাম শুধু কাগজ-অডিটের তিনটি প্যাকেজে (৳৫০০ / ৳১,৫০০ / ৳৩,০০০)।
+       ফোন/ইমেইল নেই — যোগাযোগ /contact ফর্ম। */
+    return wrap(
+      'অভিজ্ঞতার সনদ: ভিসার ফাইলে যাচাইযোগ্য এক্সপেরিয়েন্স সার্টিফিকেট',
+      'সনদে কী কী ঘর থাকতে হয়, কোন অমিলে দূতাবাস সন্দেহ করে, আর কোন কাগজ দিয়ে তা প্রমাণ হয়',
+      <>
+        <h2 className={h2c}>যে প্রশ্নটা নিয়ে আপনি এখানে এসেছেন</h2>
+
+        <p className={pc}>"আমার ৭ বছরের অভিজ্ঞতা আছে, কিন্তু কোম্পানি সনদ দিতে দেরি করছে। নিজে একটা ড্রাফট লিখে কোম্পানির সিল নিলে চলবে? সনদে আসলে কী কী থাকতে হয়? আর এমব্যাসি যদি যাচাই করতে চায়, তারা কী দেখে?"</p>
+
+        <p className={pc}>প্রশ্নটা তিন ভাগে ভাঙা যায় — <b className="text-white">ফরম্যাট</b>, <b className="text-white">অনুমতি</b>, আর <b className="text-white">যাচাই</b>। মানুষ সাধারণত প্রথমটায় আটকায় (কী লিখব), অথচ ফাইল আটকায় সাধারণত তৃতীয়টায় (যাচাইয়ের সময় দাঁড়ায় না)। এজন্যই এই লেখার ক্রম উল্টো: আগে বুঝব <i>কেন</i> কেউ এই কাগজটা চায় এবং <i>কীভাবে</i> সেটা পরীক্ষা করে; তারপর দেখব <i>কী লিখতে হয়</i>; শেষে দেখব <i>কোথায় ভুল হলে সেটা আর ঠিক হয় না</i>।</p>
+
+        <p className={pc}>শুরুতেই কয়েকটা কথা স্পষ্ট করে নিই।</p>
+
+        <p className={pc}><b className="text-white">এক —</b> আমরা অভিজ্ঞতার সনদ লিখি না, "ফরম্যাট" বিক্রি করি না, সত্যায়নের চেইন করিয়ে দিই না। আমরা কাগজের ঘরগুলো মিলিয়ে দেখি — তথ্য মিলছে কি না, তারিখ টিকছে কি না, সাথে দেওয়া অন্য কাগজ সনদের সাথে কথা বলছে কি না।</p>
+
+        <p className={pc}><b className="text-white">দুই —</b> এই লেখায় কোনো "নমুনা সনদ" নেই, আর সেটা ইচ্ছাকৃত। একটা ভরা নমুনা দিলে সবাই সেটাই কপি করে, আর কপি করা সনদই প্রথম সন্দেহের কারণ হয়। বদলে যা দিচ্ছি তা হলো <b className="text-white">ঘরের তালিকা</b> — কোন ঘর পূরণ না হলে কাগজটা অসম্পূর্ণ।</p>
+
+        <p className={pc}><b className="text-white">তিন —</b> ভিসা মঞ্জুর হবে কি না, সে কথা এই লেখায় নেই এবং কোনো লেখায় থাকা উচিত নয়। আমরা কাগজের অবস্থা নিয়ে কথা বলি, ফলাফল নিয়ে নয়।</p>
+
+        <p className={pc}><b className="text-white">চার —</b> যেখানে সরকারি পেজে নির্দিষ্ট কিছু পাওয়া যায়নি, সেখানে অনুমান বসাইনি — দপ্তরভেদে শর্ত ভিন্ন হতে পারে, আর সেই হিসাব নিচে আলাদা করে বলা আছে।</p>
+
+        <p className={pc}><b className="text-white">পাঁচ —</b> দপ্তরভেদে শর্ত আলাদা। এই লেখার প্রতিটি নিয়ম-সদৃশ বাক্য কোনো একটি নির্দিষ্ট কর্তৃপক্ষের প্রকাশিত শর্ত, আর কোন কর্তৃপক্ষ কোনটা চায় — সেটা নিচে আলাদা করে বলা আছে।</p>
+
+        <h2 className={h2c}>এক নজরে: "অভিজ্ঞতার সনদ" নামে যা যা চালু আছে</h2>
+
+        <p className={pc}>বাংলাদেশে একই কাগজকে মানুষ চার-পাঁচটা নামে ডাকে, অথচ ভিসার ফাইলে এগুলো এক জিনিস নয়। নাম গুলিয়ে ফেললে ভুল জিনিসপত্র জমা পড়ে।</p>
+
+        <div className="space-y-2 mb-3">
+          <div className={card}>
+            <p className="text-white font-black text-[14px]">অ্যাপয়েন্টমেন্ট লেটার / নিয়োগপত্র</p>
+            <p className="text-slate-300 text-[13px] mt-1 leading-relaxed"><b className="text-amber-400">কে দেয়:</b> নিয়োগকর্তা, কাজ শুরুর আগে<br /><b className="text-amber-400">সময়ের দিক:</b> ভবিষ্যৎ<br /><b className="text-amber-400">ফাইলে এর ভূমিকা:</b> কাজ <i>শুরু হয়েছে</i> প্রমাণ করে না, শুধু <i>শুরু হওয়ার কথা</i> বলে</p>
+          </div>
+          <div className={card}>
+            <p className="text-white font-black text-[14px]">অভিজ্ঞতার সনদ / এক্সপেরিয়েন্স সার্টিফিকেট</p>
+            <p className="text-slate-300 text-[13px] mt-1 leading-relaxed"><b className="text-amber-400">কে দেয়:</b> নিয়োগকর্তা, কাজ করার পরে বা চলাকালে<br /><b className="text-amber-400">সময়ের দিক:</b> অতীত-বর্তমান<br /><b className="text-amber-400">ফাইলে এর ভূমিকা:</b> অভিজ্ঞতার মূল প্রমাণ; এখানেই পদবি, সময়, দায়িত্ব থাকে</p>
+          </div>
+          <div className={card}>
+            <p className="text-white font-black text-[14px]">সার্ভিস সার্টিফিকেট</p>
+            <p className="text-slate-300 text-[13px] mt-1 leading-relaxed"><b className="text-amber-400">কে দেয়:</b> নিয়োগকর্তা, চাকরি ছাড়ার সময়<br /><b className="text-amber-400">সময়ের দিক:</b> অতীত<br /><b className="text-amber-400">ফাইলে এর ভূমিকা:</b> সময় ও আচরণের সার্টিফিকেট; অনেক সময় দায়িত্ব-বেতনের বিবরণ থাকে না</p>
+          </div>
+          <div className={card}>
+            <p className="text-white font-black text-[14px]">রেফারেন্স লেটার</p>
+            <p className="text-slate-300 text-[13px] mt-1 leading-relaxed"><b className="text-amber-400">কে দেয়:</b> সুপারভাইজার/HR, ব্যক্তিগত সুরে<br /><b className="text-amber-400">সময়ের দিক:</b> অতীত<br /><b className="text-amber-400">ফাইলে এর ভূমিকা:</b> কাজের মানের বিবরণ; কানাডার ফাইলে এটাই "reference letter" নামে চাওয়া হয়</p>
+          </div>
+          <div className={card}>
+            <p className="text-white font-black text-[14px]">রিলিজ লেটার / NOC</p>
+            <p className="text-slate-300 text-[13px] mt-1 leading-relaxed"><b className="text-amber-400">কে দেয়:</b> আগের নিয়োগকর্তা<br /><b className="text-amber-400">সময়ের দিক:</b> অতীত<br /><b className="text-amber-400">ফাইলে এর ভূমিকা:</b> আগের কাজ ছাড়ার অনুমতি — মালয়েশিয়ার ফাইলে "release letter" নামে আসে</p>
+          </div>
+          <div className={card}>
+            <p className="text-white font-black text-[14px]">চুক্তিপত্র (contract)</p>
+            <p className="text-slate-300 text-[13px] mt-1 leading-relaxed"><b className="text-amber-400">কে দেয়:</b> দুই পক্ষ<br /><b className="text-amber-400">সময়ের দিক:</b> ভবিষ্যৎ-বর্তমান<br /><b className="text-amber-400">ফাইলে এর ভূমিকা:</b> শর্তের দলিল; মালয়েশিয়ার এমপ্লয়মেন্ট পাসে চুক্তিই মূল নথি, সনদ নয়</p>
+          </div>
+        </div>
+
+        <p className={pc}>এখানেই প্রথম বাস্তবতা: <b className="text-white">যে কাগজ চাওয়া হচ্ছে, সেটা কোনটা — আগে ঠিক না করে লিখতে বসলে ভুল কাগজ তৈরি হয়।</b> কেউ যদি বলে "অভিজ্ঞতার সনদ লাগবে", ফিরে জিজ্ঞেস করার মতো দুটো প্রশ্ন আছে: (ক) এটা কি চাকরি ছাড়ার সার্টিফিকেট, নাকি কাজের বিবরণসহ রেফারেন্স? (খ) এটা কি দূতাবাস নিজে চাইছে, নাকি এজেন্সি চাইছে? — কারণ দ্বিতীয় প্রশ্নের উত্তরে অনেক সময় দেখা যায়, দূতাবাস কিছুই চায়নি।</p>
+
+        <h2 className={h2c}>কেন এমব্যাসি অভিজ্ঞতা যাচাই করে (তিনটা আলাদা কারণ)</h2>
+
+        <p className={pc}>মানুষ ভাবে যাচাই মানে "সন্দেহ"। আসলে তিনটা আলাদা কাজ একসাথে হচ্ছে, আর প্রতিটার উত্তর আলাদা কাগজে থাকে।</p>
+
+        <p className={pc}><b className="text-white">প্রথম কারণ — যোগ্যতা দাবি যাচাই।</b> অনেক ফাইলে অভিজ্ঞতার সংখ্যা ও ধরনই যোগ্যতার শর্ত। কানাডার ক্ষেত্রে নিয়োগ-সংক্রান্ত প্রমাণকে সরকারি নির্দেশনা আলাদা শ্রেণিতে রেখেছে ("Proof of employment or work experience — These documents confirm your employment history and work experience")। দাবিটা যখন পয়েন্ট বা শর্তের অংশ, তখন কাগজটা "ভালো দেখতে হবে" নয় — <b className="text-white">মিলতে হবে</b>।</p>
+
+        <p className={pc}><b className="text-white">দ্বিতীয় কারণ — নিয়োগকর্তার বৈধতা যাচাই।</b> যুক্তরাজ্যে স্পনসর লাইসেন্স থাকা প্রতিষ্ঠানের দায়িত্ব সরকারি পেজে স্পষ্ট লেখা: "check that your foreign workers have the necessary skills, qualifications or professional accreditations to do their jobs, and keep copies of documents showing this"। অর্থাৎ সনদের তথ্য শুধু আপনার দাবি নয়, নিয়োগকর্তার নিজের রাখা রেকর্ডের সাথে মিলিয়ে দেখা যায়। স্পনসর যদি সেই রেকর্ড রাখতে ব্যর্থ হয়, লাইসেন্স ডাউনগ্রেড/সাসপেন্ড/বাতিল পর্যন্ত যেতে পারে — একই পেজে লেখা।</p>
+
+        <p className={pc}><b className="text-white">তৃতীয় কারণ — নথির অখণ্ডতা (জাল কি না)।</b> যুক্তরাজ্যের হোম অফিসের সিদ্ধান্ত-নির্দেশনায় "false document"-এর সংজ্ঞা দেওয়া আছে: "a document which has been altered or tampered with / a counterfeit document / a document which is being used by an imposter / a document which has been fraudulently obtained or issued"। খেয়াল করুন — <b className="text-white">যে কাগজ আসল কোম্পানির আসল সিল দিয়ে ইস্যু হয়নি কিন্তু "fraudulently obtained or issued" হয়েছে, সেটাও এই তালিকায় পড়ে।</b> এজন্যই "কোম্পানির সিলটা ম্যানেজ করে নিলাম" ধরনের পথ কাগজটাকে শক্তিশালী করে না, বরং এক ধাপ ঝুঁকিতে নিয়ে যায়।</p>
+
+        <p className={pc}>এই তিনটা কারণ একসাথে থাকলে বোঝা যায়: যাচাই মানে কেউ আপনার বিরুদ্ধে খুঁজছে না — কেউ দাবি, নিয়োগকর্তা ও নথি — তিনটার মধ্যে সামঞ্জস্য খুঁজছে। অসঙ্গতি থাকলে সেটা প্রথমে আপনার ফাইলেই ধরা পড়ে।</p>
+
+        <h2 className={h2c}>এমব্যাসি কীভাবে যাচাই করে: যে পাঁচটা পথ সরকারি কাগজে লেখা আছে</h2>
+
+        <p className={pc}>এখানে অনুমান না করে যেগুলো প্রকাশ্যে লেখা আছে সেগুলোই রাখছি। প্রতিটা পথের সোর্স আলাদা, তাই আলাদাভাবে পড়ুন।</p>
+
+        <p className={pc}><b className="text-white">পথ এক — ইস্যুয়ারের কাছে গিয়ে যাচাই।</b> যুক্তরাজ্যের হোম অফিস তার সিদ্ধান্ত-নির্দেশনায় সরাসরি বলে: "If you suspect a false document has been submitted, you should take steps to verify it. For example: you may be able to check with the issuer of the document at source or verify it with specialist teams within BICS." বাংলায় দাঁড়ায় — কাগজ সন্দেহ হলে ইস্যু করার প্রতিষ্ঠানের কাছ থেকেই সেটা যাচাই করা যায়। এটাই অভিজ্ঞতার সনদের ক্ষেত্রে সবচেয়ে সরাসরি প্রভাব ফেলে: <b className="text-white">সনদে যে ফোন/ইমেইল/ঠিকানা থাকবে, সেটাই যাচাইয়ের দরজা।</b> পত্রে যোগাযোগের তথ্য না থাকলে যাচাই সম্ভব হয় না — আর যাচাই সম্ভব না হলে সিদ্ধান্ত অনুকূল হওয়ার কারণ কমে যায়।</p>
+
+        <p className={pc}><b className="text-white">পথ দুই — নিয়োগকর্তার নিজের রেকর্ড।</b> স্পনসর-লাইসেন্সধারী প্রতিষ্ঠানকে কর্মীর দক্ষতা-যোগ্যতার কপি রাখতে হয়, উপস্থিতি ট্র্যাক করতে হয়, যোগাযোগের তথ্য হালনাগাদ রাখতে হয়। অর্থাৎ সনদের বিপরীতে প্রশ্ন উঠলে প্রতিষ্ঠানের নিজের HR রেকর্ডই সাক্ষী।</p>
+
+        <p className={pc}><b className="text-white">পথ তিন — মূল নথি চাওয়া।</b> কানাডার ভিসা অফিসের অতিরিক্ত নথি-চেকলিস্টে শুধু ফটোকপি জমা দিতে বলা হয়েছে, কারণ মূল নথি ফেরত পাওয়ার ব্যাপারে কোনো আশ্বাস দেওয়া হয় না; তবে কর্তৃপক্ষ স্পষ্টভাবে নিজের অধিকার রেখে দেয়: "we reserve the right to request the original of any document provided." অর্থাৎ ফটোকপি দিলেও <b className="text-white">মূল কপি চাওয়ার অধিকার</b> কর্তৃপক্ষ রাখে। জাল সনদের বড় সুবিধাটা নষ্ট হয় ঠিক এখানেই — কারণ মূল কাগজের কাগজ, কালি, সিলের গুণ আর ইস্যুয়ার একসাথে যায়।</p>
+
+        <p className={pc}><b className="text-white">পথ চার — অন্য কাগজের সাথে মিলিয়ে দেখা।</b> যুক্তরাজ্যের আর্থিক শর্তের নিয়মে পে-স্লিপ, ব্যাংক স্টেটমেন্ট আর নিয়োগকর্তার চিঠি — তিনটাই <b className="text-white">একই সময়ের</b> জন্য চাওয়া হয়: চিঠিতে থাকতে হবে "the person's employment and gross annual salary; the length of their employment; the period over which they have been or were paid the level of salary relied upon in the application; and the type of employment (permanent, fixed-term contract or agency)", আর ব্যাংক স্টেটমেন্টে দেখাতে হবে "that the salary has been paid into an account in the name of the person"। একই সময়ের তিনটা কাগজ মিলে যায় কি না — এটাই সবচেয়ে শক্ত যাচাই, কারণ এক কাগজে মিথ্যা বসালে অন্য দুটোয় সেটা টেকে না।</p>
+
+        <p className={pc}><b className="text-white">পথ পাঁচ — আবেদনের সাথে সাথে প্রাথমিক যাচাই।</b> মালয়েশিয়ার ইমিগ্রেশনের ইন্টারনেট সিস্টেম (ESD)-এর নিজের গাইডবুকে ধাপের ভেতরেই লেখা আছে "Verification and validation of the submitted information"। অর্থাৎ তথ্য জমা পড়ার পর যাচাই-অনুমোদন আলাদা ধাপ, একসাথে নয়।</p>
+
+        <p className={pc}>আর একটা সীমা এখানেই বলে রাখি: বাংলাদেশ থেকে যেসব গন্তব্যে সবচেয়ে বেশি মানুষ যায় — সেই সব দূতাবাসের "কীভাবে অভিজ্ঞতার সনদ যাচাই করে" তার ধাপে-ধাপে বর্ণনা আমরা কোনো সরকারি পেজে খুঁজে পাইনি; যা পাওয়া গেছে তা হলো উপরের নীতি ও পদ্ধতি। কোন দূতাবাস ফোন করে, কোনটা ইমেইল করে, কোনটা সত্যায়নের চেইন দেখে — দপ্তরভেদে শর্ত ভিন্ন হতে পারে। কেউ মুখে নিয়ম বললে লিখিতভাবে চাওয়াই ঠিক।</p>
+
+        <h2 className={h2c}>একটি সনদে যা যা থাকা দরকার (চেকলিস্ট)</h2>
+
+        <p className={pc}>নিচের তালিকাটা কোনো এক দপ্তরের ফরম নয় — এটা কয়েকটি প্রকাশিত শর্ত মিলিয়ে তৈরি ব্যবহারিক চেকলিস্ট। প্রতিটির শেষে কোন সোর্স থেকে এসেছে তা লেখা আছে, যাতে আপনি নিজেই যাচাই করতে পারেন।</p>
+
+        <div className="space-y-2 mb-3">
+          <div className={card}>
+            <p className="text-white font-black text-[14px]">১ · লেটারহেড</p>
+            <p className="text-slate-300 text-[13px] mt-1 leading-relaxed"><b className="text-amber-400">কী থাকতে হবে:</b> কোম্পানির নাম, ঠিকানা, ফোন, ইমেইল, লোগো<br /><b className="text-amber-400">কেন দরকার:</b> "on company letterhead" — নির্দিষ্ট শব্দে চাওয়া হয়</p>
+          </div>
+          <div className={card}>
+            <p className="text-white font-black text-[14px]">২ · তারিখ</p>
+            <p className="text-slate-300 text-[13px] mt-1 leading-relaxed"><b className="text-amber-400">কী থাকতে হবে:</b> কাগজ লেখার তারিখ<br /><b className="text-amber-400">কেন দরকার:</b> পুরোনো কাগজ নিয়ে প্রশ্ন ওঠে; তারিখ ছাড়া কাগজের বয়স বোঝা যায় না</p>
+          </div>
+          <div className={card}>
+            <p className="text-white font-black text-[14px]">৩ · কর্মীর নাম</p>
+            <p className="text-slate-300 text-[13px] mt-1 leading-relaxed"><b className="text-amber-400">কী থাকতে হবে:</b> পাসপোর্টে যেভাবে আছে, হুবহু সেই বানানে<br /><b className="text-amber-400">কেন দরকার:</b> নামের অমিলে কাগজ অন্য ব্যক্তির হতে পারে</p>
+          </div>
+          <div className={card}>
+            <p className="text-white font-black text-[14px]">৪ · পদবি</p>
+            <p className="text-slate-300 text-[13px] mt-1 leading-relaxed"><b className="text-amber-400">কী থাকতে হবে:</b> প্রতিটি পদে আলাদা করে, সময়সহ<br /><b className="text-amber-400">কেন দরকার:</b> একই কোম্পানিতে পদোন্নতি থাকলে সেটাও দেখাতে হয়</p>
+          </div>
+          <div className={card}>
+            <p className="text-white font-black text-[14px]">৫ · যোগদান ও ছাড়ার তারিখ</p>
+            <p className="text-slate-300 text-[13px] mt-1 leading-relaxed"><b className="text-amber-400">কী থাকতে হবে:</b> শুরু ও শেষ (চলমান হলে "to date")<br /><b className="text-amber-400">কেন দরকার:</b> "Length of their employment"</p>
+          </div>
+          <div className={card}>
+            <p className="text-white font-black text-[14px]">৬ · কাজের ধরন</p>
+            <p className="text-slate-300 text-[13px] mt-1 leading-relaxed"><b className="text-amber-400">কী থাকতে হবে:</b> স্থায়ী / চুক্তিভিত্তিক / এজেন্সি<br /><b className="text-amber-400">কেন দরকার:</b> "the type of employment (permanent, fixed-term contract or agency)"</p>
+          </div>
+          <div className={card}>
+            <p className="text-white font-black text-[14px]">৭ · সাপ্তাহিক ঘণ্টা</p>
+            <p className="text-slate-300 text-[13px] mt-1 leading-relaxed"><b className="text-amber-400">কী থাকতে হবে:</b> সংখ্যায় (যেমন সপ্তাহে কত ঘণ্টা)<br /><b className="text-amber-400">কেন দরকার:</b> ফুল-টাইম নাকি পার্ট-টাইম, তা সংখ্যা ছাড়া প্রমাণ হয় না</p>
+          </div>
+          <div className={card}>
+            <p className="text-white font-black text-[14px]">৮ · বেতন</p>
+            <p className="text-slate-300 text-[13px] mt-1 leading-relaxed"><b className="text-amber-400">কী থাকতে হবে:</b> মাসিক বা বার্ষিক, ভাতাসহ<br /><b className="text-amber-400">কেন দরকার:</b> "your current salary" / "gross annual salary"</p>
+          </div>
+          <div className={card}>
+            <p className="text-white font-black text-[14px]">৯ · দায়িত্বের তালিকা</p>
+            <p className="text-slate-300 text-[13px] mt-1 leading-relaxed"><b className="text-amber-400">কী থাকতে হবে:</b> ৩–৬টি বাস্তব কাজ, পদবির সাথে মিলিয়ে<br /><b className="text-amber-400">কেন দরকার:</b> পদবি আর কাজের মিল না হলে অভিজ্ঞতা গণনায় টেকে না</p>
+          </div>
+          <div className={card}>
+            <p className="text-white font-black text-[14px]">১০ · সই</p>
+            <p className="text-slate-300 text-[13px] mt-1 leading-relaxed"><b className="text-amber-400">কী থাকতে হবে:</b> সুপারভাইজার বা HR অফিসারের নাম, পদবি, সই<br /><b className="text-amber-400">কেন দরকার:</b> "signed by your supervisor or a human resources officer"</p>
+          </div>
+          <div className={card}>
+            <p className="text-white font-black text-[14px]">১১ · ইস্যুয়ারের যোগাযোগ</p>
+            <p className="text-slate-300 text-[13px] mt-1 leading-relaxed"><b className="text-amber-400">কী থাকতে হবে:</b> ফোন ও ইমেইল, ব্যক্তির নামসহ<br /><b className="text-amber-400">কেন দরকার:</b> যাচাইয়ের দরজা — ইস্যুয়ারের কাছে গিয়ে যাচাই হয়</p>
+          </div>
+          <div className={card}>
+            <p className="text-white font-black text-[14px]">১২ · কোম্পানির নিবন্ধন</p>
+            <p className="text-slate-300 text-[13px] mt-1 leading-relaxed"><b className="text-amber-400">কী থাকতে হবে:</b> রেজিস্ট্রেশন/লাইসেন্স নম্বর (থাকলে)<br /><b className="text-amber-400">কেন দরকার:</b> প্রতিষ্ঠানের অস্তিত্ব ও বৈধতা মেলানোর সহজ পথ</p>
+          </div>
+        </div>
+
+        <p className={pc}>তালিকাটা পড়ে একটা কথা মাথায় রাখুন: <b className="text-white">এই বারোটা ঘরের কোনটাই "ভালো দেখানোর" জন্য নয়, প্রতিটাই একটা প্রশ্নের উত্তর দেয়।</b> কাগজ লেখার সময় নিজেকে প্রশ্নটা করুন — "এই ঘরটা পড়ে যাচাইকারী কোন প্রশ্নের উত্তর পাচ্ছেন?" যে ঘরের উত্তর নেই, সেটাই আপনার ফাঁক।</p>
+
+        <h2 className={h2c}>তিনটি স্তর: কোনটা ছাড়া কাগজ অর্থহীন, কোনটা সাধারণত চাওয়া হয়, কোনটা বাড়তি</h2>
+
+        <p className={pc}>সব ঘর সমান নয়। বাস্তবে তিনটি স্তর আছে, আর এগুলো আলাদা করে জানলে সময় বাঁচে।</p>
+
+        <p className={pc}><b className="text-white">স্তর এক — যে চারটা ছাড়া কাগজটা সনদই নয়।</b> (ক) কে ইস্যু করছে — প্রতিষ্ঠানের নাম ও লেটারহেড; (খ) কে সই করছে — নাম, পদবি, সই; (গ) কে কর্মী — পাসপোর্টের বানানে নাম; (ঘ) কত দিন — যোগদান ও ছাড়ার তারিখ। এই চারটার একটা বাদ পড়লে কাগজটা "সনদ" হিসেবে পড়াই যায় না, ফলে বাকি সব ঘর থাকা সত্ত্বেও সেটা কাজে লাগে না।</p>
+
+        <p className={pc}><b className="text-white">স্তর দুই — যা প্রায় সব ফাইলে চাওয়া হয়।</b> পদবি, কাজের ধরন, সাপ্তাহিক ঘণ্টা, বেতন, দায়িত্বের তালিকা, ইস্যুয়ারের যোগাযোগ। কানাডার ভিসা-চেকলিস্টে নিয়োগকর্তার চিঠিতে এই ঘরগুলো স্পষ্ট নাম ধরে চাওয়া: "your name and position; your current salary; your date of hire; your employer's name, address and telephone number"। যুক্তরাজ্যের নিয়মে আরও দুটো যোগ হয় — employment-এর মেয়াদ এবং কোন ধরনের employment।</p>
+
+        <p className={pc}><b className="text-white">স্তর তিন — বাড়তি, কিন্তু কাজে লাগে।</b> কোম্পানির রেজিস্ট্রেশন নম্বর, সিল, কর্তৃপক্ষের সত্যায়ন, অনুবাদ, আর সাথে পে-স্লিপ/ব্যাংক স্টেটমেন্টের মতো সমর্থক কাগজ। বাড়তি কাগজ কখনো ক্ষতি করে না, কিন্তু <b className="text-white">বাড়তি কাগজ মূল কাগজের ঘর পূরণ করে না</b> — এটা মনে রাখা দরকার। অনেক ফাইল আটকায় এখানেই: চার পাতার সংযুক্তি আছে, কিন্তু সনদে বেতন লেখা নেই।</p>
+
+        <h2 className={h2c}>সই, সিল আর লেটারহেড: যে তিনটা নিয়ে সবচেয়ে বেশি ভুল বোঝাবুঝি</h2>
+
+        <p className={pc}><b className="text-white">প্রথম ভুল — "সিল থাকলেই হয়ে গেল"।</b> সিল একটা প্রমাণ, পুরো প্রমাণ নয়। প্রকাশিত নির্দেশনাগুলোতে সিলের কথা প্রায় আসে না, আসে <b className="text-white">সই ও সইকারীর পরিচয়ের</b> কথা: কানাডার চেকলিস্টে "signed original letter on company letterhead" আর সুপারভাইজার/HR অফিসারের ভূমিকা; যুক্তরাজ্যের নিয়মে "signed by a senior official"। অর্থাৎ সিল যত সুন্দরই হোক, <b className="text-white">কে সই করেছে এবং তার পদবি কী</b> — এই প্রশ্নের উত্তর না থাকলে কাগজ দুর্বল।</p>
+
+        <p className={pc}><b className="text-white">দ্বিতীয় ভুল — "যে কেউ সই করতে পারে"।</b> সই করবে সেই ব্যক্তি, যিনি প্রতিষ্ঠানের পক্ষে কথা বলতে পারেন — সাধারণত সুপারভাইজার বা HR। চিঠিতে সইকারীর নাম, পদবি আর যোগাযোগ থাকা উচিত, কারণ যাচাই তখনই সম্ভব যখন "কার সাথে কথা বলবেন" সেটা কাগজেই লেখা।</p>
+
+        <p className={pc}><b className="text-white">তৃতীয় ভুল — "ইমেইলে পাঠালেই মূল কাগজ"।</b> স্ক্যান করা কপি জমা দেওয়া স্বাভাবিক, কিন্তু কর্তৃপক্ষ মূল চাওয়ার অধিকার রাখে — "we reserve the right to request the original of any document provided"। তাই সনদটা এক কপি স্ক্যান করে ফেলে দেবেন না; মূলটা এমনভাবে রাখুন যে চাওয়া হলে বের করা যায়।</p>
+
+        <p className={pc}>আর একটা ব্যবহারিক কথা, যেটা কোনো নিয়ম নয় কিন্তু অনুশীলনে কাজে লাগে: <b className="text-white">যোগাযোগের ঠিকানা প্রতিষ্ঠানের নিজের ডোমেইনে হলে যাচাই সহজ হয়।</b> প্রতিষ্ঠানের অফিসিয়াল ইমেইল আর ফোন নম্বর — এই দুটোই সেই "issuer at source"-এর দরজা, আর দরজাটা যত স্পষ্ট, যাচাই তত দ্রুত।</p>
+
+        <h2 className={h2c}>সনদের সাথে যে কাগজগুলো মিলিয়ে দেখা হয়</h2>
+
+        <p className={pc}>একটা সনদ একা দাঁড়ায় না; তার পাশে আরও কিছু কাগজ থাকলে দাবিটা শক্ত হয়। কোনটা কী প্রমাণ করে:</p>
+
+        <p className={pc}><b className="text-white">পে-স্লিপ।</b> বেতন আর সময়ের প্রমাণ। যুক্তরাজ্যের নিয়মে পে-স্লিপ "formal payslips issued by the employer and showing the employer's name" হতে হয়, নয়তো নিয়োগকর্তার চিঠি দিয়ে সেগুলোর সত্যতা প্রমাণ করতে হয়। মালয়েশিয়ার এমপ্লয়মেন্ট পাস নবায়নে "Latest 3 months salary slip" চাওয়া হয়।</p>
+
+        <p className={pc}><b className="text-white">ব্যাংক স্টেটমেন্ট।</b> বেতন সত্যিই ঢুকেছে কি না — এই প্রশ্নের উত্তর। যুক্তরাজ্যের নিয়মে ব্যাংক স্টেটমেন্টকে পে-স্লিপের <b className="text-white">একই সময়ের</b> হতে হয় এবং দেখাতে হয় বেতন কর্মীর নিজের নামের অ্যাকাউন্টে জমা হয়েছে। এই "একই সময়" শব্দটাই মূল — আলাদা সময়ের কাগজ জোড়া দিলে সেটা মিলে না।</p>
+
+        <p className={pc}><b className="text-white">ট্যাক্স-সংক্রান্ত কাগজ।</b> কানাডার চেকলিস্টে আয়কর রিটার্ন আর ব্যাংক স্টেটমেন্ট পাশাপাশি চাওয়া হয়, আর সাথে "any additional relevant documentation (employment letter, pay slips, proof of a pension, business registration, investments, etc.)"।</p>
+
+        <p className={pc}><b className="text-white">চুক্তিপত্র।</b> মালয়েশিয়ার এমপ্লয়মেন্ট পাসে মূল নথিই চুক্তি: "Copy of Employment Contract (duly stamped by Inland Revenue Board and signed)", সাথে "Job Description"। খেয়াল করুন — এখানে চুক্তির উপর <b className="text-white">রাজস্ব বোর্ডের সিল</b> চাওয়া হয়; অর্থাৎ একটা বেসরকারি কাগজকে সরকারি রেকর্ডের সাথে যুক্ত করা হচ্ছে।</p>
+
+        <p className={pc}><b className="text-white">নিয়োগকর্তার রেকর্ড।</b> স্পনসর-লাইসেন্সধারী প্রতিষ্ঠানের কাছে কর্মীর যোগ্যতার কপি ও উপস্থিতির রেকর্ড থাকে, তাই সনদের তথ্য সেই রেকর্ডের সাথে মিললে দাবিটা দুই দিক থেকেই সমর্থিত হয়।</p>
+
+        <p className={pc}>এই পাঁচটার কোনটাই বাধ্যতামূলক তালিকা নয় — এটা "কোন প্রশ্নের উত্তর কোন কাগজ দেয়" এর ম্যাপ। আপনার হাতে কোন কাগজ আছে দেখুন, তারপর দেখুন সনদে যা লেখা, সেটা ওই কাগজগুলোর সাথে মিলছে কি না।</p>
+
+        <h2 className={h2c}>কোন অমিলে সন্দেহ হয়: আটটা সংকেত</h2>
+
+        <p className={pc}>নিচের সংকেতগুলো কোনো দপ্তরের প্রকাশিত তালিকা নয় — এগুলো প্রকাশিত শর্তগুলোর বিপরীতে দাঁড়িয়ে দেখা <b className="text-white">সামঞ্জস্যের প্রশ্ন</b>। নিজের কাগজ নিজে এই আটটা প্রশ্নে যাচাই করুন।</p>
+
+        <p className={pc}><b className="text-white">সংকেত এক — তারিখের ফাঁক।</b> সনদে যোগদান ২০১৯, পে-স্লিপ শুরু ২০২১। দুই বছরের ফাঁক কোথায় গেল? ফাঁক থাকা অস্বাভাবিক নয়, কিন্তু <b className="text-white">ব্যাখ্যা ছাড়া</b> ফাঁক থাকলে প্রশ্ন ওঠে।</p>
+
+        <p className={pc}><b className="text-white">সংকেত দুই — পদবি আর দায়িত্বের মিল নেই।</b> সনদে "ম্যানেজার", দায়িত্বে লেখা "ফাইল কপি ও স্ক্যানিং"। পদবি বড় আর কাজ ছোট হলে অভিজ্ঞতার দাবিটা টেকে না। বিপরীতটাও সমস্যা — পদবি ছোট, দায়িত্ব বিশাল, আর কোনো ব্যাখ্যা নেই।</p>
+
+        <p className={pc}><b className="text-white">সংকেত তিন — বেতনের অসঙ্গতি।</b> একই কাগজপত্রের ভেতরে বেতন এক জায়গায় এক রকম, আরেক জায়গায় আরেক রকম। এখানে সংখ্যা নিয়ে আমরা কিছু বলি না, বলি শুধু এটা: <b className="text-white">একই ফাইলের ভেতরের অঙ্কগুলো একে অন্যের সাথে মিলতে হবে।</b></p>
+
+        <p className={pc}><b className="text-white">সংকেত চার — সময়ের ওভারল্যাপ।</b> একই সময়ে দুই দেশে দুই চাকরি, বা একই মাসে দুই প্রতিষ্ঠানে যোগদান। কখনো এটা সম্ভব (পার্ট-টাইম, দূরবর্তী কাজ), কিন্তু সেটা কাগজেই লেখা থাকা দরকার।</p>
+
+        <p className={pc}><b className="text-white">সংকেত পাঁচ — প্রতিষ্ঠানের নামের অমিল।</b> সনদে "এবিসি ট্রেডার্স", সিলে "এবিসি এন্টারপ্রাইজ", রেজিস্ট্রেশনে তৃতীয় একটা নাম। প্রতিষ্ঠানের নাম তিন জায়গায় তিন রকম হলে কাগজটা কার, সেটাই প্রশ্ন হয়ে দাঁড়ায়।</p>
+
+        <p className={pc}><b className="text-white">সংকেত ছয় — সইকারীর পরিচয় নেই।</b> শুধু সই, নাম নেই; বা নাম আছে, পদবি নেই; বা দুটোই আছে, যোগাযোগ নেই। তখন যাচাইয়ের দরজাই নেই।</p>
+
+        <p className={pc}><b className="text-white">সংকেত সাত — কাগজের ভেতরের অসঙ্গতি।</b> একই পাতায় দুই রকম ফন্ট, দুই রকম কালি, লাইন বেঁকে যাওয়া, সিলের নিচ দিয়ে লেখা চলে যাওয়া। এগুলো দেখতে ছোট, কিন্তু মূল কাগজ চাওয়া হলে বড় হয়ে ওঠে।</p>
+
+        <p className={pc}><b className="text-white">সংকেত আট — কাগজের তারিখ আর কাগজের বয়স মিলছে না।</b> চিঠির তারিখ গতকাল, অথচ কাগজটা পুরোনো দেখাচ্ছে; বা তারিখ নেই। তারিখ ছাড়া কাগজের বয়স মাপা যায় না, আর বয়স মাপা না গেলে "কেন এখন" প্রশ্নের উত্তর থাকে না।</p>
+
+        <p className={pc}>এই আটটার কোনোটাই একা প্রমাণ নয় — কেউ জাল করছে বা করছে না, সেটা আমরা বলি না। আমরা বলি: <b className="text-white">এই আটটা প্রশ্নের উত্তর কাগজে থাকলে যাচাই সহজ হয়, না থাকলে কঠিন হয়।</b></p>
+
+        <h2 className={h2c}>নামের বানান আর পদবির অনুবাদ: সবচেয়ে সাধারণ ফাঁদ</h2>
+
+        <p className={pc}>বাংলাদেশের ফাইলে সবচেয়ে বেশি যে অমিলটা আসে, সেটা কোনো জালিয়াতি নয় — <b className="text-white">বানান</b>।</p>
+
+        <p className={pc}><b className="text-white">নামের বানান।</b> পাসপোর্টে "MD. KARIM HOSSAIN", সনদে "Mohammad Karim Hossain", NID-তে "মোঃ করিম হোসেন"। তিনটাই একই মানুষ, অথচ তিনটাই আলাদা লেখা। প্রকাশিত চেকলিস্টে নাম চাওয়া হয় "your name and position" হিসেবে, আর যাচাইয়ের সময় প্রথম যা মেলানো হয় তা হলো নাম। ব্যবহারিক নিয়ম একটাই: <b className="text-white">যে কাগজটা সবচেয়ে কম বদলায় — পাসপোর্ট — সেটার বানানকেই ভিত্তি ধরুন</b>, বাকি কাগজ সেই বানানের দিকে আনুন। সনদ ইস্যু করার আগেই এই কথাটা HR-কে বলুন; পরে সংশোধন করানো অনেক কষ্টের।</p>
+
+        <p className={pc}><b className="text-white">পদবির অনুবাদ।</b> "সেলস এক্সিকিউটিভ" আর "Sales Executive" একই, কিন্তু "সেলস এক্সিকিউটিভ (ভারপ্রাপ্ত)" আর "Acting Sales Executive" ফাইলে দুই রকম পড়া যেতে পারে। পদবি এমনভাবে লিখুন যাতে <b className="text-white">মূল পদবিটা চেনা যায়</b> — বাড়তি ব্যাখ্যা চাইলে বন্ধনীর ভেতরে, মূল পদবির বদলে নয়।</p>
+
+        <p className={pc}><b className="text-white">দায়িত্বের ভাষা।</b> কানাডার ফাইলে রেফারেন্স চিঠির দায়িত্ব লেখা হয় এমনভাবে যাতে সেটা পেশার সরকারি বর্ণনার সাথে মেলে; বাংলা-ইংরেজি মিশিয়ে লিখলে অর্থ বদলে যেতে পারে। দায়িত্ব লেখার সময় verb দিয়ে শুরু করুন — "conducted", "maintained", "supervised" — আর প্রতিটি কাজে বাস্তবতা রাখুন।</p>
+
+        <p className={pc}><b className="text-white">পিতা-মাতার নাম।</b> সনদে সাধারণত লাগে না, কিন্তু ভিসার ফর্মে লাগে। দুই কাগজে পিতার নামের বানান আলাদা হলে সেটা ফাইলের অন্য জায়গায় সমস্যা করে; সনদ বানানোর সময়ই এই ঘরটা মিলিয়ে নেওয়া ভালো।</p>
+
+        <h2 className={h2c}>তারিখের ফাঁক: যে ফাঁকগুলো নিজে চোখে দেখা যায়</h2>
+
+        <p className={pc}>তারিখ নিয়ে কয়েকটা কাজ নিজে করতে পারেন, কোনো দপ্তরে যাওয়ার আগেই।</p>
+
+        <p className={pc}><b className="text-white">এক — এক পাতায় সময়রেখা আঁকুন।</b> বাঁ দিকে বছর, ডান দিকে প্রতিষ্ঠান। প্রতিটা চাকরির শুরু-শেষ বসান। ফাঁকা ঘরগুলোই আপনার প্রশ্নের তালিকা।</p>
+
+        <p className={pc}><b className="text-white">দুই — ফাঁকগুলো লিখে ফেলুন।</b> প্রতিটা ফাঁকের জন্য এক লাইনের ব্যাখ্যা — "২০২০ সালে কোভিডে কাজ বন্ধ", "২০২২-এ পড়াশোনা", "দেড় মাস নতুন কাজের খোঁজে"। কাগজে ব্যাখ্যা না থাকলে কভার লেটারে বা ফর্মের নির্দিষ্ট ঘরে লিখুন। <b className="text-white">ব্যাখ্যা থাকা ফাঁক আর ব্যাখ্যা না থাকা ফাঁক — দুটো আলাদা জিনিস।</b></p>
+
+        <p className={pc}><b className="text-white">তিন — তারিখের ফরম্যাট এক রাখুন।</b> এক কাগজে ০১/০২/২০২০, আরেকটায় 2/1/2020 — এতে দিন-মাসের বিভ্রান্তি তৈরি হয়। পুরো ফাইলে একই ফরম্যাট রাখুন, আর সম্ভব হলে মাসের নাম লিখুন ("১ ফেব্রুয়ারি ২০২০")। সংখ্যায় লেখা তারিখে ভুল পড়ার সুযোগ থাকে।</p>
+
+        <p className={pc}><b className="text-white">চার — ভবিষ্যতের তারিখ নয়।</b> সনদের তারিখ আজকের পরে হলে সেটা সঙ্গে সঙ্গে প্রশ্ন তোলে। ইস্যু করার দিনেই তারিখ বসান।</p>
+
+        <h2 className={h2c}>দপ্তরভেদে শর্ত আলাদা: একই সনদ সব জায়গায় চলে না</h2>
+
+        <p className={pc}>এই লেখার সবচেয়ে দরকারি সতর্কতাটা এখানে।</p>
+
+        <p className={pc}>একই অভিজ্ঞতার সনদ যুক্তরাজ্যের ফাইলে একভাবে পড়া হয়, কানাডার ফাইলে আরেকভাবে, মালয়েশিয়ার ফাইলে তো মূল নথিই আলাদা (চুক্তি, রাজস্ব বোর্ডের সিলসহ)। কোন দপ্তর সনদের সাথে সত্যায়ন চায়, কোনটা চায় না; কোনটা ফোনে যাচাই করে, কোনটা ইমেইলে; কোনটা মূল কপি চায় — এগুলোর কোনো একক নিয়ম নেই, আর <b className="text-white">একটা একক নিয়ম লিখে দেওয়াও সম্ভব নয়।</b></p>
+
+        <p className={pc}>এই জন্য আমাদের অবস্থান স্পষ্ট: প্রতিটি এমব্যাসি/ভিসা সেন্টারের অভিজ্ঞতার সনদ-সংক্রান্ত গ্রহণযোগ্যতার শর্ত আমরা সরকারি পেজে ধাপে ধাপে যাচাই করতে পারিনি — <b className="text-white">দপ্তরভেদে শর্ত ভিন্ন হতে পারে</b>। কাজেই এই লেখায় "সাধারণত যা থাকে" আকারে সব বলা হয়েছে, কোনো এমব্যাসির নাম নিয়ে শর্ত হিসেবে কিছু বলা হয়নি।</p>
+
+        <p className={pc}>এর ব্যবহারিক মানে: <b className="text-white">আপনার ফাইল যে দপ্তরে যাবে, সেই দপ্তরের নিজের চেকলিস্টই আপনার একমাত্র নির্ভরযোগ্য তালিকা।</b> সেটা হাতে নিন, তারপর সনদটা সেই তালিকার সাথে মিলিয়ে লিখুন। এজেন্সি বা ইউটিউবের কথা নয় — কাগজে লেখা তালিকা।</p>
+
+        <h2 className={h2c}>"নিজে লিখে কোম্পানির সিল নিলে চলবে?" — সীমারেখাটা কোথায়</h2>
+
+        <p className={pc}>এটা এই টপিকের সবচেয়ে সংবেদনশীল প্রশ্ন, তাই সোজা উত্তর দিচ্ছি, এবং উত্তরটা দুই ভাগে।</p>
+
+        <p className={pc}><b className="text-white">যেটা স্বাভাবিক ও বৈধ:</b> নিয়োগকর্তাকে তথ্য দিতে আপনি সাহায্য করতে পারেন। ব্যস্ত HR অনেক সময় জিজ্ঞেস করে — "আপনার পদবি কী লিখব? কোন তারিখ থেকে? বেতনটা কী লিখব?" তখন আপনি সঠিক তথ্য লিখে দিতে পারেন, এমনকি খসড়া কাঠামো দিতে পারেন, যাতে ভুল না হয়। এটা তথ্য সরবরাহ, প্রতারণা নয়। কাগজটা ইস্যু করবে প্রতিষ্ঠান, তাদের লেটারহেডে, তাদের সইয়ে।</p>
+
+        <p className={pc}><b className="text-white">যেটা সীমা ছাড়িয়ে যায়:</b> প্রতিষ্ঠান যে তথ্য দেয়নি সেটা বসানো; প্রতিষ্ঠান যেটা অস্বীকার করেছে সেটা লেখানো; প্রতিষ্ঠান বন্ধ বা অস্তিত্বহীন, অথচ কাগজে সেই প্রতিষ্ঠানের সিল-সই বসানো; কাগজের তারিখ পেছনে টানা যাতে সময়রেখা মেলে। যুক্তরাজ্যের নির্দেশনায় "false document"-এর তালিকায় "a document which has been fraudulently obtained or issued" শব্দগুলো আছে, আর জাল নথির ফলাফল কী হতে পারে সেটাও প্রকাশ্যে লেখা আছে (পরের অংশে)।</p>
+
+        <p className={pc}>তফাতটা এক লাইনে: <b className="text-white">তথ্য সরবরাহ করা আর নথি তৈরি করা — এক জিনিস নয়।</b> প্রথমটা আপনার অধিকার, দ্বিতীয়টা ইস্যুয়ারের কাজ।</p>
+
+        <h2 className={h2c}>জাল সনদের পরিণতি: সংক্ষেপে, ভয় দেখিয়ে নয়</h2>
+
+        <p className={pc}>ভয় দেখানোর বদলে প্রকাশিত নিয়মটা বলি, কারণ নিয়মটা নিজেই যথেষ্ট।</p>
+
+        <p className={pc}><b className="text-white">যুক্তরাজ্য:</b> যদি সিদ্ধান্ত-গ্রহণকারীর কাছে প্রতারণার প্রমাণ দাঁড়ায় — অর্থাৎ সম্ভাবনার ভারসাম্যে (balance of probabilities) ইচ্ছাকৃতভাবে প্রতারণা প্রমাণিত হয় — তাহলে আবেদন প্রত্যাখ্যান বাধ্যতামূলক (Part Suitability, SU 9.1), আর "When an application is refused because of deception, future applications must be refused for a 10-year period (the 10-year ban)." আরও একটা কথা নির্দেশনায় স্পষ্ট: আবেদনকারী জানতেন কি না জানতেন না — সেটা অজুহাত নাও হতে পারে: "Even if the applicant did not know that false representations were made, or false information or false documents were submitted and whether or not they were relevant to the application, the application may still be refused on suitability grounds."</p>
+
+        <p className={pc}><b className="text-white">কানাডা:</b> ভিসা অফিসের চেকলিস্টের শুরুতেই লেখা — "False statements or submission of fraudulent documents will result in immediate refusal and possible ban from Canada for 5 years."</p>
+
+        <p className={pc}><b className="text-white">সাধারণ কথা:</b> উপরের দুটো আলাদা দেশের আলাদা নিয়ম, আর সংখ্যাও আলাদা। অন্য গন্তব্যের নিয়মও আলাদা হবে — কোন দেশে কত সময়ের নিষেধ, সেটা আমরা এখানে যাচাই করিনি, তাই দপ্তরভেদে শর্ত ভিন্ন হতে পারে। তাই "কত বছরের ব্যান" নিয়ে কেউ মুখে বললে সেটা বিশ্বাস না করে সংশ্লিষ্ট কর্তৃপক্ষের কাগজে দেখুন।</p>
+
+        <p className={pc}>শেষে একটা কথা, ভয় নয় — হিসাব: একটা সনদ জাল করে যে সুবিধা পাওয়ার কথা, সেটা এক ধাপ; আর তার বিপরীতে দাঁড়ায় পুরো ফাইল বাতিল হওয়া, রেকর্ডে থেকে যাওয়া, আর পরের আবেদনগুলোতে বারবার উঠে আসা। <b className="text-white">ঝুঁকিটা একবারের নয়, বারবারের।</b></p>
+
+        <h2 className={h2c}>ছোট কোম্পানি, ফ্রিল্যান্স কাজ আর সেলফ-এমপ্লয়েড: বিকল্প পথ</h2>
+
+        <p className={pc}>সবাই বড় কোম্পানিতে কাজ করেননি। ছোট প্রতিষ্ঠান, পারিবারিক ব্যবসা, ফ্রিল্যান্স, দিনমজুরি — এসব ক্ষেত্রে সনদ পাওয়া কঠিন, আর সেটা নিজের দোষ নয়।</p>
+
+        <p className={pc}>তিনটা ব্যবহারিক পথ:</p>
+
+        <p className={pc}><b className="text-white">এক — নিয়োগকর্তার সাথে কথা বলুন, ভয় নিয়ে নয়।</b> অনেক ছোট প্রতিষ্ঠান ভাবে "সনদ দিলে করের ঝামেলা হবে"। আসলে সনদ মানে শুধু কাজের তথ্য। কী কী ঘর লাগবে তা লিখিতভাবে দিন (উপরের চেকলিস্ট), আর বলুন এটা দূতাবাসের তালিকায় চাওয়া। বেশিরভাগ ক্ষেত্রে সমস্যাটা অনীহা নয়, অজানা।</p>
+
+        <p className={pc}><b className="text-white">দুই — সমর্থক কাগজ জোগাড় করুন।</b> ব্যাংক স্টেটমেন্টে বেতন ঢোকার প্রমাণ, পে-স্লিপ, কর রিটার্ন, চুক্তিপত্র, উপস্থিতির রেকর্ড, প্রভিডেন্ট ফান্ডের কাগজ — এগুলো সনদের বিকল্প নয়, কিন্তু সনদের দাবিকে সমর্থন করে। প্রকাশিত চেকলিস্টেও এসব সমর্থক কাগজের কথা আছে।</p>
+
+        <p className={pc}><b className="text-white">তিন — ফ্রিল্যান্স হলে নিজের রেকর্ডই আপনার নিয়োগকর্তা।</b> চালান (invoice), ব্যাংকে টাকা ঢোকার প্রমাণ, কর রেকর্ড, ক্লায়েন্টের কাছ থেকে পাওয়া চিঠি — এগুলো দিয়ে কাজের সময়রেখা দাঁড় করানো যায়। কোন দপ্তর এগুলোকে কতটা গুরুত্ব দেয়, সেটা দপ্তরভেদে আলাদা — দপ্তরভেদে শর্ত ভিন্ন হতে পারে; তাই আগে সেই দপ্তরের চেকলিস্ট দেখুন, তারপর সাজান।</p>
+
+        <h2 className={h2c}>কাগজ হারিয়ে গেলে, কোম্পানি বন্ধ হলে কী করবেন</h2>
+
+        <p className={pc}>এই অবস্থাটা সাধারণ, আর এর সমাধানও সাধারণ — <b className="text-white">প্রমাণের চেইন তৈরি করা</b>।</p>
+
+        <p className={pc}><b className="text-white">আগে খুঁজুন, তারপর লিখুন।</b> পুরোনো পে-স্লিপ, ব্যাংক স্টেটমেন্ট, নিয়োগপত্র, আইডি কার্ড, ট্রেনিং সার্টিফিকেট, সহকর্মীর যোগাযোগ — এগুলো এক জায়গায় করুন। অনেক সময় কোম্পানি বন্ধ হলেও HR বা সাবেক সুপারভাইজার পাওয়া যায়।</p>
+
+        <p className={pc}><b className="text-white">কোম্পানি বন্ধ হলে কী দেবেন।</b> সে ক্ষেত্রে যা থাকে তা হলো সমর্থক কাগজ আর একটা লিখিত ব্যাখ্যা — কোম্পানি কখন বন্ধ হলো, তখন কে ছিল, কেন সনদ পাওয়া যাচ্ছে না। ব্যাখ্যাটা ফর্মের নির্দিষ্ট ঘরে বা কভার লেটারে দিন, মুখে নয়।</p>
+
+        <p className={pc}><b className="text-white">প্রতিষ্ঠান নাম বদলালে।</b> পুরোনো নাম আর নতুন নামের সম্পর্ক দেখানো কাগজ (রেজিস্ট্রেশন সংশোধন, মালিকানা হস্তান্তরের কাগজ) চেষ্টা করুন। সনদে দুটো নামের সম্পর্ক এক লাইনে লেখা থাকলে পরে প্রশ্ন কমে।</p>
+
+        <p className={pc}><b className="text-white">সাবেক সুপারভাইজারের চিঠি।</b> প্রতিষ্ঠান সনদ দিতে না চাইলে সুপারভাইজারের ব্যক্তিগত রেফারেন্স কাজে লাগতে পারে — তবে তার সাথে প্রতিষ্ঠানের সম্পর্ক স্পষ্ট থাকা দরকার (পদবি, কর্মকাল)। কোন দপ্তর এটাকে গ্রহণ করে, সেটা দপ্তরভেদে আলাদা — দপ্তরভেদে শর্ত ভিন্ন হতে পারে।</p>
+
+        <h2 className={h2c}>ভাষা, অনুবাদ আর সত্যায়ন: ক্রমটা আগে ঠিক করুন</h2>
+
+        <p className={pc}><b className="text-white">ভাষা।</b> সনদ ইংরেজিতে হলে সবচেয়ে নিরাপদ, কারণ বেশিরভাগ ফাইলে ইংরেজি বা গন্তব্যের ভাষা চাওয়া হয়। কানাডার চেকলিস্টে স্পষ্ট: "If your documents are in a language other than English or French, you must include a certified translation."</p>
+
+        <p className={pc}><b className="text-white">অনুবাদ।</b> সার্টিফায়েড অনুবাদ মানে সাধারণ অনুবাদ নয় — অনুবাদের সাথেই মূলের সত্যতার ঘোষণা থাকে। কে সার্টিফাই করবে, সেটা দপ্তরভেদে আলাদা। সার্টিফায়েড অনুবাদ নিয়ে আলাদা লেখা আছে — <Lnk go={go} to="/certified-translation">/certified-translation</Lnk>।</p>
+
+        <p className={pc}><b className="text-white">সত্যায়নের ক্রম।</b> এখানেই সবচেয়ে বেশি সময় নষ্ট হয়, কারণ ভুল ক্রমে করালে পুরো চেইন আবার করতে হয়। কোন দপ্তরে কোন ক্রম — নোটারি, মন্ত্রণালয়, দূতাবাস, চেম্বার — সেটা নির্ভর করে গন্তব্য ও নথির ধরনের উপর। এই লেখায় আমরা কোনো একক ক্রম লিখছি না, কারণ আমাদের কাছে থাকা সোর্সে অভিজ্ঞতার সনদের জন্য একক ক্রম পাওয়া যায়নি — আর দপ্তরভেদে শর্ত ভিন্ন হতে পারে। যে দপ্তরে জমা দেবেন, তার চেকলিস্টেই ক্রমটা লেখা থাকে; সেটাই আগে পড়ুন, তারপর টাকা খরচ করুন।</p>
+
+        <h2 className={h2c}>এজেন্সি বলছে "সনদ বানিয়ে দিবে" — তখন কী করবেন</h2>
+
+        <p className={pc}>এই বাক্যটা শুনলেই তিনটা প্রশ্ন করুন, ভদ্রভাবে কিন্তু স্পষ্ট।</p>
+
+        <p className={pc}><b className="text-white">প্রশ্ন এক — কে ইস্যু করবে?</b> উত্তর যদি হয় প্রতিষ্ঠানের নাম নয়, বরং "আমরা ম্যানেজ করব" — তাহলে কাগজটা কার লেটারহেডে হবে, সেটাই অস্পষ্ট। আর যে কাগজের ইস্যুয়ার অস্পষ্ট, সেটা যাচাইয়ের প্রথম ধাপেই আটকায়।</p>
+
+        <p className={pc}><b className="text-white">প্রশ্ন দুই — কোন দপ্তর এটা চাইছে?</b> এজেন্সি যদি দূতাবাসের চেকলিস্ট দেখাতে না পারে, তাহলে চাহিদাটা কার — সেটাই প্রশ্ন। চেকলিস্টের কপি চান।</p>
+
+        <p className={pc}><b className="text-white">প্রশ্ন তিন — আমার কাছে কী ফিরে আসবে?</b> সনদের মূল কপি, ইস্যুয়ারের যোগাযোগ, আর কী কী কাগজ জমা পড়ল তার তালিকা। এই তিনটা হাতে না থাকলে পরে নিজের ফাইল নিজে আর যাচাই করতে পারবেন না।</p>
+
+        <p className={pc}>আর একটা নিয়ম, যা কোনো আইন নয় কিন্তু নিজেকে বাঁচায়: <b className="text-white">ফাঁকা সাদা কাগজে সই করবেন না, ফাঁকা লেটারহেড কোথাও রেখে যাবেন না।</b> যে কাগজে আপনি লিখেননি, সেটার দায়ও আপনার।</p>
+
+        <p className={pc}>এজেন্সি ও দালালের টাকার দাবি কীভাবে যাচাই করবেন, সেটার আলাদা লেখা আছে — <Lnk go={go} to="/dalal-chenar-upay">দালাল চেনার উপায়: টাকা দেওয়ার আগে যে কাগজ যাচাই করবেন</Lnk>। আর এজেন্সিটা বৈধ কি না, সেটা সরকারি তালিকায় নিজেই মিলিয়ে দেখতে পারেন — <Lnk go={go} to="/licence-check">লাইসেন্স যাচাই (ফ্রি)</Lnk>।</p>
+
+        <h2 className={h2c}>কাগজ অডিট: সনদ আটকায় যেখানে, সেটা আগেই ধরা</h2>
+
+        <p className={pc}>এখন পর্যন্ত যা লিখলাম, তার সারমর্ম একটা বাক্যে: <b className="text-white">অভিজ্ঞতার সনদে সমস্যা হয় সাধারণত দুটো জায়গায় — যা লেখা নেই, আর যা অন্য কাগজের সাথে মিলছে না।</b> দুটোই ফাইল জমা দেওয়ার আগে ধরা যায়।</p>
+
+        <p className={pc}>আমরা যা করি তা খুব সীমিত, এবং সীমাটা স্পষ্ট করে বলি:</p>
+
+        <ul className="text-slate-300 text-[15px] space-y-2 mb-3">
+          <li className="flex gap-2"><CheckCircle2 className="w-4 h-4 text-emerald-400 mt-0.5 shrink-0" /> আমরা আপনার কাগজের ঘরগুলো চেকলিস্টের সাথে মিলিয়ে দেখি — কোন ঘর ফাঁকা, কোনটা অস্পষ্ট।</li>
+          <li className="flex gap-2"><CheckCircle2 className="w-4 h-4 text-emerald-400 mt-0.5 shrink-0" /> আপনার নিজের কাগজগুলোর ভেতরের সামঞ্জস্য দেখি — সনদ, পে-স্লিপ, ব্যাংক স্টেটমেন্ট, পাসপোর্ট, NID — নাম, তারিখ, বেতন, পদবি মিলছে কি না।</li>
+          <li className="flex gap-2"><CheckCircle2 className="w-4 h-4 text-emerald-400 mt-0.5 shrink-0" /> কোথায় প্রশ্ন উঠতে পারে তা চিহ্নিত করি, আর কী কাগজ দিয়ে সেটা ব্যাখ্যা করা যায় তা বলি।</li>
+        </ul>
+
+        <p className={pc}>আমরা যা করি না: সনদ লিখি না, সিল-সই করি না, সত্যায়ন বা অনুবাদ করিয়ে দিই না, দূতাবাসে তদবির করি না, ভিসা মঞ্জুরির কোনো কথা বলি না, "ভেতরে চেনা আছে" ধরনের কোনো চ্যানেল নেই। কারও কাগজ আমরা জাল করি না — এবং জাল কাগজ চেনার জন্যও আমরা "কীভাবে বানাবে" টিউটোরিয়াল দিই না।</p>
+
+        <p className={pc}>কাগজ পাঠানোর পদ্ধতি, কী কী ফাইল লাগবে আর কীভাবে শুরু করবেন — <Lnk go={go} to="/visa-document-check">কাগজ যাচাই: টাকা দেওয়ার আগে কাগজ পরীক্ষা</Lnk>। তিনটি প্যাকেজের বিবরণ — <Lnk go={go} to="/packages">প্যাকেজ ও মূল্য</Lnk>। যোগাযোগ ফর্ম — <Lnk go={go} to="/contact">যোগাযোগ</Lnk>।</p>
+
+        <div className="space-y-2 mb-3">
+          <div className={card}>
+            <p className="text-white font-black text-[14px]">রেগুলার</p>
+            <p className="text-slate-300 text-[13px] mt-1 leading-relaxed"><b className="text-amber-400">দাম:</b> ৳৫০০<br /><b className="text-amber-400">কী পাবেন:</b> কাগজের ঘরগুলো মিলিয়ে দেখা, যেখানে অমিল সেখানে লাল দাগ</p>
+          </div>
+          <div className={card}>
+            <p className="text-white font-black text-[14px]">এক্সপ্রেস</p>
+            <p className="text-slate-300 text-[13px] mt-1 leading-relaxed"><b className="text-amber-400">দাম:</b> ৳১,৫০০<br /><b className="text-amber-400">কী পাবেন:</b> অডিট + কী কী ঠিক করতে হবে তার ধাপে ধাপে তালিকা</p>
+          </div>
+          <div className={card}>
+            <p className="text-white font-black text-[14px]">এক্সপ্রেস রাশ</p>
+            <p className="text-slate-300 text-[13px] mt-1 leading-relaxed"><b className="text-amber-400">দাম:</b> ৳৩,০০০<br /><b className="text-amber-400">কী পাবেন:</b> অডিট + সংক্ষিপ্ত সময়ে ফলাফল, ফাইল জমা দেওয়ার আগে শেষ চেক</p>
+          </div>
+        </div>
+
+        <p className={pc}>এই তিনটাই আমাদের একমাত্র প্রকাশ্য অঙ্ক; অন্য কোনো ফি, সত্যায়ন খরচ বা এমব্যাসি চার্জের হিসাব আমরা দিই না, কারণ সেগুলো আমাদের নিয়ন্ত্রণে নেই এবং যাচাইকৃত অঙ্ক আমাদের কাছে নেই।</p>
+
+        <h2 className={h2c}>সাধারণ প্রশ্ন</h2>
+        <div className="space-y-3">
+          <div className={card}>
+            <p className="text-white font-black text-[15px] mb-1">অভিজ্ঞতার সনদে সিল না সই — কোনটা বেশি জরুরি?</p>
+            <p className="text-slate-300 text-[14px] leading-relaxed">সই। প্রকাশিত চেকলিস্টগুলোতে "signed original letter on company letterhead" আর সুপারভাইজার বা HR অফিসারের কথা স্পষ্টভাবে আসে, সিলের কথা প্রায় আসে না। সিল থাকলে ভালো, কিন্তু সেটা সই আর সইকারীর পরিচয়ের বিকল্প নয়। সইয়ের সাথে নাম, পদবি আর যোগাযোগের তথ্য থাকা দরকার, কারণ যাচাইয়ের সময় ইস্যুয়ারের কাছে যাওয়ার পথ এটাই।</p>
+          </div>
+          <div className={card}>
+            <p className="text-white font-black text-[15px] mb-1">সনদে বেতন না লিখলে কী হবে?</p>
+            <p className="text-slate-300 text-[14px] leading-relaxed">অনেক ফাইলে বেতন ছাড়া অভিজ্ঞতার দাবি দুর্বল হয়ে পড়ে, কারণ পূর্ণকালীন/খণ্ডকালীন আর বেতনভুক্ত/অবৈতনিক — এই তফাতগুলো সংখ্যা ছাড়া বোঝানো যায় না। কানাডার নিয়োগকর্তার চিঠিতে "your current salary" চাওয়া হয়, যুক্তরাজ্যের নিয়মে "gross annual salary" এবং কোন সময়ে সেই বেতন দেওয়া হয়েছে তা চাওয়া হয়। তাই বেতন লিখুন — মাসিক বা বার্ষিক, ভাতাসহ।</p>
+          </div>
+          <div className={card}>
+            <p className="text-white font-black text-[15px] mb-1">একই কোম্পানিতে দুবার চাকরি করেছি, এক সনদে হবে?</p>
+            <p className="text-slate-300 text-[14px] leading-relaxed">হয়, কিন্তু দুই সময়কাল আলাদা করে লিখতে হবে — প্রতিটির পদবি, যোগদান-ছাড়ার তারিখ আর দায়িত্ব আলাদা লাইনে। এক লাইনে দুই সময় মিলিয়ে দিলে অভিজ্ঞতার হিসাব মেলে না, আর মাঝের বিরতিটাও অদৃশ্য হয়ে যায়।</p>
+          </div>
+          <div className={card}>
+            <p className="text-white font-black text-[15px] mb-1">কোম্পানি সনদ দিতে অস্বীকার করছে, এখন কী করব?</p>
+            <p className="text-slate-300 text-[14px] leading-relaxed">প্রথমে লিখিতভাবে চাওয়া — কী কী ঘর দরকার তা তালিকা করে। না পেলে সমর্থক কাগজ জোগাড় করুন (পে-স্লিপ, ব্যাংক স্টেটমেন্ট, কর রেকর্ড, নিয়োগপত্র, সুপারভাইজারের চিঠি) আর লিখিত ব্যাখ্যা দিন। কোন দপ্তর এই বিকল্পগুলো কতটা গ্রহণ করে, সেটা দপ্তরভেদে আলাদা — দপ্তরভেদে শর্ত ভিন্ন হতে পারে; তাই সেই দপ্তরের চেকলিস্ট দেখে সাজান।</p>
+          </div>
+          <div className={card}>
+            <p className="text-white font-black text-[15px] mb-1">এমব্যাসি কি আমার সনদ যাচাই করবে?</p>
+            <p className="text-slate-300 text-[14px] leading-relaxed">বেশিরভাগ ক্ষেত্রে যাচাইয়ের সুযোগ রাখা হয় এবং প্রকাশিত নির্দেশনায় ইস্যুয়ারের কাছে গিয়ে যাচাইয়ের কথা বলা আছে। কোন দপ্তর কখন, কীভাবে যাচাই করে — ফোনে, ইমেইলে, নাকি সত্যায়নের চেইন দেখে — সেটা আমরা সরকারি পেজে ধাপে ধাপে পাইনি, আর দপ্তরভেদে শর্ত ভিন্ন হতে পারে। তাই সবচেয়ে নিরাপদ নীতি একটাই: সনদে যা লেখা, তার প্রতিটি শব্দ সত্য হোক এবং ইস্যুয়ারের কাছে প্রমাণযোগ্য হোক।</p>
+          </div>
+        </div>
+
+        <h2 className={h2c}>সূত্র (সব লিংক ২০/১১/২০২৬-এ দেখা)</h2>
+        <div className={card}>
+          <ul className="text-slate-300 text-[13px] space-y-2 leading-relaxed">
+            <li><b className="text-white">GOV.UK — Immigration Rules Appendix FM-SE</b> — নিয়োগকর্তার চিঠির ঘর (employment, gross annual salary, length, period paid, type of employment), পে-স্লিপের শর্ত, ব্যাংক স্টেটমেন্ট একই সময়ের হতে হবে: gov.uk/guidance/immigration-rules/immigration-rules-appendix-fm-se-family-members-specified-evidence</li>
+            <li><b className="text-white">GOV.UK — Part Suitability: deception, false representations, false documents</b> — "false document"-এর সংজ্ঞা, ইস্যুয়ারের কাছে গিয়ে যাচাই, deception প্রমাণিত হলে ১০ বছরের ব্যান, অজ্ঞতাও অজুহাত নয়</li>
+            <li><b className="text-white">GOV.UK — Sponsorship: your responsibilities</b> — স্পনসরের দায়িত্ব — কর্মীর যোগ্যতার কপি রাখা, উপস্থিতির রেকর্ড, লাইসেন্স ডাউনগ্রেড/সাসপেন্ড/বাতিল: gov.uk/uk-visa-sponsorship-employers/your-responsibilities</li>
+            <li><b className="text-white">IRCC — IMM 5881 (অতিরিক্ত নথি-চেকলিস্ট)</b> — নিয়োগকর্তার চিঠির ঘর (নাম, পদবি, বেতন, যোগদানের তারিখ, প্রতিষ্ঠানের নাম-ঠিকানা-ফোন), সার্টিফায়েড অনুবাদ, মূল কপি চাওয়ার অধিকার, জাল নথিতে ৫ বছরের ব্যান: ircc.canada.ca/english/pdf/kits/forms/imm5881e.pdf</li>
+            <li><b className="text-white">Canada.ca — Common supporting documents</b> — "Proof of employment or work experience" আলাদা শ্রেণি হিসেবে চাওয়া হয়</li>
+            <li><b className="text-white">Immigration Department of Malaysia — ESD Online Guidebook</b> — Employment Pass: রাজস্ব বোর্ডের সিলসহ চুক্তি, জব ডেসক্রিপশন, বেতন স্লিপ, "Verification and validation of the submitted information": esd.imi.gov.my/portal/pdf/esdguidebook.pdf</li>
+          </ul>
+          <p className="text-slate-400 text-[12px] mt-3 leading-relaxed">
+            টাকার অঙ্ক: পুরো লেখায় টাকার অঙ্ক শুধু কাগজ-অডিটের তিনটি প্যাকেজে — ৳৫০০ / ৳১,৫০০ / ৳৩,০০০। সনদ, সত্যায়ন, নোটারি, অনুবাদ বা এমব্যাসির কোনো ফি লেখা হয়নি — ফি নিয়ে আমাদের কাছে যাচাইকৃত অঙ্ক নেই, তাই অঙ্কই বসানো হয়নি। ফোন নম্বরও নেই — যোগাযোগ সাইটের /contact পেজ দিয়ে।
+          </p>
+        </div>
+        <CTA go={go} text="নিজের কাগজটা যাচাই করুন" to="/visa-document-check" />
       </>,
     );
   }
