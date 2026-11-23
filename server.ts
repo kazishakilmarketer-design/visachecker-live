@@ -20,7 +20,10 @@ import { PAGE_FAQ_JSONLD } from "./seoJsonLd";
 /* নিবন্ধের HTML সার্ভারেই তৈরি করতে — ব্রাউজার/JS ছাড়াও পড়া যায় (crawler prerender) */
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { SeoPage, type SeoRoute } from "./components/SeoPages";
+import { SeoPage, SEO_PAGES, type SeoRoute } from "./components/SeoPages";
+/* কোন ঠিকানা "আসল" তা সার্ভার আর ক্লায়েন্ট একই ডেটা থেকে মেলায় (নিচে ৪০৪
+   হ্যান্ডলার দেখুন) — হাতে লেখা আলাদা তালিকা রাখা হয়নি। */
+import { isCountrySlug } from "./components/CountryGuides";
 
 const PORT = Number(process.env.PORT || 3000);
 const PROD = process.env.NODE_ENV === "production";
@@ -2473,7 +2476,8 @@ async function start() {
     const SEO_META: Record<string, { t: string; d: string }> = {
       "/": {
         t: "VisaChecker BD | ভিসা ও এজেন্সির নথিপত্র যাচাই করার প্ল্যাটফর্ম",
-        d: "বিদেশে যাওয়ার আগে ট্রাভেল এজেন্সি বা দালালের দেওয়া ভিসার কাগজ যাচাই করুন। সরকারি লাইসেন্স (আরএল) চেক সম্পূর্ণ ফ্রি, নথিপত্রের বিস্তারিত অডিট রিপোর্ট ৳৫০০ থেকে।",
+        // ১৬১ অক্ষরের পুরনো বর্ণনা SERP-এ কেটে যেত — ১৫৫ অক্ষরের নিচে আনা হলো
+        d: "বিদেশে যাওয়ার আগে বাংলাদেশি কর্মীদের ভিসার কাগজ ও এজেন্সির লাইসেন্স যাচাই করুন — সরকারি আরএল চেক ফ্রি, নথিপত্রের অডিট রিপোর্ট ৳৫০০।",
       },
       "/licence-check": {
         t: "ট্রাভেল ও রিক্রুটিং এজেন্সির লাইসেন্স যাচাই (ফ্রি) — VisaChecker BD",
@@ -2484,18 +2488,21 @@ async function start() {
         d: "এজেন্সি দেওয়া ভিসার কাগজ, অফার লেটার, চুক্তিপত্র আসল কি না — ছবি তুলে পাঠালেই বিশেষজ্ঞ অডিট রিপোর্ট। প্রতারণার আগেই সাবধান হোন।",
       },
       "/government-licence-directory": {
-        t: "সরকারি অনুমোদিত রিক্রুটিং এজেন্সির তালিকা (আরএল নাম্বারসহ) | VisaChecker BD",
-        d: "২৮৬০টি এজেন্সির সরকারি আরএল রেকর্ড — নাম বা লাইসেন্স নাম্বার দিয়ে খুঁজুন, সক্রিয় কি নিষ্ক্রিয় দেখুন। জনস্বার্থে প্রকাশ্য ও ফ্রি।",
+        // ২২/১১ SERP বিশ্লেষণের প্রস্তাব — অনুমোদন-সাপেক্ষ (আলাদা কমিট)
+        t: "সরকারি রিক্রুটিং এজেন্সির তালিকা — ২৮৬০ আরএল নাম্বারসহ",
+        d: "নাম বা আরএল নম্বর দিয়ে ২৮৬০ এজেন্সির সরকারি রেকর্ড খুঁজুন — সক্রিয় না নিষ্ক্রিয়, মেয়াদ কবে শেষ। জনস্বার্থে ফ্রি ও প্রকাশ্য।",
       },
       // কনটেন্ট: DOCS/visa-services/CONTENT/VisaChecker-BD-SEO-Notary-Fee-20261018-publish.md §১
       "/notary-fee": {
-        t: "নোটারি ফি কত লাগে? নোটারি করার আগে যা জানা দরকার",
-        d: "নোটারি ফি কত লাগে? দাম কীভাবে ঠিক হয়, কোন কাগজে নোটারি লাগে, ভুয়া নোটারি কীভাবে চেনবেন — সহজ বাংলায় জানুন। জেনে নিন আগে।",
+        // ২২/১১ SERP বিশ্লেষণের প্রস্তাব — অনুমোদন-সাপেক্ষ (আলাদা কমিট)
+        t: "নোটারি করতে কত টাকা লাগে? খরচ কীভাবে ঠিক হয়",
+        d: "এক গোটা অঙ্ক নয় — কোন অংশ নোটারির ফি, কোনটা অনুবাদ বা দপ্তরের। ভাঙা হিসাব চাওয়ার নিয়ম আর ঠকার জায়গাগুলো।",
       },
       // কনটেন্ট: DOCS/visa-services/CONTENT/VisaChecker-BD-SEO-AgencyVerify-20261018.md §১
       "/agency-verify": {
-        t: "রিক্রুটিং এজেন্সি আসল না ভুয়া? BMET লাইসেন্স যাচাইয়ের নিয়ম",
-        d: "এজেন্সির RL নম্বর দিয়ে BMET-র সরকারি তালিকায় নিজে যাচাই করুন — ধাপে ধাপে। এজেন্সি ভুয়া হলে অভিযোগ কোথায়, আর ভিসার কাগজে প্রতারণার ৫টি চিহ্ন।",
+        // ২২/১১ SERP বিশ্লেষণের প্রস্তাব — অনুমোদন-সাপেক্ষ (আলাদা কমিট)
+        t: "রিক্রুটিং এজেন্সির লাইসেন্স চেক — আরএল নম্বর দিয়ে যাচাই",
+        d: "আরএল নম্বর দিয়ে BMET-র সরকারি তালিকায় নিজে মিলিয়ে নিন — ধাপে ধাপে। এজেন্সি ভুয়া হলে অভিযোগ কোথায়, চেনার ৫টি চিহ্ন।",
       },
       // কনটেন্ট: DOCS/visa-services/CONTENT/VisaChecker-BD-SEO-Visa-Fraud-Dalaler-China-20261019-publish.md §১
       "/dalal-chenar-upay": {
@@ -2504,13 +2511,15 @@ async function start() {
       },
       // কনটেন্ট: DOCS/visa-services/CONTENT/VisaChecker-BD-SEO-Visa-Reject-Ki-Korben-20261020-publish.md (frontmatter: seo_title / meta_description)
       "/visa-reject-hole-ki-korben": {
-        t: "ভিসা রিজেক্ট হলে কী করবেন — কারণ ও পরের ধাপ",
-        d: "ভিসা রিজেক্ট বা রিফিউজ হলে কী করবেন — কারণ বুঝে আপিল না রি-অ্যাপ্লাই, কোন দেশে কী নিয়ম, আর প্রথম ৭২ ঘণ্টায় কী করবেন, ধাপে ধাপে।",
+        // ২২/১১ SERP বিশ্লেষণের প্রস্তাব — অনুমোদন-সাপেক্ষ (আলাদা কমিট)
+        t: "ভিসা রিজেক্ট হলে কী করবেন — কারণ ও ৭২ ঘণ্টার কাজ",
+        d: "রিজেক্ট মানে সোজা আপিল নয় — আগে চিঠির ধরন বুঝুন। আটটি সাধারণ কারণ, আপিল না রি-অ্যাপ্লাই, আর টাকা ফেরানোর পথ।",
       },
       // কনটেন্ট: DOCS/visa-services/CONTENT/VisaChecker-BD-SEO-eApostille-HowTo-20261018-publish.md §১
       "/e-apostille-kivabe-korben": {
-        t: "e-অ্যাপোস্টাইল কীভাবে করবেন? ধাপে ধাপে সহজ গাইড",
-        d: "e-অ্যাপোস্টাইল করার নিয়ম — কোন দপ্তরে, কোন ক্রমে সত্যায়ন লাগে, myGov-এ আবেদন, কোন ১২টি দেশে বাড়তি সত্যায়ন দরকার। চেকলিস্ট ও ভুল।",
+        // ২২/১১ SERP বিশ্লেষণের প্রস্তাব — অনুমোদন-সাপেক্ষ (আলাদা কমিট)
+        t: "e-অ্যাপোস্টাইল কীভাবে করবেন — কোন দপ্তরে, কোন ক্রমে",
+        d: "‘ক’ না ‘খ’ শ্রেণি — ভুল হলে কাগজ ফেরত আসে। নোটারি থেকে MOFA পর্যন্ত সত্যায়নের ক্রম, myGov আবেদন ও চেকলিস্ট।",
       },
       // কনটেন্ট: DOCS/visa-services/CONTENT/VisaChecker-BD-SEO-Same-Person-Affidavit-20261026-publish.md (frontmatter: seo_title / meta_description)
       "/same-person-affidavit": {
@@ -2604,6 +2613,21 @@ async function start() {
         d: `${name} যাওয়ার আগে এজেন্সির লাইসেন্স ও ভিসার নথি যাচাই করুন: সাধারণ ভিসার ধরন, প্রচলিত প্রতারণা ও টাকা দেওয়ার আগে করণীয়। ফ্রি লাইসেন্স চেক ও নথিপত্র অডিট।`,
       };
     }
+    /* ---------- কোন ঠিকানা "আসল" — একমাত্র সূত্র ক্লায়েন্টের নিজের রাউটার ----------
+       SPA হ্যাশ-ভিত্তিক (?/... হ্যাশ-রাউট), তাই পাথ-ভিত্তিক আসল রুট মাত্র দুটো ধরন:
+         (ক) SeoPages.tsx-এর SEO_PAGES — এতে "/" আলাদা করে যোগ হয়,
+         (খ) /country/<slug> যেখানে CountryGuides-এর isCountrySlug() সত্যি।
+       দুটোই সরাসরি কম্পোনেন্ট ফাইল থেকে import করা — হাতে কপি করা তালিকা নেই,
+       তাই ক্লায়েন্টে রুট যোগ/নাম-বদল হলে সার্ভারও একসাথে বদলায়। */
+    const SEO_PATHS = new Set<string>(["/", ...SEO_PAGES.map((p) => String(p.path))]);
+    const isRealRoute = (p: string): boolean => {
+      if (SEO_PATHS.has(p)) return true;
+      const m = /^\/country\/([a-z0-9-]+)$/.exec(p);
+      return !!m && isCountrySlug(m[1]);
+    };
+    const NOT_FOUND_T = "পাতাটি পাওয়া যায়নি (৪০৪) — VisaChecker BD";
+    const NOT_FOUND_D = "এই ঠিকানায় কোনো পাতা নেই — হয়তো বানান ভুল বা লিংক পুরনো। হোমপেজে ফিরে যান: এজেন্সির লাইসেন্স চেক সম্পূর্ণ ফ্রি, ভিসার নথিপত্রের যাচাই করা যায়।";
+
     const esc = (s: string) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
     const JSONLD = {
       "@context": "https://schema.org",
@@ -2647,6 +2671,12 @@ async function start() {
       "/bmet-registration-manpower-clearance",
       "/experience-certificate",
     ]);
+    /* নিরাপত্তা-জাল: প্রি-রেন্ডার বা SEO_META-য় এমন কী থাকলে যেটা আসল রুট নয়
+       (ভবিষ্যতে কেউ রুটের নাম বদলে দিলে) — চুপচাপ ৪০৪ হয়ে যাওয়ার আগেই লগে ধরা পড়ুক। */
+    for (const k of [...PRERENDER_ROUTES, ...Object.keys(SEO_META), ...Object.keys(PAGE_FAQ_JSONLD)]) {
+      if (!isRealRoute(k)) console.warn(`⚠️  রুটটি SEO_META/প্রি-রেন্ডারে আছে কিন্তু SEO_PAGES-এ নেই → ৪০৪ হবে: ${k}`);
+    }
+    console.log(`   রুট গার্ড   : ${SEO_PATHS.size}টি SEO_PAGES পাথ + /country/<slug> — অজানা ঠিকানা এখন ৪০৪`);
     const prerenderCache = new Map<string, string>();
     /* #root-এর ভেতরের সব বদলে নিবন্ধের HTML বসায়।
        index.html-এর #root ভেতরটা আজ ফাঁকা নয় — তাতে হোমপেজের জন্য রাখা
@@ -2687,12 +2717,44 @@ async function start() {
       }
     };
 
+    /* ---------- সব URL-এর একক হ্যান্ডলার: আসল পাতা ২০০, অজানা ঠিকানা ৪০৪ ----------
+       আগে এই হ্যান্ডলার **সব** অজানা URL-এ ২০০ + নিজের প্রতি <link rel="canonical">
+       দিত। ফলে যেকোনো ভুয়া ঠিকানা (যেমন /e-apostille, /wp-admin) একটি ২০০ পাতা
+       হয়ে উঠত যা নিজেকেই canonical বলে দাবি করে — ক্লাসিক "soft 404"। গুগল
+       এই ধরনের অসীম সংখ্যক ঠিকানা ইনডেক্স করে ফেলে (লগে ইতিমধ্যে ৬৩টি ভুয়া পাথ),
+       আর আসল পাতাগুলোর ক্রল-বাজেট নষ্ট হয়।
+       এখন: unknown → HTTP 404 + robots noindex + কোনো canonical নয় (নিজের প্রতি
+       নয়, হোমপেজেও নয় — বিভ্রান্তি এড়াতে canonical বাদ), তবু SPA শেল পাঠানো হয়
+       যাতে মানুষ ফাঁকা পাতা না দেখে (React হোমপেজ রেন্ডার করে)। */
     app.get("*all", (req, res) => {
       const key = (req.path.replace(/\/+$/, "") || "/");
-      const meta = SEO_META[key] || SEO_META["/"];
+      const real = isRealRoute(key);
+      /* /api/... অজানা ঠিকানা — HTML নয়, JSON 404 (আগে SPA শেল ২০০ যেত) */
+      if (!real && key.startsWith("/api/")) {
+        return res.status(404).json({ error: "এই API ঠিকানা নেই।" });
+      }
+      const meta = real ? (SEO_META[key] || SEO_META["/"]) : null;
       const canonical = BASE + (key === "/" ? "/" : key);
       fs.readFile(path.join(dist, "index.html"), "utf8", (err, html) => {
-        if (err) return res.sendFile(path.join(dist, "index.html"));
+        if (err) {
+          if (!real) res.status(404);
+          return res.sendFile(path.join(dist, "index.html"));
+        }
+        if (!meta) {
+          /* ---------- ৪০৪ ---------- */
+          res.status(404);
+          res.setHeader("X-Robots-Tag", "noindex, follow");
+          const head404 = [
+            `<meta name="description" content="${esc(NOT_FOUND_D)}">`,
+            `<meta name="robots" content="noindex, follow">`,
+            `<meta property="og:title" content="${esc(NOT_FOUND_T)}">`,
+            `<meta property="og:description" content="${esc(NOT_FOUND_D)}">`,
+          ].join("\n    ");
+          const nf = html
+            .replace(/<title>[\s\S]*?<\/title>/, () => `<title>${esc(NOT_FOUND_T)}</title>`)
+            .replace("</head>", () => `    ${head404}\n</head>`);
+          return res.type("html").send(nf);
+        }
         // নতুন SEO পেজের FAQPage স্কিমা (কনটেন্ট ফাইলের §৪ — পেজে দেখানো FAQ-এর হুবহু স্কিমা ভার্সন)
         const pageFaq = PAGE_FAQ_JSONLD[key];
         const head = [
