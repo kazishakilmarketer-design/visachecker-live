@@ -20,7 +20,10 @@ import { PAGE_FAQ_JSONLD } from "./seoJsonLd";
 /* নিবন্ধের HTML সার্ভারেই তৈরি করতে — ব্রাউজার/JS ছাড়াও পড়া যায় (crawler prerender) */
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { SeoPage, type SeoRoute } from "./components/SeoPages";
+import { SeoPage, SEO_PAGES, type SeoRoute } from "./components/SeoPages";
+/* কোন ঠিকানা "আসল" তা সার্ভার আর ক্লায়েন্ট একই ডেটা থেকে মেলায় (নিচে ৪০৪
+   হ্যান্ডলার দেখুন) — হাতে লেখা আলাদা তালিকা রাখা হয়নি। */
+import { isCountrySlug } from "./components/CountryGuides";
 
 const PORT = Number(process.env.PORT || 3000);
 const PROD = process.env.NODE_ENV === "production";
@@ -2604,6 +2607,21 @@ async function start() {
         d: `${name} যাওয়ার আগে এজেন্সির লাইসেন্স ও ভিসার নথি যাচাই করুন: সাধারণ ভিসার ধরন, প্রচলিত প্রতারণা ও টাকা দেওয়ার আগে করণীয়। ফ্রি লাইসেন্স চেক ও নথিপত্র অডিট।`,
       };
     }
+    /* ---------- কোন ঠিকানা "আসল" — একমাত্র সূত্র ক্লায়েন্টের নিজের রাউটার ----------
+       SPA হ্যাশ-ভিত্তিক (?/... হ্যাশ-রাউট), তাই পাথ-ভিত্তিক আসল রুট মাত্র দুটো ধরন:
+         (ক) SeoPages.tsx-এর SEO_PAGES — এতে "/" আলাদা করে যোগ হয়,
+         (খ) /country/<slug> যেখানে CountryGuides-এর isCountrySlug() সত্যি।
+       দুটোই সরাসরি কম্পোনেন্ট ফাইল থেকে import করা — হাতে কপি করা তালিকা নেই,
+       তাই ক্লায়েন্টে রুট যোগ/নাম-বদল হলে সার্ভারও একসাথে বদলায়। */
+    const SEO_PATHS = new Set<string>(["/", ...SEO_PAGES.map((p) => String(p.path))]);
+    const isRealRoute = (p: string): boolean => {
+      if (SEO_PATHS.has(p)) return true;
+      const m = /^\/country\/([a-z0-9-]+)$/.exec(p);
+      return !!m && isCountrySlug(m[1]);
+    };
+    const NOT_FOUND_T = "পাতাটি পাওয়া যায়নি (৪০৪) — VisaChecker BD";
+    const NOT_FOUND_D = "এই ঠিকানায় কোনো পাতা নেই — হয়তো বানান ভুল বা লিংক পুরনো। হোমপেজে ফিরে যান: এজেন্সির লাইসেন্স চেক সম্পূর্ণ ফ্রি, ভিসার নথিপত্রের যাচাই করা যায়।";
+
     const esc = (s: string) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
     const JSONLD = {
       "@context": "https://schema.org",
@@ -2647,6 +2665,12 @@ async function start() {
       "/bmet-registration-manpower-clearance",
       "/experience-certificate",
     ]);
+    /* নিরাপত্তা-জাল: প্রি-রেন্ডার বা SEO_META-য় এমন কী থাকলে যেটা আসল রুট নয়
+       (ভবিষ্যতে কেউ রুটের নাম বদলে দিলে) — চুপচাপ ৪০৪ হয়ে যাওয়ার আগেই লগে ধরা পড়ুক। */
+    for (const k of [...PRERENDER_ROUTES, ...Object.keys(SEO_META), ...Object.keys(PAGE_FAQ_JSONLD)]) {
+      if (!isRealRoute(k)) console.warn(`⚠️  রুটটি SEO_META/প্রি-রেন্ডারে আছে কিন্তু SEO_PAGES-এ নেই → ৪০৪ হবে: ${k}`);
+    }
+    console.log(`   রুট গার্ড   : ${SEO_PATHS.size}টি SEO_PAGES পাথ + /country/<slug> — অজানা ঠিকানা এখন ৪০৪`);
     const prerenderCache = new Map<string, string>();
     /* #root-এর ভেতরের সব বদলে নিবন্ধের HTML বসায়।
        index.html-এর #root ভেতরটা আজ ফাঁকা নয় — তাতে হোমপেজের জন্য রাখা
@@ -2687,12 +2711,44 @@ async function start() {
       }
     };
 
+    /* ---------- সব URL-এর একক হ্যান্ডলার: আসল পাতা ২০০, অজানা ঠিকানা ৪০৪ ----------
+       আগে এই হ্যান্ডলার **সব** অজানা URL-এ ২০০ + নিজের প্রতি <link rel="canonical">
+       দিত। ফলে যেকোনো ভুয়া ঠিকানা (যেমন /e-apostille, /wp-admin) একটি ২০০ পাতা
+       হয়ে উঠত যা নিজেকেই canonical বলে দাবি করে — ক্লাসিক "soft 404"। গুগল
+       এই ধরনের অসীম সংখ্যক ঠিকানা ইনডেক্স করে ফেলে (লগে ইতিমধ্যে ৬৩টি ভুয়া পাথ),
+       আর আসল পাতাগুলোর ক্রল-বাজেট নষ্ট হয়।
+       এখন: unknown → HTTP 404 + robots noindex + কোনো canonical নয় (নিজের প্রতি
+       নয়, হোমপেজেও নয় — বিভ্রান্তি এড়াতে canonical বাদ), তবু SPA শেল পাঠানো হয়
+       যাতে মানুষ ফাঁকা পাতা না দেখে (React হোমপেজ রেন্ডার করে)। */
     app.get("*all", (req, res) => {
       const key = (req.path.replace(/\/+$/, "") || "/");
-      const meta = SEO_META[key] || SEO_META["/"];
+      const real = isRealRoute(key);
+      /* /api/... অজানা ঠিকানা — HTML নয়, JSON 404 (আগে SPA শেল ২০০ যেত) */
+      if (!real && key.startsWith("/api/")) {
+        return res.status(404).json({ error: "এই API ঠিকানা নেই।" });
+      }
+      const meta = real ? (SEO_META[key] || SEO_META["/"]) : null;
       const canonical = BASE + (key === "/" ? "/" : key);
       fs.readFile(path.join(dist, "index.html"), "utf8", (err, html) => {
-        if (err) return res.sendFile(path.join(dist, "index.html"));
+        if (err) {
+          if (!real) res.status(404);
+          return res.sendFile(path.join(dist, "index.html"));
+        }
+        if (!meta) {
+          /* ---------- ৪০৪ ---------- */
+          res.status(404);
+          res.setHeader("X-Robots-Tag", "noindex, follow");
+          const head404 = [
+            `<meta name="description" content="${esc(NOT_FOUND_D)}">`,
+            `<meta name="robots" content="noindex, follow">`,
+            `<meta property="og:title" content="${esc(NOT_FOUND_T)}">`,
+            `<meta property="og:description" content="${esc(NOT_FOUND_D)}">`,
+          ].join("\n    ");
+          const nf = html
+            .replace(/<title>[\s\S]*?<\/title>/, () => `<title>${esc(NOT_FOUND_T)}</title>`)
+            .replace("</head>", () => `    ${head404}\n</head>`);
+          return res.type("html").send(nf);
+        }
         // নতুন SEO পেজের FAQPage স্কিমা (কনটেন্ট ফাইলের §৪ — পেজে দেখানো FAQ-এর হুবহু স্কিমা ভার্সন)
         const pageFaq = PAGE_FAQ_JSONLD[key];
         const head = [
