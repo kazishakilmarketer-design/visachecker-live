@@ -167,6 +167,82 @@ CREATE TABLE IF NOT EXISTS email_suppress (
   reason     TEXT,
   created_at INTEGER NOT NULL
 );
+
+/* ---------- এফিলিয়েট প্রোগ্রাম ---------- */
+/* নিয়ম: কমিশন শুধু আসল অর্ডারে (ক্লিকে নয়)। এই চারটি টেবিল ছাড়া এফিলিয়েটের
+   কোনো ডেটা নেই — গ্রাহকের নাম/ফোন/ফাইল কোথাও এফিলিয়েটের সাথে জোড়া থাকে না। */
+CREATE TABLE IF NOT EXISTS affiliates (
+  id          TEXT PRIMARY KEY,
+  code        TEXT NOT NULL UNIQUE,   -- /r/<code> — সবসময় বড় হাতের অক্ষর/সংখ্যা
+  name        TEXT NOT NULL,
+  phone       TEXT NOT NULL,
+  email       TEXT,
+  channel     TEXT,                   -- কোথায় প্রচার করবেন (ফেসবুক পেজ/ইউটিউব/দালাল)
+  note        TEXT,
+  status      TEXT NOT NULL DEFAULT 'PENDING', -- PENDING|APPROVED|SUSPENDED|REJECTED
+  user_id     TEXT,                   -- প্যানেলে ঢোকার অ্যাকাউন্ট (ইমেইল মিললে যুক্ত হয়)
+  signup_cookie TEXT,                 -- আবেদনের সময়ের ব্রাউজার আইডি (নিজের রেফারেল ধরতে)
+  approved_at INTEGER,
+  approved_by TEXT,
+  created_at  INTEGER NOT NULL,
+  updated_at  INTEGER
+);
+CREATE UNIQUE INDEX IF NOT EXISTS idx_affiliate_code ON affiliates(upper(code));
+CREATE INDEX IF NOT EXISTS idx_affiliate_status ON affiliates(status);
+CREATE INDEX IF NOT EXISTS idx_affiliate_email ON affiliates(lower(email));
+
+CREATE TABLE IF NOT EXISTS affiliate_clicks (
+  id           INTEGER PRIMARY KEY AUTOINCREMENT,
+  affiliate_id TEXT NOT NULL,
+  code         TEXT NOT NULL,
+  path         TEXT,          -- কোথা থেকে কোথায় গেল (গন্তব্য পথ)
+  referer      TEXT,          -- যে সাইট থেকে ক্লিক (কেবল ডোমেইন রাখা হয়)
+  ip_hash      TEXT,          -- IP-এর হ্যাশ — পুরো IP কোথাও রাখা হয় না
+  cookie_id    TEXT,          -- ভিজিটরের কুকি আইডি (একই ব্রাউজার চেনার জন্য)
+  created_at   INTEGER NOT NULL,
+  FOREIGN KEY (affiliate_id) REFERENCES affiliates(id)
+);
+CREATE INDEX IF NOT EXISTS idx_aclicks_aff ON affiliate_clicks(affiliate_id, created_at);
+CREATE INDEX IF NOT EXISTS idx_aclicks_ip ON affiliate_clicks(affiliate_id, ip_hash, created_at);
+
+/* এক অর্ডারে একবারই কমিশন — doc_id-তে UNIQUE, তাই কোড দিয়ে দুইবার লেখা যায় না */
+CREATE TABLE IF NOT EXISTS affiliate_conversions (
+  id             TEXT PRIMARY KEY,
+  affiliate_id   TEXT NOT NULL,
+  doc_id         TEXT NOT NULL UNIQUE,
+  code           TEXT,
+  package_type   TEXT,
+  order_amount   INTEGER NOT NULL DEFAULT 0,
+  commission_bdt INTEGER NOT NULL DEFAULT 0,
+  status         TEXT NOT NULL DEFAULT 'PENDING_DELIVERY',
+  -- PENDING_DELIVERY (টাকা এসেছে, রিপোর্ট দেওয়া হয়নি) → PENDING (মালিকের অনুমোদনের অপেক্ষা)
+  -- → APPROVED → PAID · অথবা BLOCKED (প্রতারণা) / REJECTED (মালিক বাতিল করেছেন)
+  rule_json      TEXT,       -- কোন নিয়মে কত হিসাব হলো (পরে যাচাই করার জন্য)
+  reason         TEXT,
+  payout_id      TEXT,
+  created_at     INTEGER NOT NULL,
+  delivered_at   INTEGER,
+  decided_at     INTEGER,
+  decided_by     TEXT,
+  FOREIGN KEY (affiliate_id) REFERENCES affiliates(id)
+);
+CREATE INDEX IF NOT EXISTS idx_aconv_aff ON affiliate_conversions(affiliate_id, status);
+
+CREATE TABLE IF NOT EXISTS affiliate_payouts (
+  id           TEXT PRIMARY KEY,
+  affiliate_id TEXT NOT NULL,
+  amount_bdt   INTEGER NOT NULL,
+  method       TEXT,        -- bKash / Nagad / ব্যাংক
+  account_no   TEXT,
+  trx_id       TEXT,
+  status       TEXT NOT NULL DEFAULT 'REQUESTED', -- REQUESTED|PAID|REJECTED
+  note         TEXT,
+  requested_at INTEGER NOT NULL,
+  decided_at   INTEGER,
+  decided_by   TEXT,
+  FOREIGN KEY (affiliate_id) REFERENCES affiliates(id)
+);
+CREATE INDEX IF NOT EXISTS idx_apayout_aff ON affiliate_payouts(affiliate_id, status);
 `);
 
 /* ---------- helpers ---------- */
@@ -222,6 +298,72 @@ function migrateDocsForGuests(): void {
 }
 migrateDocsForGuests();
 
+/* ---------- মাইগ্রেশন: ইনভয়েসে গেস্ট (সাইন-আপ ছাড়া) অর্ডার ---------- */
+/* আগের invoices টেবিলে user_email বাধ্যতামূলক ছিল। গেস্ট অর্ডারে কোনো ইউজার/ইমেইল
+   নেই (user_id NULL), তাই অ্যাডমিন "অনুমোদন" চাপলে ইনভয়েস লেখার সময়
+   'NOT NULL constraint failed: invoices.user_email' ত্রুটি হতো → HTTP 500।
+   এখন কলামটি ঐচ্ছিক; পুরোনো সারিগুলো হুবহু রাখা হয় (rebuild + copy)। */
+function migrateInvoicesForGuests(): void {
+  const cols = db.prepare("PRAGMA table_info(invoices)").all() as any[];
+  const emailCol = cols.find((c) => c.name === "user_email");
+  if (!emailCol || emailCol.notnull !== 1) return; // আগেই ঠিক আছে
+  db.pragma("foreign_keys = OFF");
+  db.transaction(() => {
+    db.exec(`
+      CREATE TABLE IF NOT EXISTS invoices_migrated (
+        invoice_no     TEXT PRIMARY KEY,
+        doc_id         TEXT NOT NULL,
+        user_email     TEXT,
+        country        TEXT,
+        visa_type      TEXT,
+        agency_name    TEXT,
+        package_type   TEXT,
+        package_name   TEXT,
+        amount         INTEGER NOT NULL,
+        transaction_id TEXT,
+        payment_status TEXT NOT NULL DEFAULT 'UNPAID',
+        paid_at        INTEGER,
+        created_at     INTEGER NOT NULL
+      );
+      INSERT OR IGNORE INTO invoices_migrated
+        (invoice_no,doc_id,user_email,country,visa_type,agency_name,package_type,
+         package_name,amount,transaction_id,payment_status,paid_at,created_at)
+        SELECT invoice_no,doc_id,user_email,country,visa_type,agency_name,package_type,
+               package_name,amount,transaction_id,payment_status,paid_at,created_at
+        FROM invoices;
+      DROP TABLE invoices;
+      ALTER TABLE invoices_migrated RENAME TO invoices;
+    `);
+  })();
+  db.pragma("foreign_keys = ON");
+}
+migrateInvoicesForGuests();
+
+/* ---------- মাইগ্রেশন: একই অর্ডারে একটাই ইনভয়েস (UNIQUE index) ---------- */
+/* /confirm-payment আর /payment-verify দুটোই approvePaymentDoc ডাকে, তাই একবার
+   ডাবল ক্লিক হলেই একই doc_id-র দুই ইনভয়েস তৈরি হতো। পুরোনো ডেটাতে ডুপ্লিকেট
+   থাকলে index বানানো হয় না (নইলে বুটেই ক্র্যাশ) — তখন কনসোলে জানানো হয়। */
+function migrateInvoicesUniqueDoc(): void {
+  try {
+    const dups = db
+      .prepare("SELECT doc_id, COUNT(*) c FROM invoices GROUP BY doc_id HAVING c > 1")
+      .all() as any[];
+    if (dups.length) {
+      console.warn(
+        `[invoices] ${dups.length}টি doc_id-তে একাধিক ইনভয়েস আছে (${dups
+          .map((d) => `${d.doc_id}×${d.c}`)
+          .slice(0, 10)
+          .join(", ")}) — UNIQUE index তৈরি করা হলো না। রিপোর্ট/সমাধান ছাড়া index বানাবেন না।`
+      );
+      return;
+    }
+    db.exec("CREATE UNIQUE INDEX IF NOT EXISTS idx_invoices_doc ON invoices(doc_id)");
+  } catch (e: any) {
+    console.warn("[invoices] UNIQUE index তৈরি করা যায়নি:", e.message);
+  }
+}
+migrateInvoicesUniqueDoc();
+
 /* ---------- মাইগ্রেশন: ক্যাম্পেইন মেইল খোলার হিসাব (ওপেন ট্র্যাকিং) ---------- */
 /* আগের টেবিলে opened_at/open_count ছিল না — পিক্সেল হিট এলে প্রথম খোলার সময়
    opened_at বসে আর প্রতিবার open_count এক করে বাড়ে। পুরোনো ডেটা নষ্ট হয় না। */
@@ -233,6 +375,16 @@ function migrateCampaignForOpens(): void {
     db.exec("ALTER TABLE email_campaign ADD COLUMN open_count INTEGER NOT NULL DEFAULT 0");
 }
 migrateCampaignForOpens();
+
+/* ---------- মাইগ্রেশন: অর্ডারে এফিলিয়েট (কে লিংকটি ছড়িয়েছে) ---------- */
+/* পুরোনো সারিতে affiliate_id খালি থাকবে — কোনো অর্ডার/টাকার হিসাব বদলায় না।
+   ALTER TABLE দিয়ে কেবল একটা ঐচ্ছিক কলাম যোগ হয়, তাই ডেটা কপি/রিবিল্ড লাগে না। */
+function migrateDocsForAffiliate(): void {
+  const cols = db.prepare("PRAGMA table_info(docs)").all() as any[];
+  if (!cols.some((c) => c.name === "affiliate_id"))
+    db.exec("ALTER TABLE docs ADD COLUMN affiliate_id TEXT");
+}
+migrateDocsForAffiliate();
 
 export function makeSaltForEmail(): string {
   return crypto.randomBytes(8).toString("hex");
@@ -525,10 +677,10 @@ export function ensureAdmin() {
 export function createDoc(d: any) {
   db.prepare(
     `INSERT INTO docs(id,user_id,country,visa_type,agency_name,is_express,package_type,
-       status,payment_status,amount,file_path,file_mime,licence_json,created_at)
+       status,payment_status,amount,file_path,file_mime,licence_json,affiliate_id,created_at)
      VALUES(@id,@user_id,@country,@visa_type,@agency_name,@is_express,@package_type,
-       @status,@payment_status,@amount,@file_path,@file_mime,@licence_json,@created_at)`
-  ).run(d);
+       @status,@payment_status,@amount,@file_path,@file_mime,@licence_json,@affiliate_id,@created_at)`
+  ).run({ affiliate_id: null, ...d });
   return getDoc(d.id);
 }
 export function getDoc(id: string) {
@@ -555,6 +707,7 @@ export function updateDoc(id: string, u: Record<string, any>) {
   const allowed = [
     "status", "payment_status", "transaction_id", "amount",
     "licence_json", "agency_name", "country", "visa_type", "package_type", "is_express",
+    "affiliate_id",
   ];
   const keys = Object.keys(u).filter((k) => allowed.includes(k));
   if (!keys.length) return;
@@ -568,10 +721,10 @@ export function updateDoc(id: string, u: Record<string, any>) {
 export function createGuestDoc(d: any) {
   db.prepare(
     `INSERT INTO docs(id,user_id,country,visa_type,agency_name,is_express,package_type,
-       status,payment_status,amount,file_path,file_mime,licence_json,guest_token,contact_phone,created_at)
+       status,payment_status,amount,file_path,file_mime,licence_json,guest_token,contact_phone,affiliate_id,created_at)
      VALUES(@id,NULL,@country,@visa_type,@agency_name,@is_express,@package_type,
-       @status,@payment_status,@amount,@file_path,@file_mime,@licence_json,@guest_token,@contact_phone,@created_at)`
-  ).run(d);
+       @status,@payment_status,@amount,@file_path,@file_mime,@licence_json,@guest_token,@contact_phone,@affiliate_id,@created_at)`
+  ).run({ affiliate_id: null, ...d });
   return getDoc(d.id);
 }
 export function listDocsByGuest(token: string) {
@@ -590,10 +743,41 @@ export function staleGuestDocs(days = 30) {
   const cut = now() - days * 24 * 60 * 60 * 1000;
   return db
     .prepare(
-      "SELECT id, file_path FROM docs WHERE user_id IS NULL AND payment_status!='PAID' AND created_at < ?"
+      "SELECT id, file_path FROM docs WHERE user_id IS NULL AND payment_status NOT IN ('PAID','PENDING_VERIFICATION') AND COALESCE(TRIM(transaction_id),'')='' AND created_at < ?"
     )
     .all(cut) as any[];
 }
+
+/* একই TrxID দুইটা অর্ডারে জমা পড়ছে কি না — excludeDocId বাদ দিয়ে খোঁজা হয়
+   (নিজের ডকে আবার একই TrxID দিলে সেটা দ্বিগুণ ধরা হবে না)। */
+export function findDocByTransactionId(txId: string, excludeDocId?: string) {
+  const t = String(txId || "").trim();
+  if (!t) return null;
+  return db
+    .prepare(
+      `SELECT * FROM docs
+       WHERE upper(trim(transaction_id)) = upper(?)
+         AND (? IS NULL OR id <> ?)
+       ORDER BY created_at DESC LIMIT 1`
+    )
+    .get(t, excludeDocId || null, excludeDocId || null) as any;
+}
+
+/* গেস্ট (সাইন-আপ ছাড়া) কাস্টমার পেমেন্টের ফলাফল জানতে পারে — অনুমোদন/বাতিলের
+   নোটিফিকেশনটা user_id ছাড়াই লেখা হয়, তাই doc_id দিয়ে খুঁজে আনা হয়। */
+export function latestPaymentNotice(docId: string) {
+  if (!docId) return null;
+  const r = db
+    .prepare(
+      `SELECT type, message, timestamp FROM notifications
+       WHERE doc_id = ? AND type IN ('PAYMENT_CONFIRMED','PAYMENT_REJECTED')
+       ORDER BY timestamp DESC, rowid DESC LIMIT 1`
+    )
+    .get(docId) as any;
+  if (!r) return null;
+  return { type: r.type, message: r.message, timestamp: r.timestamp };
+}
+
 export function deleteDoc(id: string) {
   db.prepare("DELETE FROM reports WHERE doc_id=?").run(id);
   db.prepare("DELETE FROM docs WHERE id=?").run(id);
@@ -665,6 +849,15 @@ export function createInvoice(i: any) {
 }
 export function listInvoices() {
   return db.prepare("SELECT * FROM invoices ORDER BY created_at DESC").all() as any[];
+}
+/* একই অর্ডারের একাধিক ইনভয়েস যেন না হয় — approvePaymentDoc এই ফাংশনে দেখে
+   পুরোনো ইনভয়েস থাকলে নতুন তৈরি করে না। */
+export function findInvoiceByDoc(docId: string) {
+  return (
+    (db
+      .prepare("SELECT * FROM invoices WHERE doc_id=? ORDER BY created_at ASC, invoice_no ASC LIMIT 1")
+      .get(docId) as any) || null
+  );
 }
 export function nextInvoiceNo(): string {
   const c = (db.prepare("SELECT COUNT(*) c FROM invoices").get() as any).c + 1;

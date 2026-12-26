@@ -7,6 +7,7 @@ import "dotenv/config";
 import express from "express";
 import path from "path";
 import fs from "fs";
+import https from "https";
 import { createServer } from "http";
 import { Server } from "socket.io";
 import cookieParser from "cookie-parser";
@@ -15,6 +16,8 @@ import crypto from "crypto";
 import nodemailer from "nodemailer";
 import { GoogleGenAI, Type } from "@google/genai";
 import * as DB from "./db";
+import * as AFF from "./affiliate";
+import { PAGE_FAQ_JSONLD } from "./seoJsonLd";
 
 const PORT = Number(process.env.PORT || 3000);
 const PROD = process.env.NODE_ENV === "production";
@@ -60,14 +63,15 @@ app.use((_req, res, next) => {
     [
       "default-src 'self'",
       // cdn.tailwindcss.com দরকার (স্টাইল রানটাইমে তৈরি হয়) — Play CDN eval ব্যবহার করে
-      "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://cdn.tailwindcss.com https://www.googletagmanager.com https://esm.sh",
+      "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://cdn.tailwindcss.com https://www.googletagmanager.com https://esm.sh https://connect.facebook.net",
       "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
       "font-src 'self' data: https://fonts.gstatic.com",
       "img-src 'self' data: blob: https:",
-      "connect-src 'self' ws: wss: https://www.google-analytics.com https://*.google-analytics.com https://analytics.google.com https://*.analytics.google.com https://www.google.com https://stats.g.doubleclick.net https://*.doubleclick.net https://www.googletagmanager.com",
+      "connect-src 'self' ws: wss: https://www.google-analytics.com https://*.google-analytics.com https://analytics.google.com https://*.analytics.google.com https://www.google.com https://stats.g.doubleclick.net https://*.doubleclick.net https://www.googletagmanager.com https://connect.facebook.net https://www.facebook.com https://*.facebook.com",
+      "frame-src 'self' https://www.facebook.com https://connect.facebook.net",
       "frame-ancestors 'none'",
       "base-uri 'self'",
-      "form-action 'self'",
+      "form-action 'self' https://www.facebook.com https://connect.facebook.net",
       "object-src 'none'",
     ].join("; ")
   );
@@ -92,7 +96,8 @@ app.use((req, _res, next) => {
   try {
     const isPublicPage =
       req.method === "GET" &&
-      !/^\/(api|assets|u|socket\.io|sitemap|robots|favicon)/.test(req.path) &&
+      // /r/<এফিলিয়েট কোড> আলাদা হিসাবে যায় (affiliate_clicks) — পেজ-ভিউয়ের সংখ্যা নষ্ট হয় না
+      !/^\/(api|assets|u|r|socket\.io|sitemap|robots|favicon)/.test(req.path) &&
       !/\.[a-z0-9]{2,5}$/i.test(req.path);
     if (isPublicPage) {
       const src = String(req.query.src || "").slice(0, 40);
@@ -101,7 +106,19 @@ app.use((req, _res, next) => {
         path: req.path,
         ref: String(req.headers.referer || "").slice(0, 200),
         ipHash: visitorHash(req),
-        meta: src || r ? { src: src || null, r: r || null } : undefined,
+        meta: (() => {
+          const pick = (k: string) => String(req.query[k] || "").slice(0, 60) || null;
+          const utm = {
+            src: src || null,
+            r: r || null,
+            utm_source: pick("utm_source"),
+            utm_medium: pick("utm_medium"),
+            utm_campaign: pick("utm_campaign"),
+            utm_content: pick("utm_content"),
+            fbclid: pick("fbclid") ? "yes" : null,
+          };
+          return Object.values(utm).some((v) => v) ? utm : undefined;
+        })(),
       });
       // ইমেইল ক্যাম্পেইনের লিংক হলে — কে ক্লিক করল তা হিসাবে লেখা হয়
       if (/^[a-f0-9]{16,}$/.test(r)) {
@@ -221,12 +238,20 @@ export function nameOf(code: string): string {
 export function paymentNumber(): string {
   return DB.getSetting("payment_number", process.env.PAYMENT_NUMBER || "01648156585");
 }
-export function paymentInstructions(): string {
-  return DB.getSetting(
-    "payment_instructions",
-    "বিকাশ / নগদ / রকেট এর মাধ্যমে নির্ধারিত ফি পরিশোধ করে ট্রানজেকশন আইডি নিচে প্রদান করুন।"
-  );
+/* নগদ (পার্সোনাল) — কাস্টমারের জন্য দ্বিতীয় পেমেন্ট পদ্ধতি (মালিকের নির্দেশ, ২৬/১০/২০২৬) */
+export function nagadNumber(): string {
+  return DB.getSetting("nagad_number", process.env.NAGAD_NUMBER || "01818704475");
 }
+/* পেমেন্ট নির্দেশনা — সাইটের সব পাতা ও প্যানেলের ফলব্যাক একটাই লেখা ব্যবহার করে।
+   বিকাশ = MERCHANT (মালিক-নিশ্চিত), নগদ = পার্সোনাল Send Money। দুই পদ্ধতির ধাপ আলাদা করে লেখা। */
+export const PAYMENT_INSTRUCTIONS_BN =
+  "বিকাশ (মার্চেন্ট): বিকাশ অ্যাপ → Payment → মার্চেন্ট নম্বর দিন → প্যাকেজের ফি → PIN দিয়ে নিশ্চিত করুন। " +
+  "নগদ (পার্সোনাল): নগদ অ্যাপ → Send Money → 01818704475 → প্যাকেজের ফি → PIN। " +
+  "টাকা পাঠিয়ে ট্রানজেকশন আইডি (TrxID) নিচে দিন — যাচাই করে রিপোর্ট খুলে দেওয়া হবে।";
+export function paymentInstructions(): string {
+  return DB.getSetting("payment_instructions", PAYMENT_INSTRUCTIONS_BN);
+}
+
 export function aiModel(): string {
   return DB.getSetting("ai_model", process.env.GEMINI_MODEL || "gemini-3-flash-preview");
 }
@@ -274,6 +299,74 @@ const cookieOpts = {
   maxAge: 1000 * 60 * 60 * 24 * 30,
   path: "/",
 };
+
+/* ============================ এফিলিয়েট লিংক (/r/<কোড>) ============================ */
+/* কেউ এফিলিয়েটের লিংকে ঢুকলেই: ক্লিক রেকর্ড → ৩০ দিনের কুকি → সাইটে পাঠানো।
+   কুকির কোডই পরে অর্ডারের সাথে জুড়ে যায় (SPEC §২)। ক্লিকে কোনো টাকা যায় না। */
+const REF_COOKIE = "vc_ref"; // এফিলিয়েট কোড, ৩০ দিন
+const VID_COOKIE = "vc_vid"; // ব্রাউজার আইডি — নিজের রেফারেল ধরার জন্য
+
+function visitorId(req: any, res: any): string {
+  const raw = String((req.cookies && req.cookies[VID_COOKIE]) || "").trim();
+  if (/^[a-f0-9]{24}$/.test(raw)) return raw;
+  const id = crypto.randomBytes(12).toString("hex");
+  res.cookie(VID_COOKIE, id, {
+    httpOnly: true,
+    sameSite: "lax",
+    secure: COOKIE_SECURE,
+    maxAge: 1000 * 60 * 60 * 24 * 365,
+    path: "/",
+  });
+  return id;
+}
+
+/* কুকিতে থাকা কোড → অনুমোদিত এফিলিয়েটের id (না মিললে null) */
+function affiliateIdFromCookie(req: any): string | null {
+  const code = AFF.normaliseCode((req.cookies && req.cookies[REF_COOKIE]) || "");
+  if (!AFF.isValidCode(code)) return null;
+  const aff = AFF.getAffiliateByCode(code);
+  return aff && aff.status === "APPROVED" ? aff.id : null;
+}
+
+/* অর্ডারে বসানোর জন্য: কুকি থাকলে + নিজের ব্রাউজার নয় — তবেই এফিলিয়েট যুক্ত হয়।
+   (এফিলিয়েট নিজেই আবেদন করা ব্রাউজার থেকে কিনলে কমিশন পাবে না — SPEC §৪) */
+function affiliateIdForOrder(req: any): string | null {
+  const id = affiliateIdFromCookie(req);
+  if (!id) return null;
+  const aff = AFF.getAffiliateById(id);
+  const vid = String((req.cookies && req.cookies[VID_COOKIE]) || "").trim();
+  if (aff && aff.signup_cookie && vid && String(aff.signup_cookie) === vid) return null;
+  return id;
+}
+
+app.get("/r/:code", (req, res) => {
+  const code = AFF.normaliseCode(req.params.code);
+  const aff = AFF.getAffiliateByCode(code);
+  /* গন্তব্য কেবল সাইটের ভেতরের পথ — বাইরের লিংকে পাঠানো যায় না (ওপেন রিডাইরেক্ট বন্ধ) */
+  let to = String(req.query.to || "/");
+  if (!/^\/[A-Za-z0-9\-_/?=&%.]*$/.test(to) || to.startsWith("//") || to.startsWith("/r/")) to = "/";
+
+  if (aff && aff.status === "APPROVED") {
+    const vid = visitorId(req, res);
+    AFF.recordClick({
+      affiliate: aff,
+      path: to,
+      referer: String(req.headers.referer || ""),
+      ipHash: visitorHash(req),
+      cookieId: vid,
+    });
+    res.cookie(REF_COOKIE, aff.code, {
+      httpOnly: true,
+      sameSite: "lax",
+      secure: COOKIE_SECURE,
+      maxAge: 1000 * 60 * 60 * 24 * 30, // ৩০ দিন
+      path: "/",
+    });
+    DB.logEvent("affiliate_click", { ipHash: visitorHash(req), meta: { code: aff.code, to } });
+  }
+  res.setHeader("Cache-Control", "no-store");
+  res.redirect(302, to);
+});
 
 /* ============================ ইমেইল ============================ */
 /* SMTP এখন অ্যাডমিন প্যানেল থেকে সেট করা যায় — ডেটাবেসে থাকে, env শুধু ফলব্যাক */
@@ -332,6 +425,62 @@ async function sendMail(to: string, subject: string, html: string, text: string)
     console.error("[MAIL ব্যর্থ]", e.message);
     return false;
   }
+}
+
+/* ── অ্যাডমিন অ্যালার্ট: নতুন জমা ও TrxID এলে সাথে সাথে মেইল + টেলিগ্রাম ──
+   আগে শুধু প্যানেলের ভেতরে নোটিফিকেশন হতো; প্যানেল না খুললে মালিক জানতেন না। */
+function escHtml(v: any) {
+  return String(v == null ? "" : v).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+}
+function adminAlertEmails(): string[] {
+  return String(process.env.ADMIN_ALERT_EMAIL || process.env.ADMIN_EMAIL || "")
+    .split(",").map((x) => x.trim()).filter(Boolean);
+}
+async function sendTelegram(text: string): Promise<boolean> {
+  const tok = process.env.TELEGRAM_BOT_TOKEN || "";
+  const chat = process.env.TELEGRAM_CHAT_ID || "";
+  if (!tok || !chat) return false;
+  const body = JSON.stringify({ chat_id: chat, text, parse_mode: "HTML", disable_web_page_preview: true });
+  /* fetch এখানে ব্যর্থ হয় (IPv6/DNS) — তাই https.request + family:4 */
+  return new Promise<boolean>((resolve) => {
+    try {
+      const req = https.request(
+        {
+          hostname: "api.telegram.org",
+          path: `/bot${tok}/sendMessage`,
+          method: "POST",
+          family: 4,
+          timeout: 15000,
+          headers: { "Content-Type": "application/json", "Content-Length": Buffer.byteLength(body) },
+        },
+        (res) => {
+          res.resume();
+          if (res.statusCode !== 200) console.error("[TG অ্যালার্ট ব্যর্থ]", res.statusCode);
+          resolve(res.statusCode === 200);
+        }
+      );
+      req.on("error", (e: any) => { console.error("[TG অ্যালার্ট ব্যর্থ]", e?.message || e); resolve(false); });
+      req.on("timeout", () => { req.destroy(); resolve(false); });
+      req.write(body);
+      req.end();
+    } catch (e: any) {
+      console.error("[TG অ্যালার্ট ব্যর্থ]", e?.message || e);
+      resolve(false);
+    }
+  });
+}
+export async function alertAdmin(subject: string, lines: string[]): Promise<void> {
+  const plain = [subject, "", ...lines].join("\n");
+  const tg = `<b>${escHtml(subject)}</b>\n` + lines.map((l) => escHtml(l)).join("\n");
+  const okTg = await sendTelegram(tg);
+  let okMail = false;
+  for (const to of adminAlertEmails()) {
+    const html = `<div style="font:14px/1.7 -apple-system,Segoe UI,Roboto,sans-serif;color:#111">`
+      + `<h3 style="margin:0 0 10px">${escHtml(subject)}</h3>`
+      + `<pre style="white-space:pre-wrap;font:13px/1.7 ui-monospace,Menlo,monospace;background:#f6f6f4;padding:14px;border-radius:8px">${escHtml(lines.join("\n"))}</pre></div>`;
+    okMail = (await sendMail(to, subject, html, plain)) || okMail;
+  }
+  if (!okTg && !okMail) console.log("[ALERT অকনফিগারড]", subject);
 }
 
 const mail = {
@@ -498,8 +647,44 @@ function shapeDoc(d: any) {
     hasFile: !!d.file_path,
     licence: d.licence_json ? JSON.parse(d.licence_json) : null,
     customerEmail: d.customer_email || undefined,
+    /* গেস্ট অর্ডারে ইমেইল নেই — ইনভয়েসে ফোন নম্বর দেখানো যায় */
+    customerPhone: d.contact_phone || undefined,
   };
 }
+
+/* ── ফ্রি ভিউ = টিজার, রিপোর্ট নয় (মালিকের নিয়ম) ──
+   টাকা দেওয়ার আগে কাস্টমার শুধু রায় (জাল/সন্দেহজনক/ঠিক আছে), স্কোরের ব্যান্ড,
+   সমস্যার সংখ্যা আর এক লাইনের সারমর্ম দেখে — পুরো findings/ঝুঁকির তালিকা নয়।
+   স্ট্রিপিং এখানেই হয়, তাই JSON-এও পুরো রিপোর্ট যায় না। */
+export function scoreBand(score: number): string {
+  const s = Number(score);
+  if (!isFinite(s)) return "—";
+  const bn = (n: number) => String(n).replace(/\d/g, (d) => "০১২৩৪৫৬৭৮৯"[Number(d)]);
+  let lo = 0, hi = 20;
+  if (s > 80) { lo = 81; hi = 100; }
+  else if (s > 60) { lo = 61; hi = 80; }
+  else if (s > 40) { lo = 41; hi = 60; }
+  else if (s > 20) { lo = 21; hi = 40; }
+  return `${bn(lo)}–${bn(hi)}`;
+}
+function firstSentence(text: any, max = 130): string {
+  const t = String(text || "").replace(/\s+/g, " ").trim();
+  if (!t) return "";
+  const cut = t.split(/(?<=[।.!?])\s/)[0] || t;
+  return cut.length > max ? cut.slice(0, max).replace(/[\s,।]+$/, "") + "…" : cut;
+}
+export function thinReport(r: any) {
+  let risks: any[] = [];
+  try { risks = JSON.parse(r?.risk_factors || "[]"); } catch { risks = []; }
+  return {
+    locked: true,
+    verdict: r?.status || "UNKNOWN",
+    scoreBand: scoreBand(r?.score),
+    issueCount: Array.isArray(risks) ? risks.length : 0,
+    headline: firstSentence(r?.findings),
+  };
+}
+
 function shapeReport(r: any) {
   return {
     id: r.id,
@@ -550,6 +735,7 @@ app.get("/api/state", requireAuth, (req, res) => {
     settings: {
       packages: getPackages(),
       paymentNumber: paymentNumber(),
+      nagadNumber: nagadNumber(),
       paymentInstructions: paymentInstructions(),
       mailConfigured: mailConfigured(),
       aiEnabled: aiEnabled(),
@@ -620,6 +806,8 @@ app.post("/api/docs", requireAuth, async (req, res) => {
     file_path: filePath,
     file_mime: fileMime,
     licence_json: licence ? JSON.stringify(licence) : null,
+    // এফিলিয়েট কুকি থাকলে (৩০ দিনের) অর্ডারটি তার সাথে জুড়ে যায়
+    affiliate_id: affiliateIdForOrder(req),
     created_at: Date.now(),
   });
 
@@ -669,7 +857,7 @@ app.post("/api/docs", requireAuth, async (req, res) => {
   res.json({
     doc: shapeDoc({ ...doc, customer_email: u.email }),
     licence,
-    preliminary: preliminary ? shapeReport(preliminary) : null,
+    preliminary: preliminary ? thinReport(preliminary) : null,
   });
 });
 
@@ -729,6 +917,24 @@ function saveUpload(imageBase64: string): { filePath: string; fileMime: string }
   return { filePath: name, fileMime: mime };
 }
 
+/* ---------- TrxID নিয়ম: যাচাই চলাকালীন বদলানো যাবে না, একই TrxID দুই অর্ডারে নয় ---------- */
+const CONTACT_PAYMENT_BN = "01738-239846";
+const TX_LOCKED_MSG =
+  "আপনার আগের TrxID এখনো যাচাই চলছে — এই সময়ে নতুন TrxID জমা দেওয়া যাবে না। " +
+  `বদলাতে হলে ${CONTACT_PAYMENT_BN} নম্বরে ফোন বা হোয়াটসঅ্যাপ করুন।`;
+const TX_DUP_MSG =
+  "এই TrxID আগেই অন্য অর্ডারে জমা পড়েছে — একই TrxID দুইবার ব্যবহার করা যায় না। " +
+  `তথ্য ভুল হলে ${CONTACT_PAYMENT_BN} নম্বরে যোগাযোগ করুন।`;
+/* ফেরত দেয় null (ঠিক আছে) অথবা {status, error} — দুই পেমেন্ট রুটেই একই নিয়ম */
+function paymentTxIdGuard(doc: any, txId: string): { status: number; error: string } | null {
+  const prev = String(doc.transaction_id || "").trim();
+  if (doc.payment_status === "PENDING_VERIFICATION" && prev.toUpperCase() !== txId.toUpperCase())
+    return { status: 409, error: TX_LOCKED_MSG };
+  const dup = DB.findDocByTransactionId(txId, doc.id);
+  if (dup) return { status: 409, error: TX_DUP_MSG };
+  return null;
+}
+
 app.post("/api/docs/guest", async (req, res) => {
   const ip = req.ip || "x";
   // কড়া সীমা — কেউ যেন ব্যাঙ্গ না করে ফেলে
@@ -737,9 +943,16 @@ app.post("/api/docs/guest", async (req, res) => {
   if (!rateLimit(`guestday:${ip}`, 10, 24 * 60 * 60 * 1000))
     return res.status(429).json({ error: "আজকের সীমা শেষ। আগামীকাল আবার চেষ্টা করুন বা হোয়াটসঅ্যাপে যোগাযোগ করুন।" });
 
-  const { country, visaType, agencyName, phone, imageBase64 } = req.body || {};
+  const { country, visaType, agencyName, phone, imageBase64, packageType } = req.body || {};
   if (!country || !visaType) return res.status(400).json({ error: "দেশ ও ভিসার ধরন দিন" });
   if (!imageBase64) return res.status(400).json({ error: "ডকুমেন্টের ছবি দিন" });
+
+  /* প্যাকেজ: ক্লায়েন্ট যা বলুক, দাম সার্ভারের প্যাকেজ-তালিকা থেকেই বসে।
+     না দিলে বা ভুল কোড দিলে REGULAR (৳৫০০) ধরা হয়। */
+  const activePkgs = getPackages().filter((p: any) => p.active !== false);
+  const pkg = activePkgs.some((p: any) => p.code === packageType)
+    ? String(packageType)
+    : activePkgs.find((p: any) => p.code === "REGULAR")?.code || activePkgs[0]?.code || "REGULAR";
 
   /* ফোন নম্বর এখন বাধ্যতামূলক — রিপোর্ট প্রস্তুত হলে এই নম্বরেই জানানো হবে */
   const phoneNorm = normaliseBdPhone(phone);
@@ -760,16 +973,17 @@ app.post("/api/docs/guest", async (req, res) => {
     country,
     visa_type: visaType,
     agency_name: agencyName || null,
-    is_express: 0,
-    package_type: "REGULAR",
+    is_express: pkg === "EXPRESS" ? 1 : 0,
+    package_type: pkg,
     status: "PENDING",
     payment_status: "UNPAID",
-    amount: PRICES.REGULAR,
+    amount: priceOf(pkg), // দাম সবসময় সার্ভারের প্যাকেজ-তালিকা থেকে — ক্লায়েন্টের কথায় নয়
     file_path: filePath,
     file_mime: fileMime,
     licence_json: licence ? JSON.stringify(licence) : null,
     guest_token: token,
     contact_phone: phoneNorm,
+    affiliate_id: affiliateIdForOrder(req),
     created_at: Date.now(),
   });
   setGuestCookie(res, token);
@@ -778,7 +992,7 @@ app.post("/api/docs/guest", async (req, res) => {
   DB.createNotification({
     target_role: "ADMIN",
     type: "GUEST_SUBMISSION",
-    message: `নতুন (সাইন-আপ ছাড়া) সাবমিশন — ${id} (${country})। ফোন: ${phoneNorm} — হোয়াটসঅ্যাপে যোগাযোগ করুন।`,
+    message: `নতুন (সাইন-আপ ছাড়া) সাবমিশন — ${id} (${country})। প্যাকেজ: ${nameOf(pkg)} (৳${priceOf(pkg)})। ফোন: ${phoneNorm} — হোয়াটসঅ্যাপে যোগাযোগ করুন।`,
     doc_id: id,
     invoice_json: { phone: phoneNorm, waLink: waLink(phoneNorm, WA_MSG_SUBMIT) },
   });
@@ -786,6 +1000,14 @@ app.post("/api/docs/guest", async (req, res) => {
     ipHash: visitorHash(req),
     meta: { doc: id, country, agency: agencyName || null, phone: !!phoneNorm },
   });
+  void alertAdmin("🆕 নতুন অর্ডার — কাগজ জমা (সাইন-আপ ছাড়া)", [
+    `ডক আইডি: ${id}`,
+    `প্যাকেজ: ${nameOf(pkg)} — ৳${priceOf(pkg)}`,
+    `দেশ / ভিসা: ${country} / ${visaType || "—"}`,
+    `ফোন: ${phoneNorm || "নেই"}`,
+    `এজেন্সি: ${agencyName || "—"}`,
+    `সময়: ${new Date().toLocaleString("en-GB", { timeZone: "Asia/Dhaka" })}`,
+  ]);
 
   // সাথে সাথেই ফ্রি প্রিলিমিনারি স্ক্যান — কাস্টমার এখনই কিছু দেখে
   let preliminary: any = null;
@@ -814,12 +1036,22 @@ app.post("/api/docs/guest", async (req, res) => {
   }
 
   res.json({
-    doc: { id, country, visa_type: visaType, status: "PENDING", payment_status: "UNPAID", amount: doc.amount },
+    doc: {
+      id,
+      country,
+      visa_type: visaType,
+      package_type: pkg,
+      package_name: nameOf(pkg),
+      status: "PENDING",
+      payment_status: "UNPAID",
+      amount: doc.amount,
+    },
     licence,
-    preliminary: preliminary ? shapeReport(preliminary) : null,
+    preliminary: preliminary ? thinReport(preliminary) : null,
     // গেস্টের ফিরতি লিংকের টোকেন — এই লিংক দিয়েই সে ট্যাব বন্ধ করার পরেও রিপোর্ট ফিরে পাবে
     guestToken: token,
     paymentNumber: paymentNumber(),
+      nagadNumber: nagadNumber(),
     paymentInstructions: paymentInstructions(),
     next: "এখনই পেমেন্ট করতে পারেন — অ্যাকাউন্ট খোলার দরকার নেই। পেমেন্ট হলে রিপোর্ট এই পাতায়ই খুলে যাবে।",
   });
@@ -839,6 +1071,8 @@ app.post("/api/docs/guest/:id/pay", (req, res) => {
   if (txId.length < 6) return res.status(400).json({ error: "সঠিক ট্রানজেকশন আইডি দিন — কমপক্ষে ৬ অক্ষর" });
   if (doc.payment_status === "PAID")
     return res.status(400).json({ error: "এই পেমেন্ট আগেই নিশ্চিত হয়েছে" });
+  const blocked = paymentTxIdGuard(doc, txId);
+  if (blocked) return res.status(blocked.status).json({ error: blocked.error });
 
   DB.updateDoc(doc.id, { transaction_id: txId, payment_status: "PENDING_VERIFICATION" });
   DB.createNotification({
@@ -851,7 +1085,15 @@ app.post("/api/docs/guest/:id/pay", (req, res) => {
       waLink: waLink(doc.contact_phone, WA_MSG_PAID),
     },
   });
-  DB.logEvent("trxid_submit", {
+  void alertAdmin("💰 পেমেন্ট জমা পড়েছে — TrxID যাচাই করুন", [
+    `ডক আইডি: ${doc.id}`,
+    `ট্রানজেকশন: ${txId}`,
+    `পরিমাণ: ৳${doc.amount || "—"} (${nameOf(doc.package_type)})`,
+    `ফোন: ${doc.contact_phone || "নেই"}`,
+    `দেশ / ভিসা: ${doc.country || "—"} / ${doc.visa_type || "—"}`,
+    `সময়: ${new Date().toLocaleString("en-GB", { timeZone: "Asia/Dhaka" })}`,
+    "প্যানেল → Unpaid/Verify তালিকা থেকে নিশ্চিত করুন।",
+  ]);  DB.logEvent("trxid_submit", {
     ipHash: visitorHash(req),
     meta: { doc: doc.id, country: doc.country, guest: true },
   });
@@ -886,6 +1128,10 @@ app.get("/api/guest/doc/:token", (req, res) => {
     });
   const d = docs[0];
   const rep = DB.getReportByDoc(d.id);
+  /* লিংক দিয়েই ফেরত আসা গেস্টের কুকি আবার বসাতে হবে — নইলে নতুন ব্রাউজার/ফোনে বা
+     শেয়ার করা লিংকে রিপোর্ট দেখা গেলেও পেমেন্ট জমা দিতে গিয়ে ৪০১ হয়
+     ("আপনার সেশনের লিংকটি পাওয়া যায়নি")। কুকি আগে শুধু জমা দেওয়ার সময় বসত। */
+  setGuestCookie(res, token);
   res.json({
     doc: {
       id: d.id,
@@ -901,10 +1147,16 @@ app.get("/api/guest/doc/:token", (req, res) => {
       contactPhone: d.contact_phone || "",
       transactionId: d.transaction_id || "",
     },
-    preliminary: rep && d.payment_status !== "PAID" ? shapeReport(rep) : null,
+    preliminary: rep && d.payment_status !== "PAID" ? thinReport(rep) : null,
+    /* পেমেন্ট PAID হলে গেস্টকে পুরো রিপোর্ট দিতে হবে — আগে এই ফিল্ডই ছিল না,
+       তাই টাকা নেওয়ার পরেও গেস্ট শুধু "আনলক হয়েছে" বার্তা দেখত। */
+    report: d.payment_status === "PAID" && rep ? shapeReport(rep) : null,
     fullUnlocked: d.payment_status === "PAID",
+    /* গেস্টও জানতে পারে তার পেমেন্ট অনুমোদন হয়েছে কি বাতিল হয়েছে (কারণসহ) */
+    paymentNotice: DB.latestPaymentNotice(d.id),
     guestToken: token,
     paymentNumber: paymentNumber(),
+      nagadNumber: nagadNumber(),
     paymentInstructions: paymentInstructions(),
     contact: {
       phone: DB.getSetting("company_phone", ""),
@@ -930,6 +1182,7 @@ app.get("/api/guest/docs", (req, res) => {
       createdAt: d.created_at,
       hasFile: !!d.file_path,
       preview: rep && d.payment_status !== "PAID" ? shapeReport(rep) : null,
+      paymentNotice: DB.latestPaymentNotice(d.id),
     };
   });
   res.json({ docs, token });
@@ -961,6 +1214,7 @@ app.get("/api/public", (_req, res) => {
       address: DB.getSetting("company_address", ""),
     },
     paymentNumber: DB.getSetting("payment_number", ""),
+    nagadNumber: nagadNumber(),
     paymentInstructions: paymentInstructions(),
     licences: { total, active, notActive: total - active },
   });
@@ -974,10 +1228,16 @@ app.patch("/api/docs/:id", requireAuth, (req, res) => {
   if (!isOwner && !isAdmin) return res.status(403).json({ error: "অনুমতি নেই" });
 
   const b = req.body || {};
+  /* পেমেন্ট স্টেটাস কখনোই সরাসরি PATCH দিয়ে বদলানো যাবে না — এতে ইনভয়েস,
+     নোটিফিকেশন ও TrxID যাচাই বাদ দিয়ে অর্ডার PAID হয়ে যেত (টাকা-নেওয়ার বাইপাস)। */
+  if (b.payment_status !== undefined || b.paymentStatus !== undefined)
+    return res.status(400).json({
+      error:
+        "পেমেন্ট স্টেটাস বদলাতে অনুগ্রহ করে ট্রানজেকশন আইডি যাচাই (payment-verify) ব্যবহার করুন",
+    });
   const updates: any = {};
   if (isAdmin) {
     if (b.status) updates.status = b.status;
-    if (b.payment_status) updates.payment_status = b.payment_status;
     if (b.transaction_id !== undefined) updates.transaction_id = b.transaction_id;
     if (b.agency_name !== undefined) updates.agency_name = b.agency_name;
   }
@@ -1005,6 +1265,8 @@ app.post("/api/docs/:id/pay", requireAuth, (req, res) => {
   if (txId.length < 6) return res.status(400).json({ error: "সঠিক ট্রানজেকশন আইডি দিন — কমপক্ষে ৬ অক্ষর" });
   if (doc.payment_status === "PAID")
     return res.status(400).json({ error: "এই পেমেন্ট আগেই নিশ্চিত হয়েছে" });
+  const blocked = paymentTxIdGuard(doc, txId);
+  if (blocked) return res.status(blocked.status).json({ error: blocked.error });
 
   DB.updateDoc(doc.id, { transaction_id: txId, payment_status: "PENDING_VERIFICATION" });
   const u = DB.findUserById(doc.user_id) || {};
@@ -1016,6 +1278,14 @@ app.post("/api/docs/:id/pay", requireAuth, (req, res) => {
     doc_id: doc.id,
     invoice_json: payPhone ? { phone: payPhone, waLink: waLink(payPhone, WA_MSG_PAID) } : undefined,
   });
+  void alertAdmin("💰 পেমেন্ট জমা পড়েছে (অ্যাকাউন্ট) — TrxID যাচাই করুন", [
+    `ডক আইডি: ${doc.id}`,
+    `ট্রানজেকশন: ${txId}`,
+    `পরিমাণ: ৳${doc.amount || "—"} (${nameOf(doc.package_type)})`,
+    `ফোন: ${payPhone || "নেই"}`,
+    `সময়: ${new Date().toLocaleString("en-GB", { timeZone: "Asia/Dhaka" })}`,
+    "প্যানেল → Unpaid/Verify তালিকা থেকে নিশ্চিত করুন।",
+  ]);
   const m = mail.paymentReceived(req.user.email, doc.id, txId);
   sendMail(req.user.email, m.subject, m.html, m.text);
   res.json({ doc: shapeDoc(DB.getDoc(doc.id)) });
@@ -1023,22 +1293,58 @@ app.post("/api/docs/:id/pay", requireAuth, (req, res) => {
 
 /* পেমেন্ট নিশ্চিত করার আসল কাজ — ইনভয়েস তৈরি, স্টেট PAID, ইউজারকে জানানো (দুটি রুট থেকেই ডাকা হয়) */
 function approvePaymentDoc(doc: any, adminEmail: string) {
+  /* ---------- idempotent: একই অর্ডারের দ্বিতীয় ইনভয়েস নয় ---------- */
+  /* /confirm-payment ও /payment-verify — দুটোই এই ফাংশন ডাকে। ডাবল ক্লিক বা
+     দুই রুটে অনুমোদন হলে আগে প্রতিবার নতুন ইনভয়েস হতো (পরীক্ষায় ৪ অর্ডারে ৬ ইনভয়েস)।
+     এখন doc_id-র ইনভয়েস আগেই থাকলে পুরোনোটার নম্বরই ফেরত যায়। */
+  const existingInvoice = DB.findInvoiceByDoc(doc.id);
+  if (existingInvoice) {
+    if (doc.payment_status !== "PAID" || doc.status !== "REVIEWING")
+      DB.updateDoc(doc.id, { payment_status: "PAID", status: "REVIEWING" });
+    DB.addLog(
+      adminEmail,
+      "PAYMENT_CONFIRMED_REPEAT",
+      `${doc.id} → নতুন ইনভয়েস তৈরি হয়নি, আগের ${existingInvoice.invoice_no} ফেরত দেওয়া হলো`,
+      "PAYMENT_VERIFICATION"
+    );
+    return existingInvoice.invoice_no;
+  }
+
   const invoiceNo = DB.nextInvoiceNo();
-  DB.createInvoice({
-    invoice_no: invoiceNo,
-    doc_id: doc.id,
-    user_email: (DB.findUserById(doc.user_id) || {}).email,
-    country: doc.country,
-    visa_type: doc.visa_type,
-    agency_name: doc.agency_name,
-    package_type: doc.package_type,
-    package_name: PACKAGE_BN[doc.package_type],
-    amount: doc.amount,
-    transaction_id: doc.transaction_id,
-    payment_status: "PAID",
-    paid_at: Date.now(),
-    created_at: Date.now(),
-  });
+  /* গেস্ট (সাইন-আপ ছাড়া) অর্ডারে user_id NULL → কোনো ইমেইল নেই। ইনভয়েসের
+     user_email কলাম এখন ঐচ্ছিক, তাই null পাঠানো হয় (আগে এখানেই ৫০০ হতো)। */
+  const buyer = DB.findUserById(doc.user_id) || {};
+  const buyerEmail: string | null = buyer.email || null;
+  try {
+    DB.createInvoice({
+      invoice_no: invoiceNo,
+      doc_id: doc.id,
+      user_email: buyerEmail,
+      country: doc.country,
+      visa_type: doc.visa_type,
+      agency_name: doc.agency_name,
+      package_type: doc.package_type,
+      package_name: PACKAGE_BN[doc.package_type],
+      amount: doc.amount,
+      transaction_id: doc.transaction_id,
+      payment_status: "PAID",
+      paid_at: Date.now(),
+      created_at: Date.now(),
+    });
+  } catch (e: any) {
+    /* দুটো রিকোয়েস্ট একসাথে এলে (double click) UNIQUE index ভেতরের গার্ডটা
+       শেষরক্ষা করে — তখন নতুন ইনভয়েস আটকে পুরোনোটাই ফেরত দিই। */
+    const raced = DB.findInvoiceByDoc(doc.id);
+    if (!raced) throw e;
+    DB.updateDoc(doc.id, { payment_status: "PAID", status: "REVIEWING" });
+    DB.addLog(
+      adminEmail,
+      "PAYMENT_CONFIRMED_REPEAT",
+      `${doc.id} → রেস অবস্থায় দ্বিতীয় ইনভয়েস আটকানো হলো, আগের ${raced.invoice_no} ফেরত`,
+      "PAYMENT_VERIFICATION"
+    );
+    return raced.invoice_no;
+  }
   DB.updateDoc(doc.id, { payment_status: "PAID", status: "REVIEWING" });
   DB.createNotification({
     user_id: doc.user_id,
@@ -1048,6 +1354,7 @@ function approvePaymentDoc(doc: any, adminEmail: string) {
     doc_id: doc.id,
   });
   DB.createNotification({
+    user_id: doc.user_id,
     target_role: "USER",
     type: "INVOICE_SENT",
     message: `ইনভয়েস ${invoiceNo} — ৳${doc.amount}, প্যাকেজ: ${PACKAGE_BN[doc.package_type]}`,
@@ -1057,15 +1364,53 @@ function approvePaymentDoc(doc: any, adminEmail: string) {
       amount: doc.amount,
       packageName: PACKAGE_BN[doc.package_type],
       txId: doc.transaction_id,
-      userEmail: (DB.findUserById(doc.user_id) || {}).email,
+      userEmail: buyerEmail,
+      ...(buyerEmail ? {} : { phone: doc.contact_phone || null, guest: true }),
     },
   });
-  const to = (DB.findUserById(doc.user_id) || {}).email;
-  if (to) {
-    const m = mail.paymentConfirmed(to, doc.id, doc.amount);
-    sendMail(to, m.subject, m.html, m.text);
+  if (buyerEmail) {
+    const m = mail.paymentConfirmed(buyerEmail, doc.id, doc.amount);
+    sendMail(buyerEmail, m.subject, m.html, m.text);
   }
   DB.addLog(adminEmail, "PAYMENT_CONFIRMED", `${doc.id} → ${invoiceNo}`, "PAYMENT_VERIFICATION");
+
+  /* ---------- এফিলিয়েট: টাকা নিশ্চিত হলেই কমিশন লেখা শুরু ("ডেলিভারির অপেক্ষায়") ---------- */
+  try {
+    const conv = AFF.createConversion({
+      doc,
+      buyer: {
+        email: buyerEmail || undefined,
+        mobile: buyer.mobile || undefined,
+        phone: doc.contact_phone || undefined,
+        userId: doc.user_id || undefined,
+      },
+      packageBn: PACKAGE_BN[doc.package_type],
+    });
+    if (conv.created && conv.conversion) {
+      DB.logEvent("affiliate_conversion", {
+        meta: {
+          doc: doc.id,
+          affiliate: conv.conversion.affiliate_id,
+          status: conv.conversion.status,
+          commission: conv.conversion.commission_bdt,
+        },
+      });
+      DB.createNotification({
+        target_role: "ADMIN",
+        type: "AFFILIATE_COMMISSION",
+        message:
+          conv.conversion.status === "BLOCKED"
+            ? `এফিলিয়েট কমিশন আটকে গেছে (${conv.conversion.code}) — ${conv.conversion.reason}`
+            : `এফিলিয়েট কমিশন অপেক্ষমাণ (${conv.conversion.code}) — ৳${conv.conversion.commission_bdt}। রিপোর্ট ডেলিভারি হলে অনুমোদনের তালিকায় আসবে।`,
+        doc_id: doc.id,
+      });
+    } else if (conv.created === false && conv.reason && conv.reason !== "NO_AFFILIATE") {
+      DB.addLog(adminEmail, "AFFILIATE_SKIPPED", `${doc.id}: ${conv.reason}`, "AFFILIATE");
+    }
+  } catch (e: any) {
+    console.error("এফিলিয়েট কমিশন লেখা ব্যর্থ:", e.message);
+  }
+
   return invoiceNo;
 }
 
@@ -1174,6 +1519,22 @@ app.post("/api/docs/:id/publish", requireAuth, requireAdmin, (req, res) => {
     sendMail(to, m.subject, m.html, m.text);
   }
   DB.addLog(req.user.email, "REPORT_PUBLISHED", `${doc.id} → ${rep.report_id}`, "REPORT_APPROVAL");
+
+  /* ---------- এফিলিয়েট: রিপোর্ট ডেলিভারি হলো → কমিশন "অনুমোদনের অপেক্ষায়" ---------- */
+  try {
+    const conv = AFF.markDelivered(doc.id);
+    if (conv && conv.status === "PENDING") {
+      DB.createNotification({
+        target_role: "ADMIN",
+        type: "AFFILIATE_COMMISSION",
+        message: `এফিলিয়েট কমিশন অনুমোদনের অপেক্ষায় (${conv.code}) — ৳${conv.commission_bdt}। অ্যাডমিন প্যানেল → এফিলিয়েট অংশে যাচাই করে অনুমোদন দিন।`,
+        doc_id: doc.id,
+      });
+    }
+  } catch (e: any) {
+    console.error("এফিলিয়েট ডেলিভারি চিহ্নিত করা ব্যর্থ:", e.message);
+  }
+
   res.json({ report: shapeReport(rep), mailSent: mailConfigured() });
 });
 
@@ -1448,8 +1809,9 @@ app.get("/api/ai/selftest", requireAuth, requireAdmin, async (req, res) => {
 /* ============================ লাইসেন্স যাচাই (পাবলিক) ============================ */
 export function lookupAgency(q: string) {
   const raw = String(q).trim();
-  const rlMatch = /(\d{1,5})/.exec(raw.replace(/^RL/i, ""));
-  if (/^rl\s*\d/i.test(raw) && rlMatch) {
+  // যেভাবেই লেখা হোক ("RL1857", "RL-1857", "rl 1857", "1857") — মিলিয়ে দেখি
+  const rlMatch = /(\d{1,5})/.exec(raw.replace(/[^0-9A-Za-z]/g, "").replace(/^RL/i, ""));
+  if (rlMatch && (/^rl/i.test(raw.replace(/[^0-9A-Za-z]/g, "")) || /^\d{1,5}$/.test(raw.replace(/[^0-9]/g, "")))) {
     const key = `RL${String(parseInt(rlMatch[1], 10)).padStart(4, "0")}`;
     const row = DB.lookupLicenceByRl(key);
     if (row)
@@ -1949,6 +2311,143 @@ app.get("/api/admin/backup/db", requireAuth, requireAdmin, (req, res) => {
   fs.createReadStream(dbPath).pipe(res);
 });
 
+/* ============================ এফিলিয়েট প্রোগ্রাম (API) ============================ */
+/* অংশগ্রহণকারীর নিজের পাতা — শুধু সংখ্যা; গ্রাহকের কোনো ব্যক্তিগত তথ্য এখানে আসে না */
+app.post("/api/affiliate/apply", (req, res) => {
+  const ip = req.ip || "x";
+  if (!rateLimit(`affapply:${ip}`, 5, 60 * 60 * 1000))
+    return res.status(429).json({ error: "এক ঘণ্টায় বেশি আবেদন এসেছে — একটু পরে চেষ্টা করুন।" });
+  const r = AFF.applyAffiliate({ ...(req.body || {}), signupCookie: visitorId(req, res) });
+  if (!r.ok) return res.status(400).json({ error: r.error });
+  DB.logEvent("affiliate_apply", { ipHash: visitorHash(req), meta: { code: r.affiliate.code } });
+  res.json({
+    ok: true,
+    status: r.affiliate.status,
+    code: r.affiliate.code,
+    message:
+      "আবেদন জমা হয়েছে। আমরা যাচাই করে অনুমোদন দেব — অনুমোদনের পরেই আপনার লিংক কাজ শুরু করবে এবং এখানেই ক্লিক/অর্ডার/আয় দেখতে পাবেন।",
+  });
+});
+
+app.get("/api/affiliate/me", requireAuth, (req, res) => {
+  const aff = AFF.getAffiliateForUser(req.user);
+  if (!aff) return res.json({ affiliate: null, canApply: true });
+  res.json({
+    ...AFF.affiliateDashboard(aff),
+    canApply: false,
+    // গ্রাহকের তথ্য নয় — শুধু এফিলিয়েটের নিজের হিসাব
+    notice:
+      aff.status === "PENDING"
+        ? "আবেদন যাচাইয়ের অপেক্ষায় আছে — অনুমোদনের পর লিংকটি কাজ করবে।"
+        : aff.status === "SUSPENDED"
+        ? "আপনার অ্যাকাউন্ট সাময়িকভাবে বন্ধ আছে — যোগাযোগ করুন।"
+        : aff.status === "REJECTED"
+        ? "আবেদনটি অনুমোদিত হয়নি।"
+        : "",
+  });
+});
+
+app.post("/api/affiliate/request-payout", requireAuth, (req, res) => {
+  const aff = AFF.getAffiliateForUser(req.user);
+  if (!aff) return res.status(404).json({ error: "আপনার এফিলিয়েট রেকর্ড পাওয়া যায়নি।" });
+  if (aff.status !== "APPROVED") return res.status(403).json({ error: "আপনার এফিলিয়েট কোড এখনো সক্রিয় নয়।" });
+  const ip = req.ip || "x";
+  if (!rateLimit(`affpayout:${aff.id}:${ip}`, 5, 24 * 60 * 60 * 1000))
+    return res.status(429).json({ error: "দিনে ৫ বারের বেশি অনুরোধ করা যায় না।" });
+  const r = AFF.requestPayout(aff.id, req.body || {});
+  if (!r.ok) return res.status(400).json({ error: r.error });
+  DB.addLog(req.user.email, "AFFILIATE_PAYOUT_REQUESTED", `${aff.code}: ৳${r.payout.amount_bdt}`, "AFFILIATE");
+  res.json({
+    ok: true,
+    payout: { id: r.payout.id, amount: r.payout.amount_bdt, status: r.payout.status },
+    message: "অনুরোধ জমা হয়েছে — মালিক যাচাই করে বিকাশ/নগদে পাঠাবেন।",
+  });
+});
+
+/* ---------- অ্যাডমিন: তালিকা, অনুমোদন, কমিশন, পরিশোধ ---------- */
+app.get("/api/admin/affiliates", requireAuth, requireAdmin, (_req, res) => {
+  res.json(AFF.adminOverview());
+});
+
+app.post("/api/admin/affiliates/:id/status", requireAuth, requireAdmin, (req, res) => {
+  const status = String(req.body?.status || "").toUpperCase();
+  if (!["PENDING", "APPROVED", "SUSPENDED", "REJECTED"].includes(status))
+    return res.status(400).json({ error: "status হবে PENDING / APPROVED / SUSPENDED / REJECTED" });
+  const aff = AFF.getAffiliateById(String(req.params.id));
+  if (!aff) return res.status(404).json({ error: "এফিলিয়েট পাওয়া যায়নি।" });
+  const updated = AFF.setAffiliateStatus(aff.id, status as any, req.user.email);
+  DB.addLog(req.user.email, "AFFILIATE_STATUS", `${aff.code}: ${aff.status} → ${status}`, "AFFILIATE");
+  res.json({ ok: true, affiliate: { id: updated.id, code: updated.code, status: updated.status } });
+});
+
+app.post("/api/admin/affiliates/:id/code", requireAuth, requireAdmin, (req, res) => {
+  const aff = AFF.getAffiliateById(String(req.params.id));
+  if (!aff) return res.status(404).json({ error: "এফিলিয়েট পাওয়া যায়নি।" });
+  const r = AFF.setAffiliateCode(aff.id, String(req.body?.code || ""));
+  if (!r.ok) return res.status(400).json({ error: r.error });
+  DB.addLog(req.user.email, "AFFILIATE_CODE", `${aff.code} → ${req.body?.code}`, "AFFILIATE");
+  res.json({ ok: true, code: AFF.normaliseCode(req.body?.code) });
+});
+
+/* কমিশনের হার — কেবল মালিকের সিদ্ধান্ত। কোডে কোনো ডিফল্ট হার নেই। */
+app.post("/api/admin/affiliates/rates", requireAuth, requireAdmin, (req, res) => {
+  const b = req.body || {};
+  if (b.minPayout !== undefined) {
+    const n = Number(b.minPayout);
+    if (!Number.isFinite(n) || n < 0) return res.status(400).json({ error: "minPayout সংখ্যা হবে।" });
+    DB.setSetting(AFF.MIN_PAYOUT_KEY, String(Math.round(n)));
+  }
+  const hasRate = b.percent !== undefined || b.fixed !== undefined;
+  if (!hasRate && b.minPayout === undefined)
+    return res.status(400).json({ error: "percent / fixed / minPayout — অন্তত একটি দিন।" });
+  if (hasRate) {
+    const r = AFF.setRates({ percent: b.percent || {}, fixed: b.fixed || {} });
+    if (!r.ok) return res.status(400).json({ error: r.error });
+  }
+  DB.addLog(
+    req.user.email,
+    "AFFILIATE_RATES_SET",
+    JSON.stringify({ percent: b.percent || {}, fixed: b.fixed || {}, minPayout: b.minPayout ?? null }),
+    "AFFILIATE"
+  );
+  res.json({ ok: true, rates: AFF.getRates(), ratesConfigured: AFF.ratesConfigured(), minPayout: AFF.minPayout() });
+});
+
+/* হার বসানোর পরে শূন্য-কমিশন সারিগুলোতে হার প্রয়োগ (পুরোনো সারি বদলায় না) */
+app.post("/api/admin/affiliates/recompute", requireAuth, requireAdmin, (req, res) => {
+  if (!AFF.ratesConfigured())
+    return res.status(400).json({ error: "আগে কমিশনের হার বসান, তারপর হিসাব চালান।" });
+  const n = AFF.recomputeUnpriced(req.user.email);
+  if (n) DB.addLog(req.user.email, "AFFILIATE_RECOMPUTE", `${n}টি কমিশনে হার প্রয়োগ`, "AFFILIATE");
+  res.json({ ok: true, updated: n });
+});
+
+app.post("/api/admin/affiliates/conversions/:id/approve", requireAuth, requireAdmin, (req, res) => {
+  const r = AFF.approveConversion(String(req.params.id), req.user.email);
+  if (!r.ok) return res.status(400).json({ error: r.error });
+  DB.addLog(req.user.email, "AFFILIATE_COMMISSION_APPROVED", `${r.conversion.doc_id}: ৳${r.conversion.commission_bdt}`, "AFFILIATE");
+  res.json({ ok: true, conversion: { id: r.conversion.id, status: r.conversion.status, commission: r.conversion.commission_bdt } });
+});
+
+app.post("/api/admin/affiliates/conversions/:id/reject", requireAuth, requireAdmin, (req, res) => {
+  const c = AFF.rejectConversion(String(req.params.id), req.user.email, String(req.body?.reason || ""));
+  DB.addLog(req.user.email, "AFFILIATE_COMMISSION_REJECTED", `${c.doc_id}: ${req.body?.reason || "কারণ নেই"}`, "AFFILIATE");
+  res.json({ ok: true, conversion: { id: c.id, status: c.status } });
+});
+
+app.post("/api/admin/affiliates/payouts/:id/paid", requireAuth, requireAdmin, (req, res) => {
+  const r = AFF.markPayoutPaid(String(req.params.id), req.user.email, req.body || {});
+  if (!r.ok) return res.status(400).json({ error: r.error });
+  DB.addLog(req.user.email, "AFFILIATE_PAYOUT_PAID", `${r.payout.id}: ৳${r.payout.amount_bdt}`, "AFFILIATE");
+  res.json({ ok: true, payout: { id: r.payout.id, status: r.payout.status, amount: r.payout.amount_bdt } });
+});
+
+app.post("/api/admin/affiliates/payouts/:id/reject", requireAuth, requireAdmin, (req, res) => {
+  const p = AFF.rejectPayout(String(req.params.id), req.user.email, String(req.body?.reason || ""));
+  DB.addLog(req.user.email, "AFFILIATE_PAYOUT_REJECTED", `${p.id}: ${req.body?.reason || "কারণ নেই"}`, "AFFILIATE");
+  res.json({ ok: true, payout: { id: p.id, status: p.status } });
+});
+
 /* ============================ হেলথ ============================ */
 app.get("/api/health", (req, res) => {
   res.json({
@@ -2100,6 +2599,22 @@ async function start() {
 
   if (PROD) {
     const dist = path.join(process.cwd(), "dist");
+
+    /* ---------- পেইড ট্রাফিক: SEO লেখার বদলে সরাসরি চেক-ফর্ম যেখানে আছে সেখানে ----------
+       বিজ্ঞাপন থেকে আসা মানুষ /visa-document-check (লেখার পাতা) এ নামে, তারপর আবার
+       হোমপেজ লোড করতে হয় (২ MB JS) — দুই লোডে মানুষ হারায়। fbclid/utm দেখে সরাসরি
+       হোমপেজে (ফর্ম উপরে আছে) পাঠাই। SEO ভিজিটরদের জন্য পাতা আগের মতোই থাকে। */
+    app.get("/visa-document-check", (req, res, next) => {
+      const q: any = req.query || {};
+      const isPaid =
+        !!q.fbclid ||
+        String(q.utm_medium || "").toLowerCase() === "paid" ||
+        ["ig", "fb", "facebook", "instagram"].includes(String(q.utm_source || "").toLowerCase());
+      if (!isPaid) return next();
+      const qs = new URLSearchParams(q as any).toString();
+      return res.redirect(302, `/${qs ? "?" + qs : ""}#check-engine`);
+    });
+
     app.use(express.static(dist, { index: false }));   // হোমপেজও যেন ক্যাচ-অল হ্যান্ডলারে যায় (title/description বসানোর জন্য)
 
     /* ---------- সার্চ ইঞ্জিনের জন্য প্রতিটি পেজের নিজের নাম ও বর্ণনা ---------- */
@@ -2120,6 +2635,31 @@ async function start() {
       "/government-licence-directory": {
         t: "সরকারি অনুমোদিত রিক্রুটিং এজেন্সির তালিকা (আরএল নাম্বারসহ) | VisaChecker BD",
         d: "২৮৬০টি এজেন্সির সরকারি আরএল রেকর্ড — নাম বা লাইসেন্স নাম্বার দিয়ে খুঁজুন, সক্রিয় কি নিষ্ক্রিয় দেখুন। জনস্বার্থে প্রকাশ্য ও ফ্রি।",
+      },
+      // কনটেন্ট: DOCS/visa-services/CONTENT/VisaChecker-BD-SEO-Notary-Fee-20261018-publish.md §১
+      "/notary-fee": {
+        t: "নোটারি ফি কত লাগে? নোটারি করার আগে যা জানা দরকার",
+        d: "নোটারি ফি কত লাগে? দাম কীভাবে ঠিক হয়, কোন কাগজে নোটারি লাগে, ভুয়া নোটারি কীভাবে চেনবেন — সহজ বাংলায় জানুন। জেনে নিন আগে।",
+      },
+      // কনটেন্ট: DOCS/visa-services/CONTENT/VisaChecker-BD-SEO-AgencyVerify-20261018.md §১
+      "/agency-verify": {
+        t: "রিক্রুটিং এজেন্সি আসল না ভুয়া? BMET লাইসেন্স যাচাইয়ের নিয়ম",
+        d: "এজেন্সির RL নম্বর দিয়ে BMET-র সরকারি তালিকায় নিজে যাচাই করুন — ধাপে ধাপে। এজেন্সি ভুয়া হলে অভিযোগ কোথায়, আর ভিসার কাগজে প্রতারণার ৫টি চিহ্ন।",
+      },
+      // কনটেন্ট: DOCS/visa-services/CONTENT/VisaChecker-BD-SEO-Visa-Fraud-Dalaler-China-20261019-publish.md §১
+      "/dalal-chenar-upay": {
+        t: "দালাল চেনার উপায়: টাকা দেওয়ার আগে যে কাগজ যাচাই করবেন",
+        d: "দালাল চেনার উপায় — লাইসেন্স নম্বর, চুক্তি আর রসিদ দিয়ে টাকা দেওয়ার আগেই যাচাই করুন। নকল ভিসার ৭টি চিহ্ন, আইনের ধারা ও অভিযোগের পথ।",
+      },
+      // কনটেন্ট: DOCS/visa-services/CONTENT/VisaChecker-BD-SEO-Visa-Reject-Ki-Korben-20261020-publish.md (frontmatter: seo_title / meta_description)
+      "/visa-reject-hole-ki-korben": {
+        t: "ভিসা রিজেক্ট হলে কী করবেন — কারণ ও পরের ধাপ",
+        d: "ভিসা রিজেক্ট বা রিফিউজ হলে কী করবেন — কারণ বুঝে আপিল না রি-অ্যাপ্লাই, কোন দেশে কী নিয়ম, আর প্রথম ৭২ ঘণ্টায় কী করবেন, ধাপে ধাপে।",
+      },
+      // কনটেন্ট: DOCS/visa-services/CONTENT/VisaChecker-BD-SEO-eApostille-HowTo-20261018-publish.md §১
+      "/e-apostille-kivabe-korben": {
+        t: "e-অ্যাপোস্টাইল কীভাবে করবেন? ধাপে ধাপে সহজ গাইড",
+        d: "e-অ্যাপোস্টাইল করার নিয়ম — কোন দপ্তরে, কোন ক্রমে সত্যায়ন লাগে, myGov-এ আবেদন, কোন ১২টি দেশে বাড়তি সত্যায়ন দরকার। চেকলিস্ট ও ভুল।",
       },
       "/packages": {
         t: "ভিসা নথিপত্র যাচাইয়ের প্যাকেজ ও মূল্য (৳৫০০ / ৳১৫০০ / ৳৩০০০) | VisaChecker BD",
@@ -2180,6 +2720,8 @@ async function start() {
       const canonical = BASE + (key === "/" ? "/" : key);
       fs.readFile(path.join(dist, "index.html"), "utf8", (err, html) => {
         if (err) return res.sendFile(path.join(dist, "index.html"));
+        // নতুন SEO পেজের FAQPage স্কিমা (কনটেন্ট ফাইলের §৪ — পেজে দেখানো FAQ-এর হুবহু স্কিমা ভার্সন)
+        const pageFaq = PAGE_FAQ_JSONLD[key];
         const head = [
           `<meta name="description" content="${esc(meta.d)}">`,
           `<link rel="canonical" href="${canonical}">`,
@@ -2190,10 +2732,11 @@ async function start() {
           `<meta property="og:locale" content="bn_BD">`,
           `<meta name="twitter:card" content="summary_large_image">`,
           `<script type="application/ld+json">${JSON.stringify(JSONLD)}</script>`,
+          ...(pageFaq ? [`<script type="application/ld+json">${JSON.stringify(pageFaq).replace(/</g, "\\u003c")}</script>`] : []),
         ].join("\n    ");
         const out = html
           .replace(/<title>[\s\S]*?<\/title>/, `<title>${esc(meta.t)}</title>`)
-          .replace("</head>", `    ${head}\n</head>`);
+          .replace("</head>", () => `    ${head}\n</head>`);
         res.type("html").send(out);
       });
     });
