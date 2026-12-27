@@ -2,17 +2,22 @@
 import React, { useState, useEffect } from 'react';
 import { UserRole, UserStatus, User, AuditStatus, PaymentStatus, VisaDoc, AuditReport, Notification, AdminActionLog } from './types';
 import LandingPage from './components/LandingPage';
-import UserDashboard from './components/UserDashboard';
-import AdminDashboard from './components/AdminDashboard';
-import ChatWidget from './components/ChatWidget';
+const UserDashboard = React.lazy(() => import('./components/UserDashboard'));
+const AdminDashboard = React.lazy(() => import('./components/AdminDashboard'));
+const ChatWidget = React.lazy(() => import('./components/ChatWidget'));
 import LegalContent from './components/LegalContent';
 import LicenceCheck from './components/LicenceCheck';
-import { SeoPage, SeoFooter, SEO_PAGES, SeoRoute } from './components/SeoPages';
+import type { SeoRoute } from './components/seoRoutes';
+import { SEO_PAGES } from './components/seoRoutes';
+const SeoPage = React.lazy(() => import('./components/SeoPages').then(m => ({ default: m.SeoPage })));
+const SeoFooter = React.lazy(() => import('./components/SeoPages').then(m => ({ default: m.SeoFooter })));
 import { CountryGuide, CountriesIndex, isCountrySlug } from './components/CountryGuides';
 import GuestReport from './components/GuestReport';
+import AffiliatePortal from './components/AffiliatePortal';
+import AffiliateTerms from './components/AffiliateTerms';
 import { BENGALI_STRINGS } from './constants';
 import api from './services/api';
-import { ShieldCheck, LogOut, LayoutDashboard, User as UserIcon, Lock, Mail, Key, Loader2, ChevronLeft, Settings, X, MessageCircle, Phone, Home } from 'lucide-react';
+import { ShieldCheck, LogOut, LayoutDashboard, User as UserIcon, Lock, Mail, Key, Loader2, ChevronLeft, Settings, X, MessageCircle, Phone, Home, Share2 } from 'lucide-react';
 
 interface AuthUser {
   id: string;
@@ -20,7 +25,7 @@ interface AuthUser {
   role: UserRole;
 }
 
-type Page = 'LANDING' | 'USER_DASHBOARD' | 'ADMIN_DASHBOARD' | 'LICENCE' | 'TERMS' | 'PRIVACY' | 'CONTACT' | 'GUEST_REPORT';
+type Page = 'LANDING' | 'USER_DASHBOARD' | 'ADMIN_DASHBOARD' | 'LICENCE' | 'TERMS' | 'PRIVACY' | 'CONTACT' | 'GUEST_REPORT' | 'AFFILIATE' | 'AFFILIATE_TERMS';
 
 const App: React.FC = () => {
   const [currentPage, setCurrentPage] = useState<Page>('LANDING');
@@ -352,8 +357,10 @@ const App: React.FC = () => {
     PRIVACY: 'privacy',
     CONTACT: 'contact',
     GUEST_REPORT: '',
+    AFFILIATE: 'affiliate',
+    AFFILIATE_TERMS: 'affiliate-terms',
   };
-  const NAV_PAGES: Page[] = ['LANDING', 'USER_DASHBOARD', 'ADMIN_DASHBOARD', 'LICENCE', 'TERMS', 'PRIVACY', 'CONTACT'];
+  const NAV_PAGES: Page[] = ['LANDING', 'USER_DASHBOARD', 'ADMIN_DASHBOARD', 'LICENCE', 'TERMS', 'PRIVACY', 'CONTACT', 'AFFILIATE', 'AFFILIATE_TERMS'];
   const slugToPage = (slug: string): Page =>
     (NAV_PAGES.find((p) => PAGE_SLUG[p] === slug) || 'LANDING') as Page;
   // ঠিকানা-বারের হ্যাশ পড়া: #/r/<token> = গেস্ট রিপোর্ট; বাকিগুলো সাধারণ পাতা
@@ -368,6 +375,11 @@ const App: React.FC = () => {
   useEffect(() => {
     if (!bootDone) return;                      // বুট শেষ হওয়ার আগে হ্যাশ লেখা নয় — নইলে ডিপ লিংক মুছে যেত
     if (seoPath) return;                        // SEO পেজে ঠিকানা আসল URL-ই থাকে
+    {
+      const cur = window.location.hash || "";
+      const isAnchor = cur && !cur.startsWith("#/") && !Object.values(PAGE_SLUG).includes(cur.slice(1));
+      if (isAnchor) return;                     // #check-engine-এর মতো অ্যাংকর মুছে ফেলা যাবে না
+    }
     const target = currentPage === 'GUEST_REPORT'
       ? ('#/r/' + guestToken)
       : '#' + (PAGE_SLUG[currentPage] || '');
@@ -410,7 +422,7 @@ const App: React.FC = () => {
   useEffect(() => {
     api.publicInfo().then(setPublicInfo).catch(() => {});
   }, []);
-  const waNumber = String(publicInfo?.contact?.whatsapp || '').replace(/[^0-9]/g, '');
+  const waNumber = String(publicInfo?.contact?.whatsapp || '').replace(/[^0-9]/g, '').replace(/^0+/, '').replace(/^(?!880)/, '880');
   const telNumber = String(publicInfo?.contact?.phone || '').replace(/[^0-9+]/g, '');
 
 
@@ -462,6 +474,13 @@ const App: React.FC = () => {
           >
             <ShieldCheck className="w-5 h-5" />
             <span className="hidden sm:inline">এজেন্সি যাচাই <span className="text-[10px] text-emerald-400 font-black">ফ্রি</span></span>
+          </button>
+          <button
+            onClick={() => setCurrentPage('AFFILIATE')}
+            className={`flex items-center gap-2 transition-colors ${currentPage === 'AFFILIATE' || currentPage === 'AFFILIATE_TERMS' ? 'text-amber-500' : 'hover:text-amber-400'}`}
+          >
+            <Share2 className="w-5 h-5" />
+            <span className="hidden md:inline">এফিলিয়েট</span>
           </button>
           {user && (
             <>
@@ -536,7 +555,9 @@ const App: React.FC = () => {
           ) : seoPath === '/countries' ? (
             <CountriesIndex go={goPath} />
           ) : (
-            <SeoPage route={seoPath} info={publicInfo || {}} go={goPath} />
+            <React.Suspense fallback={<div className="min-h-[60vh]" />}>
+              <SeoPage route={seoPath} info={publicInfo || {}} go={goPath} />
+            </React.Suspense>
           )
         ) : (
         <>
@@ -557,7 +578,9 @@ const App: React.FC = () => {
         )}
         {currentPage === 'LANDING' && !seoPath && (
           <div className="max-w-6xl mx-auto px-5 md:px-8 pb-10">
-            <SeoFooter go={goPath} />
+            <React.Suspense fallback={<div className="h-24" />}>
+              <SeoFooter go={goPath} />
+            </React.Suspense>
           </div>
         )}
 
@@ -572,9 +595,49 @@ const App: React.FC = () => {
             onGoHome={() => { setGuestToken(''); setCurrentPage('LANDING'); }}
           />
         )}
+
+        {/* এফিলিয়েট প্রোগ্রাম — অংশগ্রহণকারীর নিজের পাতা (আবেদন → অনুমোদন → লিংক/ক্লিক/আয়) */}
+        {currentPage === 'AFFILIATE' && (
+          <div className="max-w-6xl mx-auto px-4 md:px-8 py-10">
+            <AffiliatePortal
+              userEmail={user?.email || ''}
+              triggerToast={triggerToast}
+              onNeedLogin={() => {
+                setAuthMode(user ? 'LOGIN' : 'SIGNUP');
+                setIsAuthModalOpen(true);
+              }}
+            />
+            <div className="max-w-5xl mx-auto mt-6 text-center">
+              <button
+                onClick={() => setCurrentPage('AFFILIATE_TERMS')}
+                className="text-xs font-bold text-slate-300 hover:text-amber-400 underline underline-offset-4"
+              >
+                এফিলিয়েট প্রোগ্রামের শর্তাবলি পড়ুন
+              </button>
+            </div>
+          </div>
+        )}
+
+        {currentPage === 'AFFILIATE_TERMS' && (
+          <div className="bg-white/95 backdrop-blur-md min-h-[60vh] rounded-[3rem] mt-12 mb-20 max-w-5xl mx-auto shadow-2xl">
+            <div className="px-4 py-12 md:p-16">
+              <div className="flex flex-wrap items-center gap-3 mb-8">
+                <button
+                  onClick={() => setCurrentPage('AFFILIATE')}
+                  className="flex items-center gap-2 text-slate-800 hover:text-slate-950 font-bold transition-colors"
+                >
+                  <ChevronLeft className="w-5 h-5" /> এফিলিয়েট পাতায় ফিরুন
+                </button>
+              </div>
+              <div className="text-slate-900">
+                <AffiliateTerms />
+              </div>
+            </div>
+          </div>
+        )}
         
         {currentPage === 'USER_DASHBOARD' && user && (
-          <UserDashboard 
+          <React.Suspense fallback={<div className="min-h-[60vh]" />}><UserDashboard 
             submissions={submissions.filter(s => s.userId === user.id)} 
             reports={reports}
             setReports={setReports}
@@ -586,11 +649,11 @@ const App: React.FC = () => {
             paymentInstructions={(settings as any).paymentInstructions}
             triggerToast={triggerToast}
             currentUserEmail={user.email}
-          />
+          /></React.Suspense>
         )}
         
         {currentPage === 'ADMIN_DASHBOARD' && user?.role === UserRole.ADMIN && (
-          <AdminDashboard 
+          <React.Suspense fallback={<div className="min-h-[60vh]" />}><AdminDashboard 
             submissions={submissions}
             onUpdateDoc={handleUpdateStatus}
             reports={reports}
@@ -611,11 +674,11 @@ const App: React.FC = () => {
             onSendInvoiceEmail={handleSendInvoiceEmail}
             onVerifyPayment={handleVerifyPayment}
             onChangePassword={handleChangePassword}
-          />
+          /></React.Suspense>
         )}
 
         {user && user.role === UserRole.USER && (
-          <ChatWidget currentUser={{ id: user.id, email: user.email, role: user.role }} />
+          <React.Suspense fallback={<></>}><ChatWidget currentUser={{ id: user.id, email: user.email, role: user.role }} /></React.Suspense>
         )}
 
         {currentPage === 'LICENCE' && (
@@ -666,7 +729,10 @@ const App: React.FC = () => {
                  </button>
                </div>
                <div className="text-slate-900">
-                  <LegalContent type={currentPage as 'TERMS' | 'PRIVACY' | 'CONTACT'} />
+                  <LegalContent
+                    type={currentPage as 'TERMS' | 'PRIVACY' | 'CONTACT'}
+                    companyAddress={(settings as any).companyAddress}
+                  />
                </div>
             </div>
           </div>
@@ -843,6 +909,7 @@ const App: React.FC = () => {
               <li><button onClick={() => goSection('how')} className="hover:text-amber-500 transition-colors uppercase tracking-tight">কীভাবে কাজ করে</button></li>
               <li><button onClick={() => goSection('faq')} className="hover:text-amber-500 transition-colors uppercase tracking-tight">সাধারণ প্রশ্ন</button></li>
               <li><button onClick={() => setCurrentPage('LICENCE')} className="hover:text-amber-500 transition-colors uppercase tracking-tight">এজেন্সি যাচাই (ফ্রি)</button></li>
+              <li><button onClick={() => setCurrentPage('AFFILIATE')} className="hover:text-amber-500 transition-colors uppercase tracking-tight">এফিলিয়েট প্রোগ্রাম</button></li>
               <li><button onClick={() => navigateToLegal('TERMS')} className="hover:text-amber-500 transition-colors uppercase tracking-tight">শর্তাবলী</button></li>
               <li><button onClick={() => navigateToLegal('PRIVACY')} className="hover:text-amber-500 transition-colors uppercase tracking-tight">প্রাইভেসি পলিসি</button></li>
               <li><button onClick={() => navigateToLegal('CONTACT')} className="hover:text-amber-500 transition-colors uppercase tracking-tight">যোগাযোগ</button></li>
@@ -854,7 +921,7 @@ const App: React.FC = () => {
             {(publicInfo?.contact?.phone || publicInfo?.contact?.whatsapp) && (
               <div className="mt-4 space-y-2 text-sm font-bold">
                 {publicInfo?.contact?.whatsapp && (
-                  <a href={`https://wa.me/${String(publicInfo.contact.whatsapp).replace(/[^0-9]/g, '')}`} target="_blank" rel="noreferrer" className="flex items-center gap-2 justify-center md:justify-start hover:text-emerald-400 transition-colors">
+                  <a href={`https://wa.me/${waNumber}`} target="_blank" rel="noreferrer" className="flex items-center gap-2 justify-center md:justify-start hover:text-emerald-400 transition-colors">
                     <MessageCircle className="w-4 h-4" /> হোয়াটসঅ্যাপ: {publicInfo.contact.whatsapp}
                   </a>
                 )}

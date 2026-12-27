@@ -1,0 +1,11 @@
+[Unit]
+Description=Hourly VisaCheckerBD automation
+
+[Timer]
+OnCalendar=hourly
+Persistent=true
+RandomizedDelaySec=120
+Unit=vcb-automation.service
+
+[Install]
+WantedBy=timers.target

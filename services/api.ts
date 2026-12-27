@@ -4,6 +4,25 @@
  */
 export type ApiError = { error: string };
 
+/** পেমেন্টের ফলাফল গেস্টকে দেখানোর জন্য (server: DB.latestPaymentNotice) */
+export type PaymentNotice = {
+  type: "PAYMENT_CONFIRMED" | "PAYMENT_REJECTED";
+  message: string;
+  timestamp: number;
+};
+
+
+/* ── Meta Pixel ইভেন্ট (পিক্সেল 1605268214160947) ──
+   অ্যাডের অপ্টিমাইজেশনের জন্য ফানেলের প্রতিটি ধাপ পাঠানো হয়। fbq না থাকলে চুপচাপ বাদ যায়। */
+function fbTrack(event: string, params?: Record<string, any>) {
+  try {
+    const w: any = typeof window !== "undefined" ? window : null;
+    if (w && typeof w.fbq === "function") w.fbq("track", event, params || {});
+  } catch {
+    /* পিক্সেল ব্লকড হলে অ্যাপ চলবে */
+  }
+}
+
 const j = async <T = any>(res: Response): Promise<T> => {
   let body: any = null;
   try {
@@ -86,7 +105,12 @@ export const api = {
 
   /* ---- licence (পাবলিক) ---- */
   licenceCheck: (q: string) =>
-    fetch(`/api/licence/check?q=${encodeURIComponent(q)}`, { credentials: "same-origin" }).then(j),
+    fetch(`/api/licence/check?q=${encodeURIComponent(q)}`, { credentials: "same-origin" })
+      .then(j)
+      .then((r: any) => {
+        fbTrack("Search", { search_string: q, found: !!r?.found });
+        return r;
+      }),
   licenceStats: () => fetch("/api/licence/stats").then(j),
   licenceRefresh: () => post("/api/licence/refresh").then(j),
 
@@ -108,6 +132,7 @@ export const api = {
     visaType: string;
     agencyName?: string;
     phone: string;
+    packageType: string;
     imageBase64: string;
   }) =>
     post("/api/docs/guest", payload).then(
@@ -120,15 +145,22 @@ export const api = {
         paymentNumber?: string;
         paymentInstructions?: string;
       }>
-    ),
+    ).then((r: any) => {
+      fbTrack("Lead", { content_name: payload.packageType || "audit", value: 0, currency: "BDT" });
+      return r;
+    }),
   guestDocs: () =>
-    fetch("/api/guest/docs", { credentials: "same-origin" }).then(j<{ docs: any[]; token: string }>),
+    fetch("/api/guest/docs", { credentials: "same-origin" }).then(
+      j<{ docs: any[]; token: string }>
+    ),
   guestDoc: (token: string) =>
     fetch(`/api/guest/doc/${encodeURIComponent(token)}`).then(
       j<{
         doc: any;
         preliminary: any;
         fullUnlocked: boolean;
+        /** অনুমোদন/বাতিলের সর্বশেষ খবর — গেস্ট নিজেও জানতে পারে */
+        paymentNotice?: PaymentNotice | null;
         guestToken: string;
         paymentNumber?: string;
         paymentInstructions?: string;
@@ -141,7 +173,11 @@ export const api = {
   guestPay: (docId: string, transactionId: string) =>
     post(`/api/docs/guest/${encodeURIComponent(docId)}/pay`, { transactionId }).then(
       j<{ doc: any; message: string }>
-    ),
+    ).then((r: any) => {
+      const amt = Number(r?.doc?.amount || 0);
+      fbTrack("InitiateCheckout", { value: amt, currency: "BDT" });
+      return r;
+    }),
   payStepView: (docId?: string) => post("/api/guest/pay-step-view", { docId }).then(j),
 
   /* ---- chat ---- */
@@ -213,6 +249,41 @@ export const api = {
         last7: FunnelStage;
       }>
     ),
+
+  /* ---- এফিলিয়েট (অংশগ্রহণকারীর নিজের পাতা) ---- */
+  affiliateMe: () =>
+    fetch("/api/affiliate/me", { credentials: "same-origin" }).then(j<any>),
+  affiliateApply: (data: {
+    name: string;
+    phone: string;
+    email?: string;
+    channel: string;
+    note?: string;
+  }) => post("/api/affiliate/apply", data).then(j<any>),
+  affiliateRequestPayout: (data: { method: string; accountNo: string }) =>
+    post("/api/affiliate/request-payout", data).then(j<any>),
+
+  /* ---- অ্যাডমিন: এফিলিয়েট ---- */
+  adminAffiliates: () =>
+    fetch("/api/admin/affiliates", { credentials: "same-origin" }).then(j<any>),
+  adminAffiliateStatus: (id: string, status: string) =>
+    post(`/api/admin/affiliates/${encodeURIComponent(id)}/status`, { status }).then(j<any>),
+  adminAffiliateCode: (id: string, code: string) =>
+    post(`/api/admin/affiliates/${encodeURIComponent(id)}/code`, { code }).then(j<any>),
+  adminAffiliateRates: (data: {
+    percent?: Record<string, number>;
+    fixed?: Record<string, number>;
+    minPayout?: number;
+  }) => post("/api/admin/affiliates/rates", data).then(j<any>),
+  adminAffiliateRecompute: () => post("/api/admin/affiliates/recompute", {}).then(j<any>),
+  adminAffiliateApprove: (conversionId: string) =>
+    post(`/api/admin/affiliates/conversions/${encodeURIComponent(conversionId)}/approve`, {}).then(j<any>),
+  adminAffiliateReject: (conversionId: string, reason: string) =>
+    post(`/api/admin/affiliates/conversions/${encodeURIComponent(conversionId)}/reject`, { reason }).then(j<any>),
+  adminAffiliatePayoutPaid: (payoutId: string, data: { trxId?: string; note?: string }) =>
+    post(`/api/admin/affiliates/payouts/${encodeURIComponent(payoutId)}/paid`, data).then(j<any>),
+  adminAffiliatePayoutReject: (payoutId: string, reason: string) =>
+    post(`/api/admin/affiliates/payouts/${encodeURIComponent(payoutId)}/reject`, { reason }).then(j<any>),
 };
 
 export interface FunnelStage {

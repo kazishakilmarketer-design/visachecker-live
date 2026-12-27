@@ -3,6 +3,7 @@ import React, { useState, useRef, useEffect } from 'react';
 import { VisaDoc, AuditStatus, PaymentStatus, PackageType, AuditReport, AuthenticityLevel } from '../types';
 import { BENGALI_STRINGS, COUNTRIES, VISA_TYPES, CountryData } from '../constants';
 import InvoiceModal from './InvoiceModal';
+import StatusTracker from './StatusTracker';
 import PackageSelector from './PackageSelector';
 import { 
   Plus, Upload, CreditCard, Clock, CheckCircle, FileX, ExternalLink, 
@@ -348,7 +349,8 @@ const UserDashboard: React.FC<UserDashboardProps> = ({ submissions, reports, set
           </div>
         ) : (
           submissions.map((doc) => (
-            <div key={doc.id} className="bg-white border border-slate-100 rounded-[2rem] p-6 shadow-sm hover:shadow-lg transition-all duration-300 flex flex-col lg:flex-row items-center gap-8 group text-slate-900">
+            <div key={doc.id} className="bg-white border border-slate-100 rounded-[2rem] p-6 shadow-sm hover:shadow-lg transition-all duration-300 flex flex-col gap-5 group text-slate-900">
+              <div className="flex flex-col lg:flex-row items-center gap-8 w-full">
               <div className="bg-slate-50 p-1.5 rounded-2xl border border-slate-100 overflow-hidden w-full lg:w-24 h-48 lg:h-24 shrink-0 shadow-inner group-hover:scale-105 transition-transform duration-500 text-slate-900">
                 {doc.fileUrl ? (
                   <img src={doc.fileUrl} className="w-full h-full object-cover rounded-xl" alt="Doc" />
@@ -428,6 +430,16 @@ const UserDashboard: React.FC<UserDashboardProps> = ({ submissions, reports, set
                   </button>
                 )}
               </div>
+              </div>
+              {/* P1 — ভিজ্যুয়াল স্ট্যাটাস ট্র্যাকার: জমা → ফ্রি স্ক্যান → পেমেন্ট → অডিট → রিপোর্ট */}
+              <StatusTracker
+                status={doc.status}
+                paymentStatus={doc.paymentStatus}
+                hasPreliminary={doc.paymentStatus !== PaymentStatus.UNPAID}
+                hasReport={doc.status === AuditStatus.COMPLETED && doc.paymentStatus === PaymentStatus.PAID}
+                theme="light"
+                compact
+              />
             </div>
           ))
         )}
@@ -878,8 +890,8 @@ const UserDashboard: React.FC<UserDashboardProps> = ({ submissions, reports, set
                         <div className="flex items-center gap-4">
                           <div className="w-12 h-12 bg-[#D12053] rounded-xl flex items-center justify-center text-[10px] text-white font-black uppercase italic">bKash</div>
                           <div>
-                            <span className="font-black text-sm text-slate-900 block">বিকাশ (পার্সোনাল)</span>
-                            <span className="text-[10px] font-bold text-slate-500">সেন্ড মানি অথবা পেমেন্ট</span>
+                            <span className="font-black text-sm text-slate-900 block">বিকাশ মার্চেন্ট পেমেন্ট</span>
+                            <span className="text-[10px] font-bold text-slate-500">মার্চেন্ট পেমেন্ট</span>
                           </div>
                         </div>
                         <button

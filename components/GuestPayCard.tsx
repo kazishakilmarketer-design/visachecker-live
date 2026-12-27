@@ -7,7 +7,7 @@ import api from '../services/api';
 
 /**
  * GuestPayCard — সাইন-আপ ছাড়াই পেমেন্টের ধাপ।
- * মালিকের নিয়ম: কাস্টমার কাগজ জমা দিলেই সাথে সাথে বিকাশ/নগদ নম্বর, টাকার পরিমাণ
+ * মালিকের নিয়ম: কাস্টমার কাগজ জমা দিলেই সাথে সাথে বিকাশ মার্চেন্ট নম্বর, টাকার পরিমাণ
  * ও TrxID ইনপুট দেখানো হয় — অ্যাকাউন্ট খোলা এখন পেমেন্টের পরে ও ঐচ্ছিক।
  * এই কার্ড দেখা গেলেই সার্ভারে `pay_step_view` ইভেন্ট লেখা হয় (ফানেল হিসাব)।
  */
@@ -17,6 +17,8 @@ interface Props {
   amount?: number;
   paymentStatus?: string;
   paymentNumber?: string;
+  /** নগদ (পার্সোনাল) — দ্বিতীয় পেমেন্ট পদ্ধতি */
+  nagadNumber?: string;
   paymentInstructions?: string;
   /** ঐচ্ছিক অ্যাকাউন্ট — দিলে পেমেন্টের নিচে নরম অনুরোধ দেখানো হয় */
   onNeedAccount?: () => void;
@@ -34,6 +36,7 @@ const GuestPayCard: React.FC<Props> = ({
   amount,
   paymentStatus,
   paymentNumber,
+  nagadNumber,
   paymentInstructions,
   onNeedAccount,
   onPaid,
@@ -45,26 +48,44 @@ const GuestPayCard: React.FC<Props> = ({
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState('');
   const [done, setDone] = useState('');
-  const [copied, setCopied] = useState(false);
+  const [copied, setCopied] = useState('');
   const loggedRef = useRef('');
 
   const fee = Number(amount) > 0 ? Number(amount) : 500;
   const payNo = paymentNumber || '—';
+  const nagadNo = nagadNumber || '';
+
+  /* GuestReport পাতা রিফ্রেশ করলে কার্ডের অবস্থাও সাথে বদলাবে */
+  useEffect(() => {
+    setStatus(String(paymentStatus || 'UNPAID'));
+  }, [paymentStatus]);
 
   /* পেমেন্ট কার্ড দেখা গেল → ফানেলের ৩ নম্বর ধাপ (প্রতি ডকে একবার) */
   useEffect(() => {
     if (!docId || loggedRef.current === docId) return;
     loggedRef.current = docId;
     api.payStepView(docId).catch(() => {});
+    try { (window as any).gtag?.("event", "pay_view", { doc: docId ? "yes" : "no" }); } catch {}
   }, [docId]);
 
-  const copyNumber = async () => {
+  const copyNumber = async (which: 'bkash' | 'nagad') => {
+    const val = which === 'nagad' ? nagadNo : payNo;
+    if (!val || val === '—') return;
     try {
-      await navigator.clipboard.writeText(payNo);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 1800);
+      await navigator.clipboard.writeText(val);
+      setCopied(which);
+      setTimeout(() => setCopied(''), 1800);
     } catch {
-      setErr('নম্বর কপি করা যায়নি — হাতে লিখে নিন: ' + payNo);
+      /* ইন-অ্যাপ ব্রাউজারে clipboard আটকে গেলে পুরোনো পদ্ধতি */
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = val; ta.style.position = 'fixed'; ta.style.opacity = '0';
+        document.body.appendChild(ta); ta.focus(); ta.select();
+        document.execCommand('copy'); document.body.removeChild(ta);
+        setCopied(which); setTimeout(() => setCopied(''), 1800);
+      } catch {
+        setErr('নম্বর কপি করা যায়নি — হাতে লিখে নিন: ' + val);
+      }
     }
   };
 
@@ -122,34 +143,76 @@ const GuestPayCard: React.FC<Props> = ({
 
         {!isPaid && !isPending && (
           <>
-            <p className="text-[12px] text-amber-100/90 font-semibold leading-relaxed mb-4">
-              নিচের নম্বরে <b className="text-amber-50">৳{fee}</b> পাঠান (বিকাশ / নগদ), তারপর ট্রানজেকশন আইডি (TrxID) এখানে দিন।
-              অ্যাডমিন যাচাই করে আপনার পুরো রিপোর্ট খুলে দেবেন।
+            <p className="text-[12px] text-amber-100/90 font-semibold leading-relaxed mb-3">
+              নিচের <b className="text-amber-50">মার্চেন্ট নম্বরে ৳{fee}</b> পাঠান (বিকাশ)।
+              তারপর ট্রানজেকশন আইডি (TrxID) নিচে দিন। যাচাই সম্পন্ন হলে রিপোর্ট সাথে সাথে খুলে যাবে।
             </p>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div className="space-y-3">
+              {/* বিকাশ — মার্চেন্ট */}
               <div className="rounded-xl bg-slate-950/60 border border-white/10 p-3">
-                <p className="text-[10px] font-black uppercase tracking-widest text-slate-400 mb-1">পেমেন্ট নম্বর</p>
-                <p className="text-base font-black text-white font-mono tracking-wider">{bn(payNo)}</p>
-                <button
-                  type="button"
-                  onClick={copyNumber}
-                  className="mt-2 text-[10px] font-bold text-amber-300 hover:text-amber-200 flex items-center gap-1.5"
-                >
-                  <Copy className="w-3.5 h-3.5" /> {copied ? 'কপি হয়েছে ✓' : 'নম্বর কপি করুন'}
-                </button>
+                <div className="flex items-center justify-between gap-2">
+                  <p className="text-[10px] font-black uppercase tracking-widest text-slate-400">বিকাশ — মার্চেন্ট পেমেন্ট</p>
+                  <span className="text-[10px] font-black text-pink-300">bKash</span>
+                </div>
+                <div className="flex items-center justify-between gap-3 mt-1">
+                  <p className="text-base font-black text-white font-mono tracking-wider">{payNo}</p>
+                  <button
+                    type="button"
+                    onClick={() => copyNumber('bkash')}
+                    className="text-[10px] font-bold text-amber-300 hover:text-amber-200 flex items-center gap-1.5"
+                  >
+                    <Copy className="w-3.5 h-3.5" /> {copied === 'bkash' ? 'কপি হয়েছে ✓' : 'কপি'}
+                  </button>
+                </div>
+                <p className="text-[10px] text-slate-300 font-semibold mt-2 leading-relaxed">
+                  বিকাশ অ্যাপ → <b className="text-white">Payment</b> → মার্চেন্ট নম্বর দিন → ৳{fee} → PIN দিয়ে নিশ্চিত করুন।
+                </p>
               </div>
+
+              {/* তিনটি প্রতিশ্রুতি — পেমেন্টের ঠিক আগে */}
+              <div className="rounded-xl bg-emerald-500/10 border border-emerald-500/25 p-3 space-y-1.5">
+                <p className="text-[11.5px] text-emerald-200 font-bold flex gap-2"><span>✓</span> মার্চেন্ট বিকাশ — ব্যক্তিগত নম্বরে টাকা নেওয়া হয় না</p>
+                <p className="text-[11.5px] text-emerald-200 font-bold flex gap-2"><span>✓</span> কাগজ যাচাই করা সম্ভব না হলে পেমেন্ট লাগবে না</p>
+                <p className="text-[11.5px] text-emerald-200 font-bold flex gap-2"><span>✓</span> রিপোর্ট ভুল প্রমাণ হলে ২৪ ঘণ্টার মধ্যে টাকা ফেরত</p>
+              </div>
+
+              {/* নগদ — পার্সোনাল */}
+              {/* ব্যক্তিগত নমদ নম্বর আপাতত লুকানো — "শুধু মার্চেন্ট নম্বরে পেমেন্ট" প্রতিশ্রুতির সাথে মেলে না।
+                  মালিক নগদ মার্চেন্ট নম্বর দিলে এখানে true করে দিলেই ফিরে আসবে। */}
+              {false && nagadNo && (
+                <div className="rounded-xl bg-slate-950/60 border border-white/10 p-3">
+                  <div className="flex items-center justify-between gap-2">
+                    <p className="text-[10px] font-black uppercase tracking-widest text-slate-400">নগদ — সেন্ড মানি</p>
+                    <span className="text-[10px] font-black text-orange-300">Nagad</span>
+                  </div>
+                  <div className="flex items-center justify-between gap-3 mt-1">
+                    <p className="text-base font-black text-white font-mono tracking-wider">{nagadNo}</p>
+                    <button
+                      type="button"
+                      onClick={() => copyNumber('nagad')}
+                      className="text-[10px] font-bold text-amber-300 hover:text-amber-200 flex items-center gap-1.5"
+                    >
+                      <Copy className="w-3.5 h-3.5" /> {copied === 'nagad' ? 'কপি হয়েছে ✓' : 'কপি'}
+                    </button>
+                  </div>
+                  <p className="text-[10px] text-slate-300 font-semibold mt-2 leading-relaxed">
+                    নগদ অ্যাপ → <b className="text-white">Send Money</b> → নম্বর দিন → ৳{fee} → PIN দিয়ে নিশ্চিত করুন।
+                  </p>
+                </div>
+              )}
+
               <div className="rounded-xl bg-slate-950/60 border border-white/10 p-3">
                 <p className="text-[10px] font-black uppercase tracking-widest text-slate-400 mb-1">পরিমাণ</p>
                 <p className="text-base font-black text-white">৳{fee}</p>
                 <p className="text-[10px] text-slate-400 font-semibold mt-2 leading-relaxed">
-                  নিচের নির্দেশনা হুবহু অনুসরণ করে পাঠান।
+                  ঠিক এই পরিমাণটাই পাঠান — কম বা বেশি হলে যাচাইয়ে দেরি হবে।
                 </p>
               </div>
             </div>
 
             {paymentInstructions && (
-              <p className="text-[11px] text-amber-100/80 font-semibold leading-relaxed mt-3">{paymentInstructions}</p>
+              <p className="text-[10px] text-amber-100/70 font-semibold leading-relaxed mt-3">{paymentInstructions}</p>
             )}
 
             <form onSubmit={submit} className="mt-4 space-y-2">

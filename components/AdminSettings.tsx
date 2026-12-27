@@ -226,7 +226,7 @@ const AdminSettings: React.FC<AdminSettingsProps> = ({ triggerToast, onChanged }
             </p>
             <div className="grid md:grid-cols-2 gap-4">
               <div>
-                <label className={lbl}>বিকাশ / নগদ নম্বর</label>
+                <label className={lbl}>বিকাশ মার্চেন্ট নম্বর</label>
                 <input className={inp} value={s.payment_number || ''} onChange={(e) => set('payment_number', e.target.value)} placeholder="01648156585" />
               </div>
               <div>

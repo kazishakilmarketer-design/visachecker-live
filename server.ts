@@ -255,6 +255,26 @@ export function paymentInstructions(): string {
 export function aiModel(): string {
   return DB.getSetting("ai_model", process.env.GEMINI_MODEL || "gemini-3-flash-preview");
 }
+/* মূল মডেলের কোটা শেষ/সার্ভার ব্যস্ত (429/503) হলে স্বয়ংক্রিয়ভাবে পরের মডেলে চেষ্টা —
+   নইলে ফ্রি প্রিলিমিনারি স্ক্যান ফেল করে ইউজার রিপোর্ট না দেখেই চলে যায়। */
+export function aiModelChain(): string[] {
+  const primary = aiModel();
+  const extra = (process.env.GEMINI_FALLBACK_MODELS ||
+    "gemini-2.5-flash,gemini-3.1-flash-lite,gemini-3.5-flash-lite")
+    .split(",")
+    .map((x) => x.trim())
+    .filter(Boolean);
+  return Array.from(new Set([primary, ...extra]));
+}
+let _lastGoodModel: { model: string; at: number } | null = null;
+function aiRetryable(e: any): boolean {
+  const status = Number(e?.status ?? e?.code ?? e?.response?.status ?? 0);
+  const msg = String(e?.message || e || "");
+  return (
+    [404, 429, 500, 502, 503, 504].includes(status) ||
+    /429|503|500|high demand|quota|RESOURCE_EXHAUSTED|UNAVAILABLE|no longer available|not found/i.test(msg)
+  );
+}
 export function aiEnabled(): boolean {
   return DB.getSetting("ai_enabled", "1") === "1";
 }
@@ -1686,23 +1706,44 @@ Return JSON only.`;
     });
   }
 
-  const response = await client.models.generateContent({
-    model: aiModel(),
-    contents: { parts },
-    config: {
-      responseMimeType: "application/json",
-      responseSchema: {
-        type: Type.OBJECT,
-        properties: {
-          score: { type: Type.NUMBER, description: "risk indicator 0-100, higher = less suspicious" },
-          status: { type: Type.STRING, description: "One of: Genuine, Suspicious, Fraud" },
-          riskFactors: { type: Type.ARRAY, items: { type: Type.STRING } },
-          findings: { type: Type.STRING },
-        },
-        required: ["score", "status", "riskFactors", "findings"],
+  const config = {
+    responseMimeType: "application/json",
+    responseSchema: {
+      type: Type.OBJECT,
+      properties: {
+        score: { type: Type.NUMBER, description: "risk indicator 0-100, higher = less suspicious" },
+        status: { type: Type.STRING, description: "One of: Genuine, Suspicious, Fraud" },
+        riskFactors: { type: Type.ARRAY, items: { type: Type.STRING } },
+        findings: { type: Type.STRING },
       },
+      required: ["score", "status", "riskFactors", "findings"],
     },
-  });
+  };
+
+  /* মডেল ফলব্যাক: শেষবার যে মডেল কাজ করেছে সেটি আগে, তারপর বাকি চেইন */
+  const chain = aiModelChain();
+  const ordered =
+    _lastGoodModel && Date.now() - _lastGoodModel.at < 10 * 60 * 1000 && chain.includes(_lastGoodModel.model)
+      ? [_lastGoodModel.model, ...chain.filter((m) => m !== _lastGoodModel!.model)]
+      : chain;
+  let response: any = null;
+  let lastErr: any = null;
+  for (const model of ordered) {
+    try {
+      response = await client.models.generateContent({ model, contents: { parts }, config });
+      if (!_lastGoodModel || _lastGoodModel.model !== model) {
+        console.log(`🤖 AI মডেল: ${model}${model !== aiModel() ? " (ফলব্যাক)" : ""}`);
+      }
+      _lastGoodModel = { model, at: Date.now() };
+      lastErr = null;
+      break;
+    } catch (e: any) {
+      lastErr = e;
+      console.warn(`⚠️ AI মডেল ${model} ব্যর্থ (${e?.status ?? e?.code ?? "?"}) — পরের মডেল চেষ্টা`);
+      if (!aiRetryable(e)) break;
+    }
+  }
+  if (!response) throw lastErr || new Error("AI মডেল সাড়া দিচ্ছে না");
   return JSON.parse(response.text || "{}");
 }
 

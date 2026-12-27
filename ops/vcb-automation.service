@@ -1,0 +1,14 @@
+[Unit]
+Description=VisaCheckerBD automation (health monitor + payment reminders + daily summary)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User=ubuntu
+Group=ubuntu
+EnvironmentFile=/etc/vcb.env
+Environment=PATH=/home/ubuntu/.local/bin:/usr/bin:/bin
+ExecStart=/home/ubuntu/.local/bin/node /home/ubuntu/digiverse/visa-check-bd/tools/vcb-automation.cjs
+StandardOutput=append:/var/log/vcb-automation.log
+StandardError=append:/var/log/vcb-automation.log

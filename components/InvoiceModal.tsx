@@ -35,7 +35,11 @@ export const InvoiceModal: React.FC<InvoiceModalProps> = ({ doc, userEmail, onCl
     day: 'numeric'
   });
 
-  const clientEmail = userEmail || 'client@visacheckerbd.com';
+  /* গেস্ট (সাইন-আপ ছাড়া) অর্ডারে ইমেইল থাকে না — তখন ফোন নম্বর বা স্পষ্ট লেখা দেখানো হয় */
+  const clientEmail =
+    userEmail ||
+    (doc as any).customerPhone ||
+    (!doc.userId ? 'সাইন-আপ ছাড়া (গেস্ট) গ্রাহক — মোবাইল নম্বর নেই' : 'client@visacheckerbd.com');
 
   const handlePrint = () => {
     window.print();
@@ -152,7 +156,7 @@ export const InvoiceModal: React.FC<InvoiceModalProps> = ({ doc, userEmail, onCl
               </p>
               <p className="text-sm font-black text-slate-900">{clientEmail}</p>
               <p className="text-xs font-medium text-slate-600">ইউজার আইডি: #{doc.userId || 'USER-AUTH'}</p>
-              <p className="text-xs font-medium text-slate-600">পেমেন্ট মেথড: bKash / Nagad / Rocket Gateway</p>
+              <p className="text-xs font-medium text-slate-600">পেমেন্ট মেথড: bKash মার্চেন্ট পেমেন্ট</p>
             </div>
 
             <div className="space-y-1.5 bg-slate-50 p-5 rounded-2xl border border-slate-100 text-slate-900">

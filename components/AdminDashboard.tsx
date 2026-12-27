@@ -15,8 +15,9 @@ import {
   Activity, Clock as ClockIcon, Send, Settings as SettingsIcon, Database,
   CheckCircle, FileX, Info, Filter, RotateCcw, MoreVertical,
   DownloadCloud, Key, Lock, ShieldCheck as ShieldIcon, MessageSquare, 
-  User as UserIcon, Shield, Check, Ban, UserCheck, UserX, Receipt, Printer
+  User as UserIcon, Shield, Check, Ban, UserCheck, UserX, Receipt, Printer, Share2
 } from 'lucide-react';
+import AffiliateAdmin from './AffiliateAdmin';
 import { ChatSession } from '../types';
 
 interface AdminDashboardProps {
@@ -64,7 +65,7 @@ const AdminDashboard: React.FC<AdminDashboardProps> = ({
   onVerifyPayment,
   onChangePassword
 }) => {
-  const [activeTab, setActiveTab] = useState<'CASES' | 'USERS' | 'SETTINGS'>('CASES');
+  const [activeTab, setActiveTab] = useState<'CASES' | 'USERS' | 'AFFILIATES' | 'SETTINGS'>('CASES');
   const [selectedDocId, setSelectedDocId] = useState<string | null>(null);
   const [confirmPaymentDocId, setConfirmPaymentDocId] = useState<string | null>(null);
   const [viewInvoiceDocId, setViewInvoiceDocId] = useState<string | null>(null);
@@ -507,8 +508,8 @@ const AdminDashboard: React.FC<AdminDashboardProps> = ({
               <div key={doc.id} className="p-5 md:p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
                 <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 flex-1">
                   <div>
-                    <p className="text-[9px] font-black text-slate-500 uppercase tracking-widest mb-1">ইমেইল</p>
-                    <p className="text-xs font-bold text-slate-900 break-all">{doc.customerEmail || '—'}</p>
+                    <p className="text-[9px] font-black text-slate-500 uppercase tracking-widest mb-1">ইমেইল / ফোন</p>
+                    <p className="text-xs font-bold text-slate-900 break-all">{doc.customerEmail || doc.customerPhone || '—'}</p>
                   </div>
                   <div>
                     <p className="text-[9px] font-black text-slate-500 uppercase tracking-widest mb-1">প্যাকেজ</p>
@@ -849,6 +850,17 @@ const AdminDashboard: React.FC<AdminDashboardProps> = ({
             ব্যবহারকারী তালিকা ({users.length})
           </button>
           <button
+            onClick={() => setActiveTab('AFFILIATES')}
+            className={`flex-1 sm:flex-none px-6 py-3 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-2.5 ${
+              activeTab === 'AFFILIATES'
+                ? 'bg-white text-slate-900 shadow-md'
+                : 'text-slate-600 hover:text-slate-900'
+            }`}
+          >
+            <Share2 className="w-4 h-4 text-emerald-600" />
+            এফিলিয়েট
+          </button>
+          <button
             onClick={() => setActiveTab('SETTINGS')}
             className={`flex-1 sm:flex-none px-6 py-3 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-2.5 ${
               activeTab === 'SETTINGS'
@@ -1181,6 +1193,11 @@ const AdminDashboard: React.FC<AdminDashboardProps> = ({
           )}
         </div>
       </div>
+      )}
+
+      {/* এফিলিয়েট প্রোগ্রাম — তালিকা, কমিশনের হার, অনুমোদন ও পরিশোধ */}
+      {activeTab === 'AFFILIATES' && (
+        <AffiliateAdmin triggerToast={triggerToast} />
       )}
 
       {/* Settings View */}

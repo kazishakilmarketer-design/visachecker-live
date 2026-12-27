@@ -18,9 +18,15 @@ import {
 
 interface LegalContentProps {
   type: 'TERMS' | 'PRIVACY' | 'CONTACT';
+  /* অ্যাডমিন সেটিংসের ঠিকানা — খালি থাকলে প্লেসহোল্ডারই থাকে, বানানো ঠিকানা নয় */
+  companyAddress?: string;
 }
 
 /* --- ছোট সহায়ক কম্পোনেন্ট (শুধু এই ফাইলের ভেতরে ব্যবহৃত) --- */
+
+/* প্রকল্পের অনুমোদিত যোগাযোগ নম্বর — সাইটের কন্টাক্ট (settings.company_phone)-এর
+   সঙ্গে একই। আগে এখানে একটি ভুয়া প্লেসহোল্ডার নম্বর বসানো ছিল, যা প্রকাশ্যে দেখা যেত। */
+const COMPANY_PHONE_BN = '০১৭৩৮-২৩৯৮৪৬';
 
 const SectionTitle: React.FC<{ children: React.ReactNode }> = ({ children }) => (
   <h2 className="text-xl font-bold text-slate-900">{children}</h2>
@@ -37,7 +43,7 @@ const LastUpdated: React.FC = () => (
   <p className="text-slate-700 font-medium italic">সর্বশেষ আপডেট: সেপ্টেম্বর ২০২৬</p>
 );
 
-const LegalContent: React.FC<LegalContentProps> = ({ type }) => {
+const LegalContent: React.FC<LegalContentProps> = ({ type, companyAddress }) => {
   if (type === 'TERMS') {
     return (
       <article className="prose prose-slate max-w-none animate-in fade-in slide-in-from-bottom-4 duration-500">
@@ -111,7 +117,7 @@ const LegalContent: React.FC<LegalContentProps> = ({ type }) => {
 
           <SectionTitle>৬. পেমেন্ট ও রিপোর্ট প্রকাশ (Payment and Report Delivery)</SectionTitle>
           <p className="text-slate-700 leading-relaxed">
-            আপনি বিকাশ, নগদ বা রকেট দিয়ে ফি পাঠিয়ে ট্রানজেকশন আইডি দেবেন। আমাদের একজন অ্যাডমিন নিজে হাতে পেমেন্ট যাচাই করার পর
+            আপনি বিকাশ মার্চেন্ট পেমেন্ট (Payment) করে ফি পাঠিয়ে ট্রানজেকশন আইডি দেবেন। আমাদের একজন অ্যাডমিন নিজে হাতে পেমেন্ট যাচাই করার পর
             রিপোর্ট প্রকাশ করা হয়। তাই রিপোর্ট পেতে কিছুটা সময় লাগতে পারে।
           </p>
           <p className="text-slate-700 leading-relaxed">
@@ -123,15 +129,16 @@ const LegalContent: React.FC<LegalContentProps> = ({ type }) => {
           <ul className="list-disc pl-6 space-y-2 text-slate-700 leading-relaxed">
             <li>টেকনিক্যাল সমস্যার কারণে আমরা রিপোর্ট দিতে না পারলে পুরো ফি ফেরত দেওয়া হবে।</li>
             <li>ভুলে বা অপ্রয়োজনীয়ভাবে পেমেন্ট হয়ে গেলে, রিপোর্ট প্রকাশের আগে জানালে টাকা ফেরত দেওয়া হবে।</li>
-            <li>রিপোর্ট প্রকাশ হয়ে যাওয়ার পর ফি ফেরত হয় না, কারণ কাজটি শেষ হয়ে গেছে।</li>
+            <li>কাগজটি যাচাই করা সম্ভব না হলে কোনো ফি নেওয়া হয় না।</li>
+            <li>রিপোর্টে দেওয়া তথ্য ভুল প্রমাণ হলে <b>পেমেন্টের ২৪ ঘণ্টার মধ্যে</b> জানালে ফি ফেরত দেওয়া হবে।</li>
             <li>
-              ফেরত চাইলে পেমেন্টের [৭] দিনের মধ্যে যোগাযোগের ইমেইলে (<Placeholder>[admin@visacheckerbd.com]</Placeholder>) অনুরোধ
+              ফেরত চাইলে পেমেন্টের ২৪ ঘণ্টার মধ্যে যোগাযোগের ইমেইলে (<Placeholder>support@visacheckerbd.com</Placeholder>) অনুরোধ
               করুন। আপনার অর্ডার নম্বর ও ট্রানজেকশন আইডি লিখুন।
             </li>
           </ul>
           <p className="text-slate-700 leading-relaxed">
             অনুরোধ পেয়ে আমরা বিষয়টি যাচাই করি। ফেরত প্রযোজ্য হলে আমরা জানিয়ে দিই এবং কত দিনের মধ্যে টাকা ফিরবে তা জানাই।
-            ফেরত সাধারণত আপনার বিকাশ / নগদ / রকেট নম্বরেই পাঠানো হয়।
+            ফেরত সাধারণত আপনার বিকাশ নম্বরেই পাঠানো হয়।
           </p>
 
           <div className="bg-amber-50 p-6 rounded-2xl border border-amber-100 flex items-start gap-4 text-slate-900">
@@ -178,7 +185,7 @@ const LegalContent: React.FC<LegalContentProps> = ({ type }) => {
           <ul className="list-disc pl-6 space-y-2 text-slate-700 leading-relaxed">
             <li>নাম, ইমেইল ঠিকানা ও মোবাইল নম্বর</li>
             <li>আপনার আপলোড করা নথির ছবি (ভিসা, পাসপোর্ট বা অন্য কাগজ)</li>
-            <li>পেমেন্টের ট্রানজেকশন আইডি এবং আপনি যে ওয়ালেট ব্যবহার করেছেন (বিকাশ / নগদ / রকেট)</li>
+            <li>পেমেন্টের ট্রানজেকশন আইডি এবং যে বিকাশ মার্চেন্ট অ্যাকাউন্টে টাকা পাঠিয়েছেন</li>
             <li>আইপি ঠিকানা, ব্রাউজারের তথ্য ও লগ ডেটা — শুধু নিরাপত্তা রক্ষা ও সমস্যা সমাধানের জন্য</li>
           </ul>
 
@@ -204,7 +211,7 @@ const LegalContent: React.FC<LegalContentProps> = ({ type }) => {
           <SectionTitle>৫. আপনার তথ্য মুছে ফেলার অনুরোধ (Request Deletion of Your Data)</SectionTitle>
           <p className="text-slate-700 leading-relaxed">
             আপনি যেকোনো সময় আপনার তথ্য মুছে ফেলার অনুরোধ করতে পারেন। ইমেইল করুন{' '}
-            <Placeholder>[admin@visacheckerbd.com]</Placeholder> এই ঠিকানায়।
+            <Placeholder>support@visacheckerbd.com</Placeholder> এই ঠিকানায়।
           </p>
           <ul className="list-disc pl-6 space-y-2 text-slate-700 leading-relaxed">
             <li>ইমেইলের বিষয় (Subject) লিখুন: Data Deletion Request</li>
@@ -266,7 +273,7 @@ const LegalContent: React.FC<LegalContentProps> = ({ type }) => {
               <div>
                 <p className="text-[10px] font-black text-slate-700 uppercase tracking-widest mb-1">ইমেইল (Email)</p>
                 <p className="font-bold text-slate-900">
-                  <Placeholder>[admin@visacheckerbd.com]</Placeholder>
+                  <Placeholder>support@visacheckerbd.com</Placeholder>
                 </p>
               </div>
             </div>
@@ -277,9 +284,7 @@ const LegalContent: React.FC<LegalContentProps> = ({ type }) => {
               </div>
               <div>
                 <p className="text-[10px] font-black text-slate-700 uppercase tracking-widest mb-1">ফোন (Phone)</p>
-                <p className="font-bold text-slate-900">
-                  <Placeholder>[+8801XXXXXXXXX]</Placeholder>
-                </p>
+                <p className="font-bold text-slate-900">{COMPANY_PHONE_BN}</p>
               </div>
             </div>
 
@@ -289,9 +294,7 @@ const LegalContent: React.FC<LegalContentProps> = ({ type }) => {
               </div>
               <div>
                 <p className="text-[10px] font-black text-slate-700 uppercase tracking-widest mb-1">হোয়াটসঅ্যাপ (WhatsApp)</p>
-                <p className="font-bold text-slate-900">
-                  <Placeholder>[+8801XXXXXXXXX]</Placeholder>
-                </p>
+                <p className="font-bold text-slate-900">{COMPANY_PHONE_BN}</p>
               </div>
             </div>
 
@@ -302,7 +305,11 @@ const LegalContent: React.FC<LegalContentProps> = ({ type }) => {
               <div>
                 <p className="text-[10px] font-black text-slate-700 uppercase tracking-widest mb-1">অফিস ঠিকানা (Office Address)</p>
                 <p className="font-bold text-slate-900">
-                  <Placeholder>[বাসা/ফ্লোর, রোড, এলাকা, ঢাকা-XXXX, বাংলাদেশ]</Placeholder>
+                  {companyAddress && companyAddress.trim() ? (
+                    companyAddress.trim()
+                  ) : (
+                    <Placeholder>[বাসা/ফ্লোর, রোড, এলাকা, ঢাকা-XXXX, বাংলাদেশ]</Placeholder>
+                  )}
                 </p>
               </div>
             </div>
@@ -344,7 +351,7 @@ const LegalContent: React.FC<LegalContentProps> = ({ type }) => {
               <li>আমাদের সেবা ভিসার নিশ্চয়তা দেয় না — এই বিষয়ে আমরা কোনো প্রতিশ্রুতি দিতে পারি না।</li>
               <li>
                 তথ্য মুছে ফেলার অনুরোধের জন্য বিষয় লিখুন: Data Deletion Request (ঠিকানা:{' '}
-                <Placeholder>[admin@visacheckerbd.com]</Placeholder>)
+                <Placeholder>support@visacheckerbd.com</Placeholder>)
               </li>
             </ul>
           </div>
@@ -365,8 +372,8 @@ const LegalContent: React.FC<LegalContentProps> = ({ type }) => {
               <div className="flex items-start gap-3">
                 <Wallet className="w-5 h-5 text-slate-500 shrink-0 mt-0.5" />
                 <p className="mb-0">
-                  পেমেন্ট গ্রহণ করা হয় শুধু বিকাশ, নগদ ও রকেট-এ। অফিসিয়াল নম্বর:{' '}
-                  <Placeholder>[+8801XXXXXXXXX]</Placeholder>
+                  পেমেন্ট গ্রহণ করা হয় শুধু বিকাশ মার্চেন্ট পেমেন্টে (Send Money বা Cash Out নয়)। অফিসিয়াল নম্বর:{' '}
+                  <span className="font-bold text-slate-900">{COMPANY_PHONE_BN}</span>
                 </p>
               </div>
             </div>

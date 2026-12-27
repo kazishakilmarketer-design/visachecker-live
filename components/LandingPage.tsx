@@ -26,6 +26,15 @@ const LandingPage: React.FC<LandingPageProps> = ({ onStart, onNeedAccount, trigg
   const [taglineIndex, setTaglineIndex] = useState(0);
   const [info, setInfo] = useState<any>(null);
   const [openFaq, setOpenFaq] = useState<number | null>(0);
+  // ফর্ম (চেক-ইঞ্জিন) পর্দায় এলে নিচের স্টিকি বাটন লুকাই — নইলে জমা-বাটনের চাপ নিজেই নিয়ে নেয়
+  const [showCta, setShowCta] = useState(true);
+  useEffect(() => {
+    const el = document.getElementById('check-engine');
+    if (!el || typeof IntersectionObserver === 'undefined') return;
+    const io = new IntersectionObserver(([e]) => setShowCta(!e.isIntersecting), { threshold: 0.2 });
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
 
   const trustTaglines = [
     { text: 'দালালের কথায় নয় — কাগজ যাচাই করে', color: 'text-amber-500' },
@@ -47,7 +56,7 @@ const LandingPage: React.FC<LandingPageProps> = ({ onStart, onNeedAccount, trigg
     ? info.packages
     : [
         { code: 'REGULAR', nameBn: 'রেগুলার অডিট', price: 500, timeBn: '২৪ ঘণ্টা', timeSub: 'স্ট্যান্ডার্ড ডেলিভারি' },
-        { code: 'EXPRESS', nameBn: 'এক্সপ্রেস অডিট', price: 1500, timeBn: '২ ঘণ্টা', timeSub: 'সুপারফাস্ট ডেলিভারি' },
+        { code: 'EXPRESS', nameBn: 'এক্সপ্রেস অডিট', price: 1500, timeBn: '২ ঘণ্টা', timeSub: 'পেমেন্ট যাচাইয়ের পর ঘড়ি শুরু' },
         { code: 'EMBASSY', nameBn: 'এক্সপার্ট রিভিউ', price: 3000, timeBn: '১২ ঘণ্টা', timeSub: 'অবসরপ্রাপ্ত ইমিগ্রেশন অফিসার' },
       ];
   const pkgFor = (code: string) => packages.find((p) => p.code === code) || {};
@@ -66,7 +75,7 @@ const LandingPage: React.FC<LandingPageProps> = ({ onStart, onNeedAccount, trigg
     {
       icon: <CreditCard className="w-7 h-7 text-cyan-500" />,
       title: '৩. প্যাকেজ বেছে পেমেন্ট',
-      desc: 'ছোট একটা অ্যাকাউন্ট খুললেই আপনার জমাটি নিজে থেকেই যুক্ত হয়। রেগুলার ৳৫০০ · এক্সপ্রেস ৳১৫০০ · এক্সপার্ট রিভিউ ৳৩০০০ — বিকাশ/নগদে।',
+      desc: 'অ্যাকাউন্ট ছাড়াই পেমেন্ট করা যায় — চাইলে পরে অ্যাকাউন্ট খুলে রিপোর্ট সংরক্ষণ করুন। রেগুলার ৳৫০০ · এক্সপ্রেস ৳১,৫০০ · এক্সপার্ট ৳৩,০০০ — বিকাশ মার্চেন্ট পেমেন্টে।',
     },
     {
       icon: <FileCheck className="w-7 h-7 text-indigo-500" />,
@@ -82,19 +91,23 @@ const LandingPage: React.FC<LandingPageProps> = ({ onStart, onNeedAccount, trigg
     },
     {
       q: 'সাইন-আপ করতে হবে কি?',
-      a: 'কাগজ জমা দিতে আর ফ্রি প্রাথমিক স্ক্যান দেখতে কোনো অ্যাকাউন্ট লাগে না — সোজা ছবি তুলে পাঠিয়ে দিন। শুধু পূর্ণ রিপোর্ট আনলক ও ডাউনলোড করতে ছোট একটা অ্যাকাউন্ট খুলতে হয়, আর আপনার জমাটি নিজে থেকেই সেই অ্যাকাউন্টে যুক্ত হয়ে যায়।',
+      a: 'লাগে না। ছবি তুলে পাঠান, প্রাথমিক স্ক্যান দেখুন, পেমেন্টও অ্যাকাউন্ট ছাড়াই করুন। অ্যাকাউন্ট শুধু তখনই দরকার যদি রিপোর্টটি ড্যাশবোর্ডে সংরক্ষিত রাখতে চান (ঐচ্ছিক)।',
     },
     {
       q: 'এজেন্সির লাইসেন্স যাচাই কি সত্যিই ফ্রি?',
       a: 'হ্যাঁ — সম্পূর্ণ ফ্রি, লগইনও লাগে না। এজেন্সির নাম বা RL নম্বর লিখলেই সরকারি oep.gov.bd (BMET) তালিকা থেকে লাইসেন্স আছে কি না, সক্রিয় কি না — সঙ্গে সঙ্গে দেখতে পাবেন।',
     },
     {
+      q: 'টাকা দিয়ে ঠকে গেলে কী হবে?',
+      a: 'দুইটা প্রতিশ্রুতি আমাদের: (১) আমরা আগেই বলে দিই কাগজটা যাচাই করা সম্ভব কি না — সম্ভব না হলে পেমেন্টই লাগবে না। (২) রিপোর্টে যা লেখা আছে তা যদি ভুল প্রমাণ হয়, পেমেন্টের ২৪ ঘণ্টার মধ্যে জানালে টাকা ফেরত। আমরা ভিসা অনুমোদনের নিশ্চয়তা দিই না — শুধু কাগজের সত্যতা নিয়ে সৎ মতামত দিই।',
+    },
+    {
       q: 'আমার ছবি ও তথ্য কি গোপন থাকবে?',
-      a: 'হ্যাঁ। আপনার নথির ছবি শুধু আমাদের সার্ভারে থাকে — কোনো তৃতীয় পক্ষকে দেওয়া হয় না, বিজ্ঞাপনে ব্যবহার করা হয় না। সাইন-আপ ছাড়া জমা দেওয়া ফাইল ৩০ দিন পরে স্বয়ংক্রিয়ভাবে মুছে যায়।',
+      a: 'আপনার ছবি শুধু যাচাইয়ের কাজেই লাগে — বিশ্লেষণের জন্য AI (Google Gemini)-কে পাঠানো হয়, কিন্তু কারও কাছে বেচা হয় না, বিজ্ঞাপনে ব্যবহার হয় না। সাইন-আপ ছাড়া জমা দেওয়া ফাইল ৩০ দিন পরে স্বয়ংক্রিয়ভাবে মুছে যায়।',
     },
     {
       q: 'পেমেন্ট কীভাবে করব?',
-      a: 'প্যানেলে দেওয়া বিকাশ/নগদ নম্বরে ফি পাঠিয়ে ট্রানজেকশন আইডি (TrxID) সাইটে বসিয়ে দিন। আমরা যাচাই করে রিপোর্ট খুলে দিই। পেমেন্টের আগেই ফ্রি স্ক্যানটি দেখা যায় — তাই আগে বুঝে নিন, পরে টাকা দিন।',
+      a: 'প্যানেলে দেওয়া বিকাশ মার্চেন্ট নম্বরে ফি পাঠিয়ে ট্রানজেকশন আইডি (TrxID) সাইটে বসিয়ে দিন। আমরা যাচাই করে রিপোর্ট খুলে দিই। পেমেন্টের আগেই ফ্রি স্ক্যানটি দেখা যায় — তাই আগে বুঝে নিন, পরে টাকা দিন।',
     },
     {
       q: 'রিপোর্ট কতটা নির্ভরযোগ্য?',
@@ -103,13 +116,23 @@ const LandingPage: React.FC<LandingPageProps> = ({ onStart, onNeedAccount, trigg
   ];
 
   const contact = info?.contact || {};
-  const waNumber = String(contact.whatsapp || '').replace(/[^0-9]/g, '');
+  const waNumber = String(contact.whatsapp || '').replace(/[^0-9]/g, '').replace(/^0+/, '').replace(/^(?!880)/, '880');
   const telNumber = String(contact.phone || '').replace(/[^0-9+]/g, '');
 
   return (
-    <div className="flex flex-col">
+    <div className="flex flex-col pb-20 md:pb-0">
+      {/* মোবাইলে সবসময় হাতের কাছে মূল বাটন (ফর্ম দেখা গেলে লুকিয়ে যায়, যাতে জমা-বাটনে চাপ লাগে) */}
+      {showCta && (
+        <a
+          href="#check-engine"
+          className="md:hidden fixed z-40 bottom-3 left-3 right-[76px] bg-amber-500 text-slate-900 text-center font-black text-[15px] py-3.5 rounded-2xl shadow-[0_10px_30px_rgba(0,0,0,0.45)] active:scale-95"
+          onClick={() => { try { (window as any).gtag?.("event", "cta_click", { cta: "sticky" }); } catch {} }}
+        >
+          কাগজ যাচাই শুরু করুন — ৳৫০০ থেকে
+        </a>
+      )}
       {/* ================= হিরো ================= */}
-      <section className="relative pt-16 md:pt-24 pb-16 px-4 overflow-hidden">
+      <section className="relative pt-6 md:pt-24 pb-10 md:pb-16 px-4 overflow-hidden">
         <div className="absolute top-0 left-0 w-full h-full opacity-20 pointer-events-none">
           <div className="absolute top-1/4 left-1/4 w-[300px] md:w-[500px] h-[300px] md:h-[500px] bg-amber-500 rounded-full blur-[100px] md:blur-[150px]"></div>
           <div className="absolute bottom-1/4 right-1/4 w-[300px] md:w-[500px] h-[300px] md:h-[500px] bg-blue-600 rounded-full blur-[100px] md:blur-[150px]"></div>
@@ -125,31 +148,56 @@ const LandingPage: React.FC<LandingPageProps> = ({ onStart, onNeedAccount, trigg
               </span>
             </div>
 
-            <h1 className="text-3xl md:text-5xl xl:text-6xl font-black mb-5 leading-[1.2] text-white tracking-tight">
+            <h1 className="text-[26px] md:text-5xl xl:text-6xl font-black mb-4 md:mb-5 leading-[1.25] text-white tracking-tight">
               দালালের কথায় নয় —<br />
               <span className="text-amber-500">কাগজ যাচাই করে</span> তারপর পা বাড়ান
             </h1>
 
-            <p className="text-base md:text-xl text-slate-300 mb-8 leading-relaxed font-medium max-w-xl mx-auto lg:mx-0">
-              বিদেশে যাওয়ার আগে <b className="text-white">ভিসা ও নথিপত্র যাচাইয়ের</b> বাংলাদেশের প্রথম অনলাইন প্লাটফর্ম।
-              এজেন্সির সরকারি নিবন্ধন দেখুন <b className="text-emerald-400">ফ্রি</b>, নিজের কাগজ যাচাই করুন{' '}
-              <b className="text-amber-400">৳৫০০ থেকে</b> — এক টাকা তুলে দেওয়ার আগেই।
+            <p className="text-[15px] md:text-xl text-slate-300 mb-5 md:mb-8 leading-[1.7] md:leading-relaxed font-medium max-w-xl mx-auto lg:mx-0">
+              <span className="block">
+                বিদেশে যাওয়ার আগে ভিসা সংক্রান্ত নথিপত্র যাচাইয়ের নির্ভরযোগ্য অনলাইন প্লাটফর্ম।
+              </span>
+              <span className="block mt-2.5 text-[13.5px] md:text-inherit">
+                প্রতিদিন হাজারো মানুষ <b className="text-amber-400">ভুয়া কাগজে সর্বস্বান্ত</b> হচ্ছেন — টাকা দেওয়ার আগে জেনে নিন।
+                <span className="hidden md:inline"> লাইসেন্সবিহীন ভুয়া এজেন্সি ও দালালের খপ্পরে পড়ে নিঃস্ব হচ্ছেন হাজারো মানুষ — তাদের পরবর্তী শিকার আপনি নন তো?</span>
+              </span>
+              <span className="hidden md:block mt-2.5 text-white font-semibold">
+                জানতে হলে এজেন্সি বা দালালের তথ্য ও তার দেওয়া ভিসা সংক্রান্ত কাগজপত্র যাচাই করুন।
+              </span>
             </p>
 
-            <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 justify-center lg:justify-start mb-7">
+            <div className="flex flex-col items-stretch sm:items-start gap-3 mb-7">
               <a
                 href="#check-engine"
-                className="bg-amber-500 text-slate-900 px-7 md:px-8 py-4 md:py-5 rounded-2xl font-black text-base md:text-lg hover:bg-amber-400 transition-all flex items-center justify-center gap-3 shadow-[0_20px_50px_rgba(245,158,11,0.3)] active:scale-95"
+                onClick={() => { try { (window as any).gtag?.("event", "cta_click", { cta: "hero" }); } catch {} }}
+                className="bg-amber-500 text-slate-900 px-7 md:px-10 py-5 md:py-6 rounded-2xl font-black text-lg md:text-xl hover:bg-amber-400 transition-all flex items-center justify-center gap-3 shadow-[0_20px_50px_rgba(245,158,11,0.35)] active:scale-95"
               >
-                <FileCheck className="w-5 h-5" />
-                ভিসা ও নথিপত্র যাচাই করুন <span className="text-[11px] font-black opacity-80">(পেইড)</span>
+                <FileCheck className="w-6 h-6" />
+                কাগজের ছবি দিন — ফ্রি স্ক্যান
+              </a>
+              <p className="text-[11px] md:text-xs font-bold text-slate-400 flex flex-wrap items-center gap-x-4 gap-y-1 justify-center sm:justify-start">
+                <span className="flex items-center gap-1.5">
+                  <BadgeCheck className="w-4 h-4 text-emerald-400" /> অ্যাকাউন্ট খোলার দরকার নেই
+                </span>
+                <span className="flex items-center gap-1.5">
+                  <Sparkles className="w-4 h-4 text-amber-400" /> প্রথমে ফ্রি স্ক্যান, পরে পেমেন্ট · যাচাই সম্ভব না হলে টাকা নেই
+                </span>
+              </p>
+              <a
+                href="https://wa.me/8801738239846?text=%E0%A6%86%E0%A6%B8%E0%A6%B8%E0%A6%BE%E0%A6%B2%E0%A6%BE%E0%A6%AE%E0%A7%81%20%E0%A6%86%E0%A6%B2%E0%A6%BE%E0%A6%87%E0%A6%95%E0%A7%81%E0%A6%AE%2C%20%E0%A6%86%E0%A6%AE%E0%A6%BE%E0%A6%B0%20%E0%A6%AD%E0%A6%BF%E0%A6%B8%E0%A6%BE%E0%A6%B0%20%E0%A6%95%E0%A6%BE%E0%A6%97%E0%A6%9C%20%E0%A6%AF%E0%A6%BE%E0%A6%9A%E0%A6%BE%E0%A6%87%20%E0%A6%95%E0%A6%B0%E0%A6%BE%E0%A6%A4%E0%A7%87%20%E0%A6%9A%E0%A6%BE%E0%A6%87%E0%A5%A4%20%E0%A6%95%E0%A7%80%20%E0%A6%95%E0%A7%80%20%E0%A6%B2%E0%A6%BE%E0%A6%97%E0%A6%AC%E0%A7%87%20%E0%A6%9C%E0%A6%BE%E0%A6%A8%E0%A6%BE%E0%A6%AC%E0%A7%87%E0%A6%A8%3F"
+                onClick={() => { try { (window as any).gtag?.("event", "whatsapp_click", { from: "hero" }); } catch {} }}
+                target="_blank"
+                rel="noreferrer"
+                className="flex items-center justify-center gap-2 border border-emerald-500/50 text-emerald-300 font-bold text-[13.5px] py-3 rounded-2xl hover:bg-emerald-500/10 transition-colors"
+              >
+                💬 হোয়াটসঅ্যাপে এক প্রশ্ন করুন — সাথে সাথে উত্তর
               </a>
               <a
                 href="#check-engine"
-                className="bg-white/5 border border-white/15 backdrop-blur-sm text-white px-7 md:px-8 py-4 md:py-5 rounded-2xl font-bold text-base md:text-lg hover:bg-white/10 transition-all flex items-center justify-center gap-3"
+                className="text-[12px] md:text-sm font-bold text-emerald-300 hover:text-emerald-200 underline decoration-dotted underline-offset-4 text-center sm:text-left"
               >
-                <ShieldCheck className="w-5 h-5 text-emerald-400" />
-                এজেন্সির নিবন্ধন যাচাই <span className="text-[11px] font-black text-emerald-400">(ফ্রি)</span>
+                <ShieldCheck className="inline w-4 h-4 mr-1.5 -mt-0.5" />
+                শুধু এজেন্সির লাইসেন্স যাচাই করবেন? — ফ্রি
               </a>
             </div>
 
@@ -192,6 +240,37 @@ const LandingPage: React.FC<LandingPageProps> = ({ onStart, onNeedAccount, trigg
             VisaChecker BD ঠিক সেই ফাঁকটুকু ভরতে এসেছে — যেন বিদেশে যাওয়ার স্বপ্ন কেউ জাল কাগজে বেচে না দিতে পারে,
             আর আপনার কষ্টের টাকা প্রতারকের পকেটে না যায়।
           </p>
+        </div>
+      </section>
+
+      {/* ================= রিপোর্টে কী থাকে + নিশ্চয়তা (দামের আগে) ================= */}
+      <section className="py-14 md:py-20 px-4">
+        <div className="max-w-4xl mx-auto">
+          <div className="text-center mb-8">
+            <h2 className="text-2xl md:text-4xl font-black text-white mb-3">৳৫০০-এ আপনি ঠিক কী পাবেন</h2>
+            <p className="text-slate-400 font-medium md:text-lg">কোনো অস্পষ্ট প্রতিশ্রুতি নয় — রিপোর্টে যা থাকবে, আগেই দেখে নিন।</p>
+          </div>
+          <div className="grid sm:grid-cols-2 gap-3">
+            {[
+              { t: 'স্পষ্ট রায়', d: 'কাগজটি বিশ্বাসযোগ্য, সন্দেহজনক, নাকি প্রতারণার লক্ষণ আছে — এক লাইনে।' },
+              { t: 'সমস্যার পূর্ণ তালিকা', d: 'কোথায় তথ্য মিলছে না, কোন সিল/লেখা/তারিখ অসঙ্গত — এক এক করে।' },
+              { t: 'এজেন্সির সরকারি মিল', d: 'নাম ও RL নম্বর BMET/oep.gov.bd তালিকার সঙ্গে মিলিয়ে দেখা।' },
+              { t: 'পরের ধাপ', d: 'এখন কী করবেন — কোথায় অভিযোগ, কী কাগজ চাইবেন, কত দিনে।' },
+              { t: 'রিপোর্ট ডেলিভারি', d: 'এই পাতাতেই খুলে যাবে, সাথে ফোনে হোয়াটসঅ্যাপ বার্তা।' },
+              { t: 'সৎ সীমা', d: 'আমরা দূতাবাস নই — ভিসা অনুমোদনের নিশ্চয়তা দিই না; কাগজের সত্যতা নিয়ে মতামত দিই।' },
+            ].map((x) => (
+              <div key={x.t} className="rounded-2xl border border-white/10 bg-white/[0.03] p-4">
+                <p className="text-white font-black text-[14px] mb-1">✓ {x.t}</p>
+                <p className="text-slate-400 text-[12.5px] leading-relaxed">{x.d}</p>
+              </div>
+            ))}
+          </div>
+          <div className="mt-5 rounded-2xl border border-emerald-500/30 bg-emerald-500/10 p-4 md:p-5 text-center">
+            <p className="text-emerald-200 font-bold text-[13.5px] leading-relaxed">
+              <b>নিশ্চয়তা:</b> কাগজটি যাচাই করা সম্ভব না হলে পেমেন্টই লাগবে না · রিপোর্ট ভুল প্রমাণ হলে <b>২৪ ঘণ্টার মধ্যে টাকা ফেরত</b>
+            </p>
+            <p className="text-slate-400 text-[12px] mt-1.5">নমুনা রিপোর্ট (ব্যক্তিগত তথ্য ঢাকা) দেখতে চাইলে হোয়াটসঅ্যাপে চেয়ে নিন।</p>
+          </div>
         </div>
       </section>
 
@@ -244,6 +323,10 @@ const LandingPage: React.FC<LandingPageProps> = ({ onStart, onNeedAccount, trigg
                   </ul>
                   <a
                     href="#check-engine"
+                    onClick={() => {
+                      try { window.dispatchEvent(new CustomEvent('vc:select-package', { detail: code })); } catch {}
+                      try { (window as any).gtag?.("event", "cta_click", { cta: "package" }); } catch {}
+                    }}
                     className={`mt-6 py-4 rounded-2xl font-black text-sm text-center transition-all active:scale-95 ${
                       best ? 'bg-amber-500 text-slate-900 hover:bg-amber-400' : 'bg-white/5 border border-white/10 text-white hover:bg-white/10'
                     }`}
@@ -255,7 +338,7 @@ const LandingPage: React.FC<LandingPageProps> = ({ onStart, onNeedAccount, trigg
             })}
           </div>
           <p className="text-center text-[11px] text-slate-500 font-semibold mt-6">
-            পেমেন্ট: বিকাশ / নগদ {info?.paymentNumber ? `(${info.paymentNumber})` : ''} · ট্রানজেকশন আইডি দিলে যাচাই করে রিপোর্ট ছেড়ে দেওয়া হয়
+            পেমেন্ট: বিকাশ মার্চেন্ট পেমেন্ট {info?.paymentNumber ? `(${info.paymentNumber})` : ''} · ট্রানজেকশন আইডি দিলে যাচাই করে রিপোর্ট ছেড়ে দেওয়া হয়
           </p>
         </div>
       </section>
@@ -398,6 +481,7 @@ const LandingPage: React.FC<LandingPageProps> = ({ onStart, onNeedAccount, trigg
               <a
                 href="#check-engine"
                 className="bg-slate-900 text-white px-8 py-4 rounded-2xl font-black text-base hover:bg-slate-800 transition-all flex items-center justify-center gap-3"
+                onClick={() => { try { (window as any).gtag?.("event", "cta_click", { cta: "bottom" }); } catch {} }}
               >
                 <Search className="w-5 h-5 text-amber-400" /> এখনই কাগজ যাচাই করুন
               </a>

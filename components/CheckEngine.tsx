@@ -4,15 +4,26 @@ import {
   Sparkles, ArrowRight, Phone, BadgeCheck,
 } from 'lucide-react';
 import api from '../services/api';
-import { COUNTRIES, VISA_TYPES } from '../constants';
+import { COUNTRIES, VISA_TYPES, BENGALI_STRINGS } from '../constants';
+import { PackageType } from '../types';
 import GuestReturnLink from './GuestReturnLink';
 import GuestPayCard from './GuestPayCard';
+
+/* প্যানেলের প্যাকেজ-তালিকা না পাওয়া গেলে দেখানোর জন্য ফলব্যাক (দাম সার্ভারেই ঠিক হয়) */
+const FALLBACK_PACKAGES = [PackageType.REGULAR, PackageType.EXPRESS, PackageType.EMBASSY].map(
+  (code) => ({
+    code,
+    nameBn: BENGALI_STRINGS.packages[code].name,
+    price: BENGALI_STRINGS.packages[code].price,
+    timeBn: BENGALI_STRINGS.packages[code].time,
+  })
+);
 
 /**
  * CheckEngine — সাইটের মূল যাচাই ইঞ্জিন, দুই অংশে:
  *   ১) এজেন্সি যাচাই (ফ্রি) — BMET/oep.gov.bd সরকারি তালিকা থেকে RL নম্বর/নাম
  *   ২) ভিসা ও নথিপত্র যাচাই (পেইড) — সাইন-আপ ছাড়াই ছবি জমা → সাথে সাথে ফ্রি প্রাথমিক স্ক্যান →
- *      তারপরই পেমেন্ট (বিকাশ/নগদ + TrxID) → পুরো রিপোর্ট। অ্যাকাউন্ট খোলা সম্পূর্ণ ঐচ্ছিক
+ *      তারপরই পেমেন্ট (বিকাশ মার্চেন্ট + TrxID) → পুরো রিপোর্ট। অ্যাকাউন্ট খোলা সম্পূর্ণ ঐচ্ছিক
  *      ও পেমেন্টের পরে — ফোন নম্বর বাধ্যতামূলক, যাতে রিপোর্ট সবসময় পৌঁছে দেওয়া যায়।
  * হিরো সেকশনে (compact) এবং আলাদা পেজেও ব্যবহার করা যায়।
  */
@@ -92,9 +103,26 @@ const CheckEngine: React.FC<Props> = ({ triggerToast, onNeedAccount, initialTab 
 
   /* ---------- ২) পেইড: সাইন-আপ ছাড়া কাগজ জমা ---------- */
   const fileRef = useRef<HTMLInputElement>(null);
+  /* একবারই form_start — প্রথম ফিল্ডে হাত দেওয়ার মুহূর্তে */
+  const formStarted = useRef(false);
   const [form, setForm] = useState({ country: '', visaType: '', agencyName: '', phone: '' });
   const [phoneErr, setPhoneErr] = useState('');
-  const [payInfo, setPayInfo] = useState<{ paymentNumber?: string; paymentInstructions?: string }>({});
+  const [payInfo, setPayInfo] = useState<{ paymentNumber?: string; nagadNumber?: string; paymentInstructions?: string }>({});
+  /* প্যাকেজ বাছাই — ডিফল্ট রেগুলার (৳৫০০); দাম সার্ভারই ঠিক করে */
+  const [pkg, setPkg] = useState<string>(() => {
+    try {
+      const q = new URLSearchParams(window.location.search).get('pkg');
+      if (q) return q.toUpperCase();
+    } catch {}
+    return PackageType.REGULAR;
+  });
+  // প্রাইসিং কার্ডে ক্লিক করলে সেই প্যাকেজটাই বাছাই হয়ে যাবে
+  useEffect(() => {
+    const h = (e: any) => { try { if (e?.detail) setPkg(String(e.detail).toUpperCase()); } catch {} };
+    window.addEventListener('vc:select-package', h as any);
+    return () => window.removeEventListener('vc:select-package', h as any);
+  }, []);
+  const [pkgList, setPkgList] = useState<any[]>([]);
   const [dataUrl, setDataUrl] = useState('');
   const [fileName, setFileName] = useState('');
   const [busy, setBusy] = useState(false);
@@ -114,10 +142,21 @@ const CheckEngine: React.FC<Props> = ({ triggerToast, onNeedAccount, initialTab 
     loadMine();
   }, []);
 
-  /* পেমেন্ট নম্বর ও নির্দেশনা — সাইন-আপ ছাড়াই দেখানো হয় */
+  /* পেমেন্ট নম্বর ও নির্দেশনা — সাইন-আপ ছাড়াই দেখানো হয়; সাথে প্যাকেজের তালিকা */
   useEffect(() => {
     api.publicInfo()
-      .then((p) => setPayInfo({ paymentNumber: p.paymentNumber, paymentInstructions: p.paymentInstructions }))
+      .then((p) => {
+        setPayInfo({ paymentNumber: p.paymentNumber, nagadNumber: p.nagadNumber, paymentInstructions: p.paymentInstructions });
+        const list = (p.packages || [])
+          .filter((x: any) => x.active !== false)
+          .map((x: any) => ({
+            code: x.code,
+            nameBn: x.nameBn || x.code,
+            price: Number(x.price),
+            timeBn: x.timeBn || '',
+          }));
+        if (list.length) setPkgList(list);
+      })
       .catch(() => {});
   }, []);
 
@@ -140,14 +179,54 @@ const CheckEngine: React.FC<Props> = ({ triggerToast, onNeedAccount, initialTab 
     if (t) window.location.hash = '/r/' + t;
   };
 
-  const pickFile = (f?: File | null) => {
+  /* ফোনের বড় ছবি (৪–৮ MB) আপলোড করতে ৬০+ সেকেন্ড লাগে, আর মানুষ হারিয়ে যায়।
+     তাই ছবি এখানেই ছোট করি (সর্বোচ্চ ১৬০০px, JPEG ০.৮৫ ≈ ১৫০–৩০০ KB)। PDF অপরিবর্তিত। */
+  const shrinkImage = (f: File): Promise<string> =>
+    new Promise((resolve, reject) => {
+      try {
+        const url = URL.createObjectURL(f);
+        const img = new Image();
+        img.onload = () => {
+          try {
+            const MAX = 1600;
+            const scale = Math.min(1, MAX / Math.max(img.width, img.height));
+            const w = Math.round(img.width * scale), h = Math.round(img.height * scale);
+            const cv = document.createElement('canvas');
+            cv.width = w; cv.height = h;
+            const cx = cv.getContext('2d');
+            if (!cx) throw new Error('canvas');
+            cx.fillStyle = '#fff'; cx.fillRect(0, 0, w, h);
+            cx.drawImage(img, 0, 0, w, h);
+            URL.revokeObjectURL(url);
+            resolve(cv.toDataURL('image/jpeg', 0.85));
+          } catch (e) { URL.revokeObjectURL(url); reject(e); }
+        };
+        img.onerror = (e) => { URL.revokeObjectURL(url); reject(e); };
+        img.src = url;
+      } catch (e) { reject(e); }
+    });
+
+  const pickFile = async (f?: File | null) => {
     if (!f) return;
-    if (f.size > 8 * 1024 * 1024) {
-      setErr('ফাইল বড় হয়ে গেছে (সর্বোচ্চ ৮MB)। ছোট ছবি দিন।');
+    /* পরিমাপ: আপলোড শুরু + শেষ — কোথায় ছেড়ে দিচ্ছে বোঝার জন্য */
+    try { (window as any).gtag?.("event", "upload_start", { ext: (f.name.split('.').pop()||'').toLowerCase(), kb: Math.round(f.size/1024) }); } catch {}
+    if (f.size > 25 * 1024 * 1024) {
+      setErr('ফাইল বড় হয়ে গেছে (সর্বচ্চ ২৫MB)। ছোট ছবি দিন।');
       return;
     }
     setErr('');
     setFileName(f.name);
+    const isImage = /^image\//.test(f.type) || /\.(jpe?g|png|webp|heic)$/i.test(f.name);
+    if (isImage) {
+      try {
+        const small = await shrinkImage(f);
+        setDataUrl(small);
+        try { (window as any).gtag?.("event", "upload_done", { ext: (f.name.split('.').pop()||'').toLowerCase() }); } catch {}
+        return;
+      } catch {
+        /* ছোট করা না গেলে আগের মতোই পাঠাই */
+      }
+    }
     const rd = new FileReader();
     rd.onload = () => setDataUrl(String(rd.result || ''));
     rd.readAsDataURL(f);
@@ -155,6 +234,8 @@ const CheckEngine: React.FC<Props> = ({ triggerToast, onNeedAccount, initialTab 
 
   const submitAudit = async (e: React.FormEvent) => {
     e.preventDefault();
+    /* পরিমাপ: সাবমিট চেষ্টা (form_start এখন প্রথম ইনপুটেই হয়) */
+    try { (window as any).gtag?.("event", "submit_attempt", { form: "audit" }); } catch {}
     if (!form.country || !form.visaType) return setErr('দেশ ও ভিসার ধরন বেছে নিন।');
     if (!dataUrl) return setErr('ভিসা বা নথির ছবি দিন (JPG/PNG/PDF)।');
     /* মোবাইল নম্বর বাধ্যতামূলক — রিপোর্ট প্রস্তুত হলে এই নম্বরেই জানানো হবে */
@@ -173,11 +254,12 @@ const CheckEngine: React.FC<Props> = ({ triggerToast, onNeedAccount, initialTab 
         visaType: form.visaType,
         agencyName: form.agencyName || undefined,
         phone: phoneNorm,
+        packageType: pkg,
         imageBase64: dataUrl,
       });
       setResult(r);
       if (r.guestToken) setGuestToken(r.guestToken);
-      if (r.paymentNumber) setPayInfo({ paymentNumber: r.paymentNumber, paymentInstructions: r.paymentInstructions });
+      if (r.paymentNumber) setPayInfo({ paymentNumber: r.paymentNumber, nagadNumber: r.nagadNumber, paymentInstructions: r.paymentInstructions });
       triggerToast?.('জমা হয়েছে — ফ্রি প্রাথমিক স্ক্যান তৈরি');
       loadMine();
     } catch (e: any) {
@@ -207,7 +289,7 @@ const CheckEngine: React.FC<Props> = ({ triggerToast, onNeedAccount, initialTab 
           }`}
         >
           🟡 ভিসা ও নথিপত্র যাচাই
-          <span className="block text-[9px] font-bold opacity-80 mt-0.5">পেইড · ৳৫০০ থেকে</span>
+          <span className="block text-[9px] font-bold opacity-80 mt-0.5">ফ্রি স্ক্যান — টাকা পরে</span>
         </button>
         <button
           onClick={() => setTab('LICENCE')}
@@ -287,61 +369,16 @@ const CheckEngine: React.FC<Props> = ({ triggerToast, onNeedAccount, initialTab 
       {tab === 'AUDIT' && (
         <div>
           {!result && (
-            <form onSubmit={submitAudit} className="space-y-3">
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <select
-                  value={form.country}
-                  onChange={(e) => setForm({ ...form, country: e.target.value })}
-                  className={inp}
-                >
-                  <option value="">দেশ বেছে নিন</option>
-                  {COUNTRIES.map((c) => (
-                    <option key={c.nameBn} value={c.nameBn}>{c.nameBn}</option>
-                  ))}
-                </select>
-                <select
-                  value={form.visaType}
-                  onChange={(e) => setForm({ ...form, visaType: e.target.value })}
-                  className={inp}
-                >
-                  <option value="">ভিসার ধরন</option>
-                  {VISA_TYPES.map((v) => (
-                    <option key={v} value={v}>{v}</option>
-                  ))}
-                </select>
-              </div>
-              <input
-                value={form.agencyName}
-                onChange={(e) => setForm({ ...form, agencyName: e.target.value })}
-                placeholder="এজেন্সির নাম (লিখলে সরকারি তালিকায় মিলিয়ে দেখা হবে)"
-                className={inp}
-              />
-              <div>
-                <label className="block text-[10px] font-black uppercase tracking-widest text-slate-400 mb-1.5">
-                  আপনার মোবাইল/হোয়াটসঅ্যাপ নম্বর *
-                </label>
-                <div className="relative">
-                  <Phone className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-500" />
-                  <input
-                    type="tel"
-                    inputMode="numeric"
-                    autoComplete="tel"
-                    required
-                    value={form.phone}
-                    onChange={(e) => {
-                      setForm({ ...form, phone: e.target.value });
-                      if (phoneErr) setPhoneErr('');
-                    }}
-                    onBlur={() => setPhoneErr(form.phone && !normPhone(form.phone) ? PHONE_ERR : '')}
-                    placeholder="০১৭১২৩৪৫৬৭৮"
-                    className={`${inp} pl-11 ${phoneErr ? 'border-rose-500/60' : ''}`}
-                  />
-                </div>
-                {phoneErr
-                  ? <p className="text-rose-300 text-[11px] font-bold mt-1.5">{phoneErr}</p>
-                  : <p className="text-[10px] text-slate-500 font-semibold mt-1.5">রিপোর্ট প্রস্তুত হলে এই নম্বরে জানাব</p>}
-              </div>
-
+            <form
+              onSubmit={submitAudit}
+              onFocusCapture={() => {
+                if (formStarted.current) return;
+                formStarted.current = true;
+                try { (window as any).gtag?.("event", "form_start", { form: "audit" }); } catch {}
+              }}
+              className="space-y-3"
+            >
+              {/* ১) আগে কাগজ — তারপর তথ্য (আগে ছবি, পরে প্রশ্ন) */}
               <input
                 ref={fileRef}
                 type="file"
@@ -367,6 +404,106 @@ const CheckEngine: React.FC<Props> = ({ triggerToast, onNeedAccount, initialTab 
                 )}
               </button>
 
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <select
+                  value={form.country}
+                  onChange={(e) => setForm({ ...form, country: e.target.value })}
+                  className={inp}
+                >
+                  <option value="">দেশ বেছে নিন</option>
+                  {COUNTRIES.map((c) => (
+                    <option key={c.nameBn} value={c.nameBn}>{c.nameBn}</option>
+                  ))}
+                </select>
+                <select
+                  value={form.visaType}
+                  onChange={(e) => setForm({ ...form, visaType: e.target.value })}
+                  className={inp}
+                >
+                  <option value="">ভিসার ধরন</option>
+                  {VISA_TYPES.map((v) => (
+                    <option key={v} value={v}>{v}</option>
+                  ))}
+                </select>
+              </div>
+              {/* ঐচ্ছিক তথ্য — না দিলেও জমা দেওয়া যায় */}
+              <details className="rounded-xl border border-white/10 bg-white/[0.02] px-3 py-2.5">
+                <summary className="cursor-pointer text-[12px] font-bold text-slate-300 select-none">
+                  অতিরিক্ত তথ্য (ঐচ্ছিক) — এজেন্সির নাম ও প্যাকেজ
+                  <span className="block text-[10.5px] text-slate-500 font-semibold mt-0.5">ডিফল্ট: রেগুলার ৳৫০০ · বদলাতে চাইলে খুলুন</span>
+                </summary>
+                <div className="space-y-3 pt-3">
+              <input
+                value={form.agencyName}
+                onChange={(e) => setForm({ ...form, agencyName: e.target.value })}
+                placeholder="এজেন্সির নাম (লিখলে সরকারি তালিকায় মিলিয়ে দেখা হবে)"
+                className={inp}
+              />
+
+              {/* অডিট প্যাকেজ বাছাই — গেস্টও এক্সপ্রেস/এক্সপার্ট নিতে পারে */}
+              <div>
+                <label className="block text-[10px] font-black uppercase tracking-widest text-slate-400 mb-1.5">
+                  অডিট প্যাকেজ বেছে নিন *
+                </label>
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                  {(pkgList.length ? pkgList : FALLBACK_PACKAGES).map((p: any) => {
+                    const on = pkg === p.code;
+                    return (
+                      <button
+                        type="button"
+                        key={p.code}
+                        onClick={() => setPkg(p.code)}
+                        className={`text-left rounded-xl border px-3 py-2.5 transition-colors ${
+                          on
+                            ? 'bg-amber-500 text-slate-900 border-amber-400 shadow-lg shadow-amber-500/20'
+                            : 'bg-slate-950/60 text-slate-200 border-white/10 hover:border-amber-500/40'
+                        }`}
+                      >
+                        <span className="block text-[11px] font-black leading-tight">{p.nameBn}</span>
+                        <span className={`block text-[11px] font-bold mt-0.5 ${on ? 'text-slate-900/85' : 'text-slate-400'}`}>
+                          ৳{p.price}
+                          {p.timeBn ? ` · ${p.timeBn}` : ''}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+                <p className="text-[10px] text-slate-500 font-semibold mt-1.5">
+                  দাম সার্ভারেই ঠিক হয় — এখন বেছে নিলেন:{' '}
+                  <b className="text-slate-300">
+                    {(pkgList.length ? pkgList : FALLBACK_PACKAGES).find((p: any) => p.code === pkg)?.nameBn || pkg}
+                  </b>
+                </p>
+              </div>
+                </div>
+              </details>
+
+              <div>
+                <label className="block text-[10px] font-black uppercase tracking-widest text-slate-400 mb-1.5">
+                  আপনার মোবাইল/হোয়াটসঅ্যাপ নম্বর *
+                </label>
+                <div className="relative">
+                  <Phone className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-500" />
+                  <input
+                    type="tel"
+                    inputMode="numeric"
+                    autoComplete="tel"
+                    required
+                    value={form.phone}
+                    onChange={(e) => {
+                      setForm({ ...form, phone: e.target.value });
+                      if (phoneErr) setPhoneErr('');
+                    }}
+                    onBlur={() => setPhoneErr(form.phone && !normPhone(form.phone) ? PHONE_ERR : '')}
+                    placeholder="০১৭১২৩৪৫৬৭৮"
+                    className={`${inp} pl-11 ${phoneErr ? 'border-rose-500/60' : ''}`}
+                  />
+                </div>
+                {phoneErr
+                  ? <p className="text-rose-300 text-[11px] font-bold mt-1.5">{phoneErr}</p>
+                  : <p className="text-[10px] text-slate-500 font-semibold mt-1.5">রিপোর্ট এই পাতাতেই খুলে যাবে — লিংকটি সংরক্ষণ করে রাখুন</p>}
+              </div>
+
               {err && <p className="text-rose-300 text-xs font-bold">{err}</p>}
 
               <button
@@ -379,7 +516,7 @@ const CheckEngine: React.FC<Props> = ({ triggerToast, onNeedAccount, initialTab 
               </button>
 
               <p className="text-[10px] text-slate-500 font-semibold text-center leading-relaxed">
-                ✓ অ্যাকাউন্ট ছাড়াই জমা দেওয়া যায় · ✓ আগে ফ্রি স্ক্যান, পরে পেমেন্ট · ✓ আপনার ছবি কারও কাছে যায় না
+                ✓ অ্যাকাউন্ট ছাড়াই জমা দেওয়া যায় · ✓ আগে ফ্রি স্ক্যান, পরে পেমেন্ট · ✓ ছবি শুধু যাচাইয়ের কাজে (AI বিশ্লেষণে) ব্যবহৃত হয়, কারও কাছে বেচা হয় না
               </p>
             </form>
           )}
@@ -396,36 +533,44 @@ const CheckEngine: React.FC<Props> = ({ triggerToast, onNeedAccount, initialTab 
                   </span>
                 </div>
 
-                {score >= 0 ? (
-                  <>
-                    <div className="flex items-end gap-3">
-                      <span className="text-4xl font-black text-white">{score}</span>
-                      <span className="text-sm font-bold text-slate-400 mb-1">/ ১০০ নিশ্চয়তা স্কোর</span>
-                    </div>
-                    <div className="h-2 rounded-full bg-white/10 mt-3 overflow-hidden">
-                      <div
-                        className={`h-full ${score >= 75 ? 'bg-emerald-500' : score >= 45 ? 'bg-amber-500' : 'bg-rose-500'}`}
-                        style={{ width: `${Math.max(4, score)}%` }}
-                      />
-                    </div>
-                    <p className="text-[11px] text-slate-400 font-semibold mt-3 leading-relaxed">
-                      {result.preliminary?.findings || 'প্রাথমিক স্ক্যান সম্পন্ন।'}
-                    </p>
-                    {pRiskFs.length > 0 && (
-                      <ul className="mt-3 space-y-1.5">
-                        {pRiskFs.slice(0, 4).map((f, i) => (
-                          <li key={i} className="text-[11px] text-amber-300 font-semibold flex gap-2">
-                            <span>•</span> {f}
-                          </li>
-                        ))}
-                      </ul>
-                    )}
-                  </>
-                ) : (
-                  <p className="text-[12px] text-slate-300 font-semibold leading-relaxed">
-                    আপনার কাগজ জমা হয়ে গেছে ✓ — বিশ্লেষণ কিছুক্ষণের মধ্যেই রিপোর্টে দেখা যাবে।
-                  </p>
-                )}
+                {(() => {
+                  const pv: any = result.preliminary || {};
+                  const v = String(pv.verdict || '').toUpperCase();
+                  const label = v.includes('FRAUD') ? 'জাল / ঝুঁকিপূর্ণ'
+                    : v.includes('SUSPICIOUS') ? 'সন্দেহজনক'
+                    : v.includes('GENUINE') ? 'ঠিক আছে' : 'যাচাই চলছে';
+                  const tone = v.includes('FRAUD') ? 'text-rose-300 border-rose-500/50 bg-rose-500/10'
+                    : v.includes('SUSPICIOUS') ? 'text-amber-300 border-amber-500/50 bg-amber-500/10'
+                    : 'text-emerald-300 border-emerald-500/50 bg-emerald-500/10';
+                  const n = Number(pv.issueCount || 0);
+                  return (
+                    <>
+                      <div className="flex items-center gap-2 flex-wrap">
+                        <span className={`text-[11px] font-black px-2.5 py-1 rounded-full border ${tone}`}>{label}</span>
+                        <span className="text-[11px] font-bold text-slate-300">স্কোর {pv.scoreBand || '—'} / ১০০</span>
+                        {n > 0 && <span className="text-[11px] font-bold text-slate-400">· {n}টি সতর্কতা</span>}
+                      </div>
+                      {pv.headline && (
+                        <p className="text-[12px] text-slate-300 font-semibold mt-3 leading-relaxed">{pv.headline}</p>
+                      )}
+                      <div className="mt-4 rounded-xl border border-amber-500/30 bg-amber-500/5 p-3">
+                        <p className="text-[11px] font-black text-amber-200 mb-1.5">পুরো রিপোর্টে যা থাকবে</p>
+                        <ul className="text-[11px] text-slate-300 font-semibold space-y-1 leading-relaxed">
+                          <li>• প্রতিটি সমস্যার বিস্তারিত ব্যাখ্যা</li>
+                          <li>• ঝুঁকির কারণগুলোর পূর্ণ তালিকা ও করণীয়</li>
+                          <li>• স্কোর ও রায় — ডাউনলোডযোগ্য রিপোর্ট</li>
+                        </ul>
+                        <button
+                          type="button"
+                          onClick={() => document.getElementById('pay-card-anchor')?.scrollIntoView({ behavior: 'smooth', block: 'center' })}
+                          className="mt-3 w-full bg-amber-500 hover:bg-amber-400 text-slate-900 py-3 rounded-xl font-black text-xs"
+                        >
+                          ৳{Number(result.doc?.amount || 500)} দিয়ে রিপোর্ট আনলক করুন ↓
+                        </button>
+                      </div>
+                    </>
+                  );
+                })()}
               </div>
 
               {licRes && (
@@ -443,12 +588,14 @@ const CheckEngine: React.FC<Props> = ({ triggerToast, onNeedAccount, initialTab 
               )}
 
               {/* ৩) পেমেন্ট এখনই — কোনো অ্যাকাউন্ট ছাড়াই */}
+              <div id="pay-card-anchor" />
               <GuestPayCard
                 docId={result.doc?.id}
                 amount={result.doc?.amount}
                 paymentStatus={result.doc?.payment_status}
                 paymentNumber={payInfo.paymentNumber}
                 paymentInstructions={payInfo.paymentInstructions}
+                nagadNumber={payInfo.nagadNumber}
                 onNeedAccount={() => onNeedAccount?.(result.doc?.id)}
                 triggerToast={triggerToast}
                 onSeeReport={returnUrl ? () => openReport() : undefined}
